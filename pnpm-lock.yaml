@@ -266,7 +266,7 @@ importers:
         version: file:vendor/silarhi/cap-bundle/assets(@hotwired/stimulus@3.2.2)
       '@symfony/reprise':
         specifier: ^1.4.0
-        version: 1.4.0(@hotwired/stimulus@3.2.2)(rolldown@1.2.19)(vite@8.3.8(@types/node@26.6.6)(jiti@2.7.0)(sass@1.108.2)(yaml@2.9.1))
+        version: 1.5.0(@hotwired/stimulus@3.2.2)(rolldown@1.2.19)(vite@8.3.8(@types/node@26.6.6)(jiti@2.7.0)(sass@1.108.2)(yaml@2.9.1))
       '@symfony/ux-router':
         specifier: file:vendor/symfony/ux-router/assets
         version: file:vendor/symfony/ux-router/assets
@@ -1068,8 +1068,8 @@ packages:
       vue:
         optional: true
 
-  '@symfony/reprise@1.4.0':
-    resolution: {integrity: sha512-mGtgFJ7dWlH4HQ/gg5MH+zX6sPL4JzlA3nNsGQyY0U14GL87KRjqiWBKJFcgAg7f9lFNT8FEkIDx+MRmGrqs4w==}
+  '@symfony/reprise@1.5.0':
+    resolution: {integrity: sha512-nqGxIG6StHAoY7fPU8VHE/sfITukX9pXo7YmPktAJY/m6KiFPWU0yBo2cIBaNbIbSIcZfFIePTjsrkz7G9EtHQ==}
     engines: {node: ^22.18.0 || ^24.11.0 || >=26.0}
     peerDependencies:
       '@hotwired/stimulus': '>=3'
@@ -2537,7 +2537,7 @@ snapshots:
     optionalDependencies:
       preact: 11.2.0
 
-  '@symfony/reprise@1.4.0(@hotwired/stimulus@3.2.2)(rolldown@1.2.19)(vite@8.3.8(@types/node@26.6.6)(jiti@2.7.0)(sass@1.108.2)(yaml@2.9.1))':
+  '@symfony/reprise@1.5.0(@hotwired/stimulus@3.2.2)(rolldown@1.2.19)(vite@8.3.8(@types/node@26.6.6)(jiti@2.7.0)(sass@1.108.2)(yaml@2.9.1))':
     dependencies:
       unplugin: 3.7.0(rolldown@1.2.19)(vite@8.3.8(@types/node@26.6.6)(jiti@2.7.0)(sass@1.108.2)(yaml@2.9.1))
     optionalDependencies:
