@@ -65,7 +65,7 @@
         "neitanod/forceutf8": "^2.0.4",
         "notfloran/mjml-bundle": "^3.11",
         "nyholm/psr7": "^1.8.3",
-        "openspout/openspout": "^5.15.3",
+        "openspout/openspout": "^5.15.4",
         "pagerfanta/doctrine-orm-adapter": "^4",
         "pagerfanta/twig": "^4",
         "presta/sitemap-bundle": "^4.3.1",
