@@ -13,6 +13,19 @@ Disallow: /login-social/*
 Disallow: /login
 Disallow: /inscription
 Disallow: /espace-perso/*
+# The agenda's filters (dates, shortcuts, price): every city, category, tag and venue times every combination, all
+# "noindex" behind "nofollow" links, which the AI crawlers fetched by the hundred a minute. The unfiltered agenda stays
+# open. The parameter is first ("?") or follows another ("&"); "dateRange" covers dateRange[from] and dateRange%5Bfrom%5D
+Disallow: /*?when=
+Disallow: /*&when=
+Disallow: /*?price=
+Disallow: /*&price=
+Disallow: /*?dateRange
+Disallow: /*&dateRange
+# The read API takes "when" and "price" too, and assistants fetching it for their user read this file: the longer rule
+# wins
+Allow: /api/*when=
+Allow: /api/*price=
 
 # Sitemap files
 Sitemap: https://by-night.fr/sitemap/sitemap.xml
