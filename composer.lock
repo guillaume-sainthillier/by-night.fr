@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "c956c05295c9ec1f2cbc74cb274acbcf",
+    "content-hash": "f31b5d2ec469ec439a1dc9da5db2acf4",
     "packages": [
         {
             "name": "api-platform/core",
@@ -7848,44 +7848,52 @@
         },
         {
             "name": "silarhi/voter-bundle",
-            "version": "v0.1.0",
+            "version": "v0.2.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/silarhi/voter-bundle.git",
-                "reference": "4609a7c279b0ffe5fead15363bb05244835ed9da"
+                "reference": "81b0e1ae3c0961e36cf76af52e681855a5489608"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/silarhi/voter-bundle/zipball/4609a7c279b0ffe5fead15363bb05244835ed9da",
-                "reference": "4609a7c279b0ffe5fead15363bb05244835ed9da",
+                "url": "https://api.github.com/repos/silarhi/voter-bundle/zipball/81b0e1ae3c0961e36cf76af52e681855a5489608",
+                "reference": "81b0e1ae3c0961e36cf76af52e681855a5489608",
                 "shasum": ""
             },
             "require": {
                 "php": ">=8.2",
-                "symfony/config": "^6.4 || ^7.0 || ^8.0",
-                "symfony/dependency-injection": "^6.4 || ^7.0 || ^8.0",
-                "symfony/http-kernel": "^6.4 || ^7.0 || ^8.0",
                 "symfony/security-core": "^6.4 || ^7.0 || ^8.0"
             },
+            "conflict": {
+                "symfony/config": "<6.4",
+                "symfony/dependency-injection": "<6.4",
+                "symfony/http-kernel": "<6.4"
+            },
             "require-dev": {
-                "ergebnis/composer-normalize": "^2.54.0",
-                "friendsofphp/php-cs-fixer": "^3.95.30",
+                "ergebnis/composer-normalize": "^2.58.0",
+                "friendsofphp/php-cs-fixer": "^3.95.32",
                 "phpstan/extension-installer": "^1.4.3",
-                "phpstan/phpstan": "^2.3.2",
-                "phpstan/phpstan-phpunit": "^2.0.8",
-                "phpstan/phpstan-strict-rules": "^2.1.0",
+                "phpstan/phpstan": "^2.3.7",
+                "phpstan/phpstan-phpunit": "^2.1.2",
+                "phpstan/phpstan-strict-rules": "^2.1.1",
                 "phpstan/phpstan-symfony": "^2.1.1",
                 "phpunit/phpunit": "^11.5.57 || ^12.5.38 || ^13.4.1",
-                "rector/rector": "^2.8.4",
-                "shipmonk/dead-code-detector": "^1.4",
+                "rector/rector": "^2.9.2",
+                "shipmonk/dead-code-detector": "^1.4.2",
+                "symfony/config": "^6.4 || ^7.0 || ^8.0",
+                "symfony/dependency-injection": "^6.4 || ^7.0 || ^8.0",
+                "symfony/error-handler": "^6.4 || ^7.0 || ^8.0",
+                "symfony/filesystem": "^6.4 || ^7.0 || ^8.0",
                 "symfony/framework-bundle": "^6.4 || ^7.0 || ^8.0",
-                "symfony/polyfill-php85": "^1.43",
+                "symfony/http-kernel": "^6.4 || ^7.0 || ^8.0",
+                "symfony/polyfill-php85": "^1.44.0",
                 "symfony/security-bundle": "^6.4 || ^7.0 || ^8.0"
             },
             "suggest": {
                 "phpstan/extension-installer": "Registers the PHPStan extension that keeps the #[Grants] methods from being reported as unused",
                 "rector/rector": "Runs the dead-code set without deleting the #[Grants] methods: add VoterSetList::DEAD_CODE to the sets",
-                "shipmonk/dead-code-detector": "Keep the #[Grants] methods from being reported as dead: include vendor/silarhi/voter-bundle/shipmonk.neon"
+                "shipmonk/dead-code-detector": "Keep the #[Grants] methods from being reported as dead: include vendor/silarhi/voter-bundle/shipmonk.neon",
+                "symfony/framework-bundle": "Register Silarhi\\VoterBundle\\VoterBundle to compile the rules with the container (optional: without it, a voter reads its rules by reflection once per class, and needs neither symfony/dependency-injection nor symfony/http-kernel)"
             },
             "type": "symfony-bundle",
             "extra": {
@@ -7910,7 +7918,7 @@
                     "email": "guillaume@silarhi.fr"
                 }
             ],
-            "description": "Declare Symfony voter rules with a #[Grants] attribute on the method that decides them: the subject comes from the parameter type, the rules are compiled with the container.",
+            "description": "Declare Symfony voter rules with a #[Grants] attribute on the method that decides them: the subject comes from the parameter type, the rules are compiled with the container or read by reflection without one.",
             "keywords": [
                 "attribute",
                 "authorization",
@@ -7923,8 +7931,8 @@
                 "issues": "https://github.com/silarhi/voter-bundle/issues",
                 "source": "https://github.com/silarhi/voter-bundle"
             },
-            "time": "2026-11-13T10:14:29+00:00",
-            "published-time": "2026-11-13T10:14:52+00:00"
+            "time": "2026-11-26T19:17:45+00:00",
+            "published-time": "2026-11-26T19:18:05+00:00"
         },
         {
             "name": "smolblog/oauth2-twitter",
