@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "978b92e0b523139e42b3dcee5e2a7530",
+    "content-hash": "c25aeabda7fdf59971ba1b42b6d7fe1c",
     "packages": [
         {
             "name": "api-platform/core",
@@ -7399,30 +7399,36 @@
         },
         {
             "name": "silarhi/cap-bundle",
-            "version": "v0.5.0",
+            "version": "v0.6.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/silarhi/cap-bundle.git",
-                "reference": "95dbfd1edeb67790210da17de03ab82b94e8fd50"
+                "reference": "70e113ad1badcbff95915890e0cf969b9d67c33d"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/silarhi/cap-bundle/zipball/95dbfd1edeb67790210da17de03ab82b94e8fd50",
-                "reference": "95dbfd1edeb67790210da17de03ab82b94e8fd50",
+                "url": "https://api.github.com/repos/silarhi/cap-bundle/zipball/70e113ad1badcbff95915890e0cf969b9d67c33d",
+                "reference": "70e113ad1badcbff95915890e0cf969b9d67c33d",
                 "shasum": ""
             },
             "require": {
                 "php": ">=8.2",
                 "php-http/discovery": "^1.20.0",
+                "psr/container": "^1.1 || ^2.0",
                 "psr/http-client": "^1.0.3",
                 "psr/http-client-implementation": "^1.0",
                 "psr/http-factory": "^1.1",
                 "psr/http-factory-implementation": "^1.0",
-                "symfony/config": "^6.4 || ^7.0 || ^8.0",
-                "symfony/dependency-injection": "^6.4 || ^7.0 || ^8.0",
                 "symfony/form": "^6.4 || ^7.0 || ^8.0",
-                "symfony/http-kernel": "^6.4 || ^7.0 || ^8.0",
+                "symfony/http-foundation": "^6.4 || ^7.0 || ^8.0",
+                "symfony/options-resolver": "^6.4 || ^7.0 || ^8.0",
+                "symfony/service-contracts": "^2.5 || ^3.0",
                 "symfony/validator": "^6.4 || ^7.0 || ^8.0"
+            },
+            "conflict": {
+                "symfony/config": "<6.4",
+                "symfony/dependency-injection": "<6.4",
+                "symfony/http-kernel": "<6.4"
             },
             "require-dev": {
                 "ergebnis/composer-normalize": "^2.58.0",
@@ -7433,23 +7439,32 @@
                 "phpstan/phpstan-strict-rules": "^2.1.2",
                 "phpstan/phpstan-symfony": "^2.1.1",
                 "phpunit/phpunit": "^11.5.57 || ^12.5.38 || ^13.4.1",
+                "psr/log": "^1.1 || ^2.0 || ^3.0",
                 "rector/rector": "^2.9.2",
                 "symfony/asset": "^6.4 || ^7.0 || ^8.0",
                 "symfony/asset-mapper": "^6.4 || ^7.0 || ^8.0",
                 "symfony/browser-kit": "^6.4 || ^7.0 || ^8.0",
+                "symfony/config": "^6.4 || ^7.0 || ^8.0",
                 "symfony/css-selector": "^6.4 || ^7.0 || ^8.0",
+                "symfony/dependency-injection": "^6.4 || ^7.0 || ^8.0",
+                "symfony/dom-crawler": "^6.4 || ^7.0 || ^8.0",
                 "symfony/error-handler": "^6.4 || ^7.0 || ^8.0",
+                "symfony/filesystem": "^6.4 || ^7.0 || ^8.0",
                 "symfony/framework-bundle": "^6.4 || ^7.0 || ^8.0",
                 "symfony/http-client": "^6.4 || ^7.0 || ^8.0",
+                "symfony/http-kernel": "^6.4 || ^7.0 || ^8.0",
+                "symfony/routing": "^6.4 || ^7.0 || ^8.0",
                 "symfony/stopwatch": "^6.4 || ^7.0 || ^8.0",
                 "symfony/translation": "^6.4 || ^7.0 || ^8.0",
+                "symfony/translation-contracts": "^2.5 || ^3.0",
                 "symfony/twig-bundle": "^6.4 || ^7.0 || ^8.0",
                 "symfony/web-profiler-bundle": "^6.4 || ^7.0 || ^8.0",
                 "twig/twig": "^3.0"
             },
             "suggest": {
+                "psr/log": "Logs when the Cap server cannot be reached or answers an error (CapVerifier, given a logger)",
                 "symfony/asset": "Versions the URL of the bundle's script (bundles/silarhicap/cap.js) like your other assets",
-                "symfony/framework-bundle": "Register Silarhi\\CapBundle\\SilarhiCapBundle for zero-config service wiring",
+                "symfony/framework-bundle": "Register Silarhi\\CapBundle\\SilarhiCapBundle for zero-config service wiring (optional: without it, build CapVerifier, CapValidator and CapType by hand, without symfony/dependency-injection nor symfony/http-kernel)",
                 "symfony/http-client": "Provides Symfony's psr18.http_client, the default HTTP client calling /siteverify, unless cap.http_client is set",
                 "symfony/translation": "Translates the validation messages, which are translation keys (cap.validation.*)",
                 "symfony/twig-bundle": "Renders the CapType widget: the bundle adds its form theme to twig.form_themes"
@@ -7492,8 +7507,8 @@
                 "issues": "https://github.com/silarhi/cap-bundle/issues",
                 "source": "https://github.com/silarhi/cap-bundle"
             },
-            "time": "2026-11-26T13:56:00+00:00",
-            "published-time": "2026-11-26T14:50:22+00:00"
+            "time": "2026-11-27T11:13:54+00:00",
+            "published-time": "2026-11-27T11:14:02+00:00"
         },
         {
             "name": "silarhi/cursor-pagination",
