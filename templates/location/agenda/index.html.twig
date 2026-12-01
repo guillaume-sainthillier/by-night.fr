@@ -150,7 +150,7 @@
 
                 {# The venue's own ticket link, then what else to do around (PartnerOfferProvider) #}
                 {% if place and partnerOffers %}
-                    <twig:PartnerOffers offers="{{ partnerOffers }}" title="À faire aussi" class="mb-3" />
+                    <twig:PartnerOffers offers="{{ partnerOffers }}" title="La sélection" description="À faire aussi {{ location.atName }}." class="mb-3" />
                 {% endif %}
 
                 <twig:Tabler:Card class="bg-primary-lt border-0">

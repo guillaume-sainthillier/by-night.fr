@@ -37,8 +37,10 @@ final class PartnerOffersTest extends AppWebTestCase
         $client->request('GET', '/toulouse');
 
         self::assertResponseIsSuccessful();
-        self::assertSelectorTextContains('#partenaires h2', 'À faire aussi à Toulouse');
-        self::assertSelectorExists('#partenaires a[href="https://action.metaffiliation.com/trk.php?mclic=P1"][rel="sponsored"][data-analytics-event="partner-click"][data-analytics-partner="Toulouse Croisières"]');
+        self::assertSelectorTextContains('#la-selection h2', 'À faire aussi à Toulouse');
+        // Every paid link says so, as the ticket box does (loi n° 2023-451)
+        self::assertSelectorTextContains('#la-selection', 'Lien affilié');
+        self::assertSelectorExists('#la-selection a[href="https://action.metaffiliation.com/trk.php?mclic=P1"][rel="sponsored"][data-analytics-event="partner-click"][data-analytics-partner="Toulouse Croisières"]');
     }
 
     public function testACityWithoutOffersShowsNoSection(): void
@@ -50,7 +52,7 @@ final class PartnerOffersTest extends AppWebTestCase
         $client->request('GET', '/toulouse');
 
         self::assertResponseIsSuccessful();
-        self::assertSelectorNotExists('#partenaires');
+        self::assertSelectorNotExists('#la-selection');
     }
 
     public function testACountryPageShowsNoOffers(): void
@@ -63,7 +65,7 @@ final class PartnerOffersTest extends AppWebTestCase
         $client->request('GET', '/france');
 
         self::assertResponseIsSuccessful();
-        self::assertSelectorNotExists('#partenaires');
+        self::assertSelectorNotExists('#la-selection');
     }
 
     public function testAVenueShowsItsOwnOfferFirst(): void
@@ -90,7 +92,7 @@ final class PartnerOffersTest extends AppWebTestCase
         $client->request('GET', $this->getEventUrl($event));
 
         self::assertResponseIsSuccessful();
-        self::assertSelectorTextContains('#partenaires .card-title', "Cité de l'espace");
+        self::assertSelectorTextContains('#la-selection .card-title', "Cité de l'espace");
         self::assertStringContainsString(EventPageCache::PARTNER_OFFERS_TAG, (string) $client->getResponse()->headers->get('Cache-Tag'));
     }
 
@@ -102,7 +104,7 @@ final class PartnerOffersTest extends AppWebTestCase
         $client->request('GET', $this->getEventUrl($event));
 
         self::assertResponseIsSuccessful();
-        self::assertSelectorNotExists('#partenaires');
+        self::assertSelectorNotExists('#la-selection');
         self::assertStringNotContainsString(EventPageCache::PARTNER_OFFERS_TAG, (string) $client->getResponse()->headers->get('Cache-Tag'));
     }
 
