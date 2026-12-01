@@ -142,12 +142,12 @@
                 <div class="d-flex align-items-start gap-3">
                     <h1 class="text-start">{{ block('title') }}</h1>
                     {% if is_granted('ROLE_ADMIN') %}
-                        <a class="btn btn-icon btn-outline-secondary flex-shrink-0" href="{{ path('admin_event_edit', {entityId: event.id}) }}" data-bs-toggle="tooltip" title="Modifier l'événement">
+                        <a class="btn btn-icon flex-shrink-0" href="{{ path('admin_event_edit', {entityId: event.id}) }}" data-bs-toggle="tooltip" title="Modifier l'événement">
                             <twig:Tabler:Icon name="lucide:pencil" />
                         </a>
                     {% elseif is_granted(constant('\\App\\Security\\Voter\\EventVoter::EDIT'), event) %}
                         {# The author corrects their event from their personal space #}
-                        <a class="btn btn-outline-secondary flex-shrink-0" href="{{ path('app_event_edit', {publisher: event.publisher.slug, id: event.id}) }}" title="Modifier l'événement">
+                        <a class="btn flex-shrink-0" href="{{ path('app_event_edit', {publisher: event.publisher.slug, id: event.id}) }}" title="Modifier l'événement">
                             <twig:Tabler:Icon name="lucide:pencil" />
                             <span class="d-none d-sm-inline">Modifier</span>
                         </a>
@@ -283,7 +283,7 @@
                     {% set directionsHere = directionsTo and not mapValue %}
                     <twig:Tabler:Card class="card-layout mb-0">
                         <twig:Tabler:Card:Header>
-                            <h2 class="subheader mb-0">Informations pratiques</h2>
+                            <h2 class="card-title">Informations pratiques</h2>
                         </twig:Tabler:Card:Header>
                         <twig:Tabler:Card:Body class="event-facts">
                             <div class="detail-item">
@@ -430,7 +430,7 @@
                     {% if mapValue %}
                         <twig:Tabler:Card class="card-layout mb-0">
                             <twig:Tabler:Card:Header>
-                                <h2 class="subheader mb-0">Plan</h2>
+                                <h2 class="card-title">Plan</h2>
                                 {% if event.placeCity %}
                                     <span class="small text-secondary ms-auto">{{ event.placeCity }}</span>
                                 {% endif %}
@@ -456,10 +456,7 @@
                     <twig:Tabler:Card class="card-layout mb-0">
                         {% if event.description %}
                             <twig:Tabler:Card:Body>
-                                <h2 class="d-flex align-items-center gap-2 mb-3">
-                                    <twig:Tabler:Avatar size="sm" variant="primary"><twig:Tabler:Icon name="lucide:file-text" /></twig:Tabler:Avatar>
-                                    Description
-                                </h2>
+                                <twig:FormCard:Header icon="lucide:file-text" title="Description" />
                                 <div class="event-description">
                                     {{ eventDescription|raw }}
                                 </div>

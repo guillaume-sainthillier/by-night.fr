@@ -32,11 +32,11 @@
                         Publier un événement
                     </a>
                 {% endif %}
-                <a class="btn btn-outline-secondary btn-lg" href="{{ path('app_event_imports') }}">
+                <a class="btn btn-lg" href="{{ path('app_event_imports') }}">
                     <twig:Tabler:Icon name="lucide:upload" />
                     Importer
                 </a>
-                <a class="btn btn-outline-secondary btn-lg" href="{{ path('app_publisher_edit') }}">
+                <a class="btn btn-lg" href="{{ path('app_publisher_edit') }}">
                     <twig:Tabler:Icon name="lucide:megaphone" />
                     Ma page organisateur
                 </a>
@@ -82,7 +82,7 @@
                     {% endif %}
                     {# The list's events, its search and status filter kept, in a spreadsheet or a calendar #}
                     <div class="col-auto">
-                        <a href="{{ path('app_event_exports', {q: q ?: null, status: filter ? filter.value : null}) }}" class="btn btn-outline-secondary" title="{{ 'Exporter les événements de cette liste'|trans }}">
+                        <a href="{{ path('app_event_exports', {q: q ?: null, status: filter ? filter.value : null}) }}" class="btn" title="{{ 'Exporter les événements de cette liste'|trans }}">
                             <twig:Tabler:Icon name="lucide:download" />
                             <span class="d-none d-sm-inline">Exporter</span>
                         </a>

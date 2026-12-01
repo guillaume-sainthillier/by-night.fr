@@ -78,7 +78,7 @@
                                     <twig:Tabler:Icon name="{{ stat.icon }}" class="icon-lg text-{{ stat.tone }} flex-shrink-0" />
                                     <div class="display-6 fw-bold text-{{ stat.tone }}">{{ stat.value|format_number }}</div>
                                 </div>
-                                <h3 class="mb-1">{{ stat.title }}</h3>
+                                <h3 class="card-title mb-1">{{ stat.title }}</h3>
                                 <p class="text-secondary small mb-0">{{ stat.text }}</p>
                             </twig:Tabler:Card:Body>
                         </twig:Tabler:Card>
@@ -115,7 +115,7 @@
                                 </div>
                                 <h3 class="h2 text-start mb-2">{{ format.title }}</h3>
                                 <p class="text-secondary">{{ format.text }}</p>
-                                <div class="form-panel rounded-3 p-3 mt-auto">
+                                <div class="form-panel p-3 mt-auto">
                                     <div class="subheader mb-1">Comment c'est signalé</div>
                                     <p class="small mb-0">{{ format.how }}</p>
                                 </div>

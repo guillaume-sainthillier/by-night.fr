@@ -285,7 +285,7 @@ final class ContentControllerTest extends AppWebTestCase
         $client->request('GET', '/a-propos');
 
         self::assertResponseIsSuccessful();
-        self::assertSelectorTextSame('#stats .col-md-4:nth-child(3) .display-5', '2');
+        self::assertSelectorTextSame('#stats .col-md-4:nth-child(3) .display-6', '2');
         self::assertSelectorTextContains('#stats .col-md-4:nth-child(3) p', 'France');
         self::assertSelectorTextContains('#stats .col-md-4:nth-child(3) p', 'Belgique');
         self::assertSelectorTextNotContains('#stats .col-md-4:nth-child(3) p', 'Suisse');

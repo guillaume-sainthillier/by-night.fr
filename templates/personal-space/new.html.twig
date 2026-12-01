@@ -195,7 +195,7 @@
                                             Publier<span class="d-none d-sm-inline ms-1"> l'événement</span>
                                         </twig:Tabler:Button>
                                     {% endblock %}
-                                    <twig:Tabler:Button variant="secondary" appearance="outline" type="submit" name="{{ form.saveDraft.vars.full_name }}" title="L'événement ne sera pas visible sur le site" data-skip-duplicates icon="lucide:eye-off">
+                                    <twig:Tabler:Button variant="default" type="submit" name="{{ form.saveDraft.vars.full_name }}" title="L'événement ne sera pas visible sur le site" data-skip-duplicates icon="lucide:eye-off">
                                         <span class="form-actions-label">{{ form.saveDraft.vars.label }}</span>
                                     </twig:Tabler:Button>
                                     {% do form.saveDraft.setRendered %}

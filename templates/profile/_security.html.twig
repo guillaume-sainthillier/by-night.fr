@@ -66,7 +66,7 @@
                             · {{ key.lastUsedAt ? 'utilisée le ' ~ key.lastUsedAt|date('d/m/Y') : 'jamais utilisée' }}
                         </div>
                     </div>
-                    <a href="{{ path('app_user_security_passkey_edit', {uuid: key.uuid}) }}" class="btn btn-sm btn-icon btn-outline-secondary" title="Renommer">
+                    <a href="{{ path('app_user_security_passkey_edit', {uuid: key.uuid}) }}" class="btn btn-sm btn-icon" title="Renommer">
                         <twig:Tabler:Icon name="lucide:pencil" /><span class="visually-hidden">Renommer {{ key.name }}</span>
                     </a>
                     <form method="post" action="{{ path('app_user_security_passkey_delete', {uuid: key.uuid}) }}" data-confirm-message="La clé « {{ key.name }} » ne pourra plus confirmer vos connexions." data-confirm-button="Supprimer">

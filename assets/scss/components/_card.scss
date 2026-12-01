@@ -30,10 +30,11 @@
 // A tinted panel inside a card: the date generator of the event form, the blocks of the account settings
 .form-panel {
     background-color: $surface-low;
-}
 
-.card-header-border-top {
-    border-top: 1px solid $card-border-color;
+    // A panel that is not a card (a figure, a row of a list inside a card) takes the radius a step below the card's
+    &:not(.card) {
+        border-radius: $border-radius-lg;
+    }
 }
 
 @include media-breakpoint-down(sm) {

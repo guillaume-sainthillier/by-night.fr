@@ -36,11 +36,11 @@
                 <twig:Section:Eyebrow icon="lucide:chart-line" badge="{{ true }}">Espace organisateur</twig:Section:Eyebrow>
                 <h1 class="mb-2">{{ event.name }}</h1>
                 <p class="lead text-secondary mb-4">Combien de personnes ont vu sa page, et cliqué pour réserver.</p>
-                <a class="btn btn-outline-secondary" href="{{ path('app_event_details', {slug: event.slug, id: event.id, location: event.locationSlug}) }}">
+                <a class="btn btn-lg" href="{{ path('app_event_details', {slug: event.slug, id: event.id, location: event.locationSlug}) }}">
                     <twig:Tabler:Icon name="lucide:eye" />
                     Voir l'événement
                 </a>
-                <a class="btn btn-outline-secondary" href="{{ path('app_event_edit', {id: event.id}) }}">
+                <a class="btn btn-lg" href="{{ path('app_event_edit', {id: event.id}) }}">
                     <twig:Tabler:Icon name="lucide:pencil" />
                     Modifier
                 </a>

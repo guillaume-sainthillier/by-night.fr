@@ -153,14 +153,8 @@
                 {% for figure in figures %}
                     <div class="col-6 col-xl-3">
                         <twig:Tabler:Card size="sm" class="mb-0 h-100">
-                            <twig:Tabler:Card:Body class="d-flex align-items-center gap-3">
-                                <twig:Tabler:Avatar class="bg-{{ figure.tone }}-lt flex-shrink-0">
-                                    <twig:Tabler:Icon name="{{ figure.icon }}" />
-                                </twig:Tabler:Avatar>
-                                <div class="min-w-0">
-                                    <div class="h2 mb-0">{{ figure.value|format_number() }}</div>
-                                    <div class="small text-secondary lh-sm">{{ figure.label }}</div>
-                                </div>
+                            <twig:Tabler:Card:Body>
+                                <twig:Stat icon="{{ figure.icon }}" tone="{{ figure.tone }}" value="{{ figure.value|format_number() }}" label="{{ figure.label }}" />
                             </twig:Tabler:Card:Body>
                         </twig:Tabler:Card>
                     </div>
@@ -230,7 +224,7 @@
                         <div class="col-md-6">
                             <twig:FormCard icon="lucide:landmark" title="Ses lieux" description="Où se tiennent ses événements" class="h-100">
                                 {% for place in profile.places %}
-                                    <div class="form-panel rounded position-relative d-flex align-items-center gap-3 p-3 mb-2">
+                                    <div class="form-panel position-relative d-flex align-items-center gap-3 p-3 mb-2">
                                         {# `loop` is not seen inside the avatar's content #}
                                         {% set rank = loop.index %}
                                         <twig:Tabler:Avatar size="sm" class="flex-shrink-0 {{ loop.index0 < 2 ? ['bg-primary', 'bg-teal'][loop.index0] ~ ' text-white' : 'bg-secondary-lt' }}">{{ rank }}</twig:Tabler:Avatar>

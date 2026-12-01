@@ -35,8 +35,8 @@
                     <twig:FormCard icon="lucide:file-spreadsheet" tone="teal" title="Votre fichier" description="Une ligne par date ; les lignes d’une même référence forment un seul événement.">
                         <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
                             <span class="text-secondary small">Partez du modèle&nbsp;:</span>
-                            <a class="btn btn-sm btn-outline-secondary" href="{{ path('app_event_import_template', {format: 'xlsx'}) }}"><twig:Tabler:Icon name="lucide:file-spreadsheet" /> Excel</a>
-                            <a class="btn btn-sm btn-outline-secondary" href="{{ path('app_event_import_template', {format: 'csv'}) }}"><twig:Tabler:Icon name="lucide:file-text" /> CSV</a>
+                            <a class="btn btn-sm" href="{{ path('app_event_import_template', {format: 'xlsx'}) }}"><twig:Tabler:Icon name="lucide:file-spreadsheet" /> Excel</a>
+                            <a class="btn btn-sm" href="{{ path('app_event_import_template', {format: 'csv'}) }}"><twig:Tabler:Icon name="lucide:file-text" /> CSV</a>
                         </div>
 
                         {{ include('personal-space/transfers/import/_upload_form.html.twig') }}

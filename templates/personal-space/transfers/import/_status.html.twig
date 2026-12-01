@@ -35,7 +35,7 @@
             <twig:Tabler:Card:Footer class="text-end">
                 <form method="post" action="{{ path('app_event_import_cancel', {id: import.id}) }}" class="d-inline">
                     <input type="hidden" name="_token" value="{{ csrf_token('event-import-cancel-' ~ import.id) }}">
-                    <twig:Tabler:Button variant="secondary" appearance="outline" size="sm" type="submit">Annuler la vérification</twig:Tabler:Button>
+                    <twig:Tabler:Button variant="default" size="sm" type="submit">Annuler la vérification</twig:Tabler:Button>
                 </form>
             </twig:Tabler:Card:Footer>
         {% endif %}
@@ -107,7 +107,7 @@
                     </a>
                 {% endif %}
                 {% if import.successFilePath and import.validCount > 0 %}
-                    <a class="btn btn-outline-secondary" href="{{ path('app_event_import_file', {id: import.id, kind: 'valides'}) }}">
+                    <a class="btn" href="{{ path('app_event_import_file', {id: import.id, kind: 'valides'}) }}">
                         <twig:Tabler:Icon name="lucide:file-check" />
                         Les lignes valides
                     </a>

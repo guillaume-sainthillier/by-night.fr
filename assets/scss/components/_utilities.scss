@@ -46,39 +46,6 @@
     text-overflow: ellipsis;
 }
 
-.share {
-    display: block;
-    color: white;
-    padding: 0.3125rem;
-    border: 1px solid #ddd;
-    border-radius: 0.3125rem;
-
-    i,
-    span {
-        line-height: 1em;
-    }
-
-    i {
-        min-width: 1.3em;
-        border-right: 1px solid white;
-        margin-right: 0.625rem;
-        text-align: center;
-    }
-
-    &:hover {
-        opacity: 0.8;
-        color: white;
-    }
-
-    &.facebook {
-        background-color: #3b5998;
-    }
-
-    &.twitter {
-        background-color: #14171a;
-    }
-}
-
 .color-primary {
     color: $color-primary;
 }
