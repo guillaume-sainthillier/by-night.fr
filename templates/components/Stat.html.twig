@@ -1,0 +1,25 @@
+{#
+    A key figure: an icon on a tinted avatar, the figure and what it counts.
+    "tone" is a Tabler colour: primary, teal, blue, purple, pink, green, yellow, secondary.
+
+    <twig:Stat icon="lucide:heart" tone="pink" value="{{ count|format_number }}" label="J'y vais et favoris" />
+
+    Composed:
+    <twig:Stat>
+        <twig:Stat:Icon icon="lucide:heart" tone="pink" />
+        <div class="min-w-0">
+            <twig:Stat:Value>449</twig:Stat:Value>
+            <twig:Stat:Label>J'y vais et favoris</twig:Stat:Label>
+        </div>
+    </twig:Stat>
+#}
+{% props icon = null, tone = 'primary', value = null, label = null %}
+<div {{ attributes.defaults({class: 'd-flex align-items-center gap-3'}) }}>
+    {% block content %}
+        {% if icon %}<twig:Stat:Icon icon="{{ icon }}" tone="{{ tone }}" />{% endif %}
+        <div class="min-w-0">
+            <twig:Stat:Value>{{ value }}</twig:Stat:Value>
+            <twig:Stat:Label>{{ label }}</twig:Stat:Label>
+        </div>
+    {% endblock %}
+</div>

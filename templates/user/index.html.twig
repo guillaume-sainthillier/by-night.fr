@@ -73,10 +73,9 @@
                     </twig:Tabler:Card:Body>
                 {% endif %}
                 <twig:Tabler:Card:Body>
-                    <div class="form-panel text-center p-3">
-                        <div class="display-6 fw-bold text-primary">{{ favoriteEventsCount }}</div>
-                        <div class="subheader mt-2">{{ '{count, plural, one {sortie en favori} other {sorties en favoris}}'|trans({count: favoriteEventsCount}, 'messages+intl-icu') }}</div>
-                    </div>
+                    {# Set apart: the "}}" of the ICU message would end the component's attribute #}
+                    {% set favoritesLabel = '{count, plural, one {sortie en favori} other {sorties en favoris}}'|trans({count: favoriteEventsCount}, 'messages+intl-icu') %}
+                    <twig:Stat icon="lucide:heart" tone="pink" value="{{ favoriteEventsCount|format_number() }}" label="{{ favoritesLabel }}" />
                 </twig:Tabler:Card:Body>
                 {% if publishers %}
                     <twig:Tabler:Card:Body class="pb-2">
