@@ -19,6 +19,7 @@ use App\Factory\PartnerOfferFactory;
 use App\Factory\PlaceFactory;
 use App\Tests\AppWebTestCase;
 use DateTimeImmutable;
+use Vich\UploaderBundle\Entity\File as EmbeddedFile;
 
 /**
  * The affiliate partners that sell no dated event (PartnerOffer), on the pages of their cities, venues and events.
@@ -41,6 +42,26 @@ final class PartnerOffersTest extends AppWebTestCase
         // Every paid link says so, as the ticket box does (loi n° 2023-451)
         self::assertSelectorTextContains('#la-selection', 'Lien affilié');
         self::assertSelectorExists('#la-selection a[href="https://action.metaffiliation.com/trk.php?mclic=P1"][rel="sponsored"][data-analytics-event="partner-click"][data-analytics-partner="Toulouse Croisières"]');
+    }
+
+    public function testAnOfferWithAPhotoShowsItAcrossTheTopOfItsCardAndOneWithoutItsCategoryIcon(): void
+    {
+        $client = self::createClient();
+        $this->stubAgendaSearch();
+        $toulouse = CityFactory::toulouse()->create();
+        $photo = new EmbeddedFile();
+        $photo->setName('2026/12/01/croisiere.jpg');
+        PartnerOfferFactory::createOne(['name' => 'Toulouse Croisières', 'cities' => [$toulouse], 'image' => $photo, 'priority' => 10]);
+        PartnerOfferFactory::createOne(['name' => 'Cité de l\'espace', 'cities' => [$toulouse]]);
+
+        $crawler = $client->request('GET', '/toulouse');
+
+        self::assertResponseIsSuccessful();
+        $cards = $crawler->filter('#la-selection a.card');
+        self::assertCount(1, $cards->eq(0)->filter('.card-img-container img[alt="Toulouse Croisières"]'));
+        self::assertCount(0, $cards->eq(0)->filter('.avatar'));
+        self::assertCount(0, $cards->eq(1)->filter('.card-img-container'));
+        self::assertCount(1, $cards->eq(1)->filter('.avatar'));
     }
 
     public function testACityWithoutOffersShowsNoSection(): void

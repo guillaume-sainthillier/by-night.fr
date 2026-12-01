@@ -70,7 +70,8 @@ final class PartnerOfferCrudController extends AbstractCrudController
         $category = ChoiceField::new('category', 'Catégorie')
             ->setChoices($this->getChoices(PartnerOfferCategory::cases()))
             ->setFormTypeOption('choice_value', 'value');
-        $image = VichImageField::new('imageFile', 'Logo ou photo');
+        $image = VichImageField::new('imageFile', 'Photo')
+            ->setHelp('En haut de la carte, recadrée en 16:10 : 1200 × 750 px conseillé. Sans photo, l\'icône de la catégorie.');
 
         $linkPanel = FormField::addFieldset('Lien affilié');
         $network = ChoiceField::new('network', 'Réseau')

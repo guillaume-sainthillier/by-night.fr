@@ -1,7 +1,7 @@
 {#
-    One partner offer, a card that is its affiliate link: its picture (else its category's icon), its name, its pitch and
-    its category. Like the ticketing links, it opens in the same tab, marked rel="sponsored", and counts as a
-    "partner-click" (assets/js/listeners/analytics.ts).
+    One partner offer, a card that is its affiliate link: its picture across the top (cropped to the 16:10 frame of the
+    event cards), else its category's icon, then its name, its pitch and its category. Like the ticketing links, it
+    opens in the same tab, marked rel="sponsored", and counts as a "partner-click" (assets/js/listeners/analytics.ts).
 #}
 {# @var offer \App\Entity\PartnerOffer #}
 {% props offer, titleTag = 'h3' %}
@@ -13,20 +13,24 @@
     data-analytics-network="{{ offer.network.value }}"
     {{ attributes.defaults({class: 'card card-layout card-link-pop text-reset h-100 mb-0'}) }}
 >
+    {% if offer.hasImage %}
+        <div class="card-img-container">
+            <div class="image-container">
+                <twig:Picasso:Image
+                    loader="partner_offer_image"
+                    context="{{ {entity: offer, field: 'imageFile'} }}"
+                    width="{{ 480 }}"
+                    height="{{ 300 }}"
+                    fit="crop"
+                    sizes="(min-width: 992px) 400px, 100vw"
+                    alt="{{ offer.name }}"
+                />
+            </div>
+        </div>
+    {% endif %}
     <div class="card-body d-flex flex-column">
         {% block content %}
-            {% if offer.hasImage %}
-                <span class="avatar avatar-md mb-3">
-                    <twig:Picasso:Image
-                        loader="partner_offer_image"
-                        context="{{ {entity: offer, field: 'imageFile'} }}"
-                        width="{{ 40 }}"
-                        height="{{ 40 }}"
-                        fit="crop"
-                        alt="{{ offer.name }}"
-                    />
-                </span>
-            {% else %}
+            {% if not offer.hasImage %}
                 <twig:Tile:Icon icon="{{ offer.category.icon }}" tone="teal" />
             {% endif %}
             <twig:Tile:Title tag="{{ titleTag }}">{{ offer.name }}</twig:Tile:Title>
