@@ -26,7 +26,7 @@
                         <div class="text-center mb-4">
                             {# block() inside the avatar's content would look in the avatar's template #}
                             {% set reset_icon = block('reset_icon') %}
-                            <twig:Tabler:Avatar size="lg" rounded variant="primary" class="mb-3">
+                            <twig:Tabler:Avatar size="lg" variant="primary" class="mb-3">
                                 <twig:Tabler:Icon name="{{ reset_icon }}" />
                             </twig:Tabler:Avatar>
                             <h1 class="mb-2">{% block reset_title '' %}</h1>

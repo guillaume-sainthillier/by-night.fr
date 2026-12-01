@@ -72,7 +72,7 @@
 
             <twig:Tabler:Card>
                 <twig:Tabler:Card:Body class="text-center">
-                    <twig:Publisher:Avatar publisher="{{ publisher }}" size="{{ 176 }}" priority="{{ true }}" class="avatar-4xl rounded-3 mb-3" />
+                    <twig:Publisher:Avatar publisher="{{ publisher }}" size="{{ 176 }}" priority="{{ true }}" class="avatar-4xl mb-3" />
                     <div class="h2 mb-0">{{ name }}</div>
                     <twig:Tabler:Badge variant="primary" light class="text-uppercase mt-2">Organisateur</twig:Tabler:Badge>
                     {# Its own members have nothing to hear of: they publish its events #}
@@ -233,7 +233,7 @@
                                     <div class="form-panel rounded position-relative d-flex align-items-center gap-3 p-3 mb-2">
                                         {# `loop` is not seen inside the avatar's content #}
                                         {% set rank = loop.index %}
-                                        <twig:Tabler:Avatar size="sm" rounded class="flex-shrink-0 {{ loop.index0 < 2 ? ['bg-primary', 'bg-teal'][loop.index0] ~ ' text-white' : 'bg-secondary-lt' }}">{{ rank }}</twig:Tabler:Avatar>
+                                        <twig:Tabler:Avatar size="sm" class="flex-shrink-0 {{ loop.index0 < 2 ? ['bg-primary', 'bg-teal'][loop.index0] ~ ' text-white' : 'bg-secondary-lt' }}">{{ rank }}</twig:Tabler:Avatar>
                                         <div class="flex-fill min-w-0">
                                             <a class="stretched-link text-reset fw-bold d-block text-truncate" href="{{ path('app_agenda_by_place', {location: place.locationSlug, placeSlug: place.slug}) }}">{{ place.name }}</a>
                                             {% if place.cityName %}

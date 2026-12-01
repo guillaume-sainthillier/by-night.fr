@@ -43,7 +43,7 @@
                     {% endif %}
                 {% endif %}
                 <twig:Tabler:ListGroup:Item action href="{{ url('app_event_details', {slug: event.slug, id: event.id, location: event.locationSlug})|utm('event') }}" class="d-flex align-items-center gap-3">
-                    <twig:Tabler:Avatar size="lg" class="rounded overflow-hidden flex-shrink-0">
+                    <twig:Tabler:Avatar size="lg" class="flex-shrink-0">
                         <twig:Event:Thumb event="{{ event }}" width="{{ 96 }}" class="w-100 h-100 object-fit-cover" loading="lazy" />
                     </twig:Tabler:Avatar>
                     <span class="d-block min-w-0">
