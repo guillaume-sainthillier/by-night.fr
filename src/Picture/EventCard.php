@@ -15,7 +15,9 @@ use App\SEO\EventSEO;
 use App\Utils\SessionHours;
 use Imagick;
 use ImagickDraw;
+use ImagickException;
 use ImagickPixel;
+use League\Flysystem\FilesystemException;
 use League\Flysystem\FilesystemOperator;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\DependencyInjection\Attribute\Target;
@@ -99,6 +101,8 @@ final readonly class EventCard
      * The card of the event, drawn when it is not yet.
      *
      * @return resource
+     *
+     * @throws FilesystemException When the bucket cannot be reached
      */
     public function read(Event $event)
     {
@@ -159,8 +163,14 @@ final readonly class EventCard
             if (!\is_resource($stream)) {
                 return null;
             }
-            $image->readImageBlob((string) stream_get_contents($stream));
-            fclose($stream);
+            try {
+                $image->readImageBlob((string) stream_get_contents($stream));
+            } catch (ImagickException) {
+                // A file Imagick cannot decode (a corrupt PNG of a source, an empty upload): the card goes without it
+                return null;
+            } finally {
+                fclose($stream);
+            }
         } else {
             $file = $this->projectDir . '/public' . parse_url($path, \PHP_URL_PATH);
             if (!is_file($file)) {

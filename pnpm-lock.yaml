@@ -184,6 +184,9 @@ settings:
 overrides:
   '@algolia/autocomplete-js>preact': ^11.0.0
 
+patchedDependencies:
+  glightbox@3.3.1: 208b68b4a6094b8b2f2177efa309776492b2b0fc1032e206869ac6046fc3bee5
+
 importers:
 
   .:
@@ -226,7 +229,7 @@ importers:
         version: 10.2.11
       glightbox:
         specifier: ^3.3.1
-        version: 3.3.1
+        version: 3.3.1(patch_hash=208b68b4a6094b8b2f2177efa309776492b2b0fc1032e206869ac6046fc3bee5)
       hotkeys-js:
         specifier: ^4.1.4
         version: 4.1.4
@@ -2771,7 +2774,7 @@ snapshots:
 
   gl-matrix@3.4.4: {}
 
-  glightbox@3.3.1: {}
+  glightbox@3.3.1(patch_hash=208b68b4a6094b8b2f2177efa309776492b2b0fc1032e206869ac6046fc3bee5): {}
 
   glob-all@3.3.1:
     dependencies:

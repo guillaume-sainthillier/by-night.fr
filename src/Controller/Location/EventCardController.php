@@ -15,9 +15,11 @@ use App\Controller\AbstractController as BaseController;
 use App\Manager\EventRedirectManager;
 use App\Picture\EventCard;
 use App\Security\Voter\EventVoter;
+use League\Flysystem\FilesystemException;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use Symfony\Component\HttpKernel\Exception\ServiceUnavailableHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 
 /**
@@ -25,6 +27,9 @@ use Symfony\Component\Routing\Attribute\Route;
  */
 final class EventCardController extends BaseController
 {
+    // Seconds a crawler is asked to wait when the bucket is down, as Picasso asks for a thumbnail
+    private const int RETRY_AFTER = 30;
+
     /**
      * The og:image of the page links it with `?v=<hash>` (EventCard::hash()): that URL is cached a year, and any other
      * version leads to the current one, so a network or a CDN that kept a former card fetches the new one.
@@ -50,7 +55,13 @@ final class EventCardController extends BaseController
             ]);
         }
 
-        $stream = $card->read($event);
+        try {
+            $stream = $card->read($event);
+        } catch (FilesystemException $exception) {
+            // The bucket is down (OVH S3): a 503 no cache keeps and crawlers come back to, logged as a warning
+            throw new ServiceUnavailableHttpException(self::RETRY_AFTER, $exception->getMessage(), $exception, 0, ['Cache-Control' => 'no-store']);
+        }
+
         $response = new StreamedResponse(static function () use ($stream): void {
             fpassthru($stream);
             fclose($stream);

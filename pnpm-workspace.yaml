@@ -11,3 +11,9 @@ minimumReleaseAgeExclude:
 # Pinned versions (formerly Yarn "resolutions")
 overrides:
     '@algolia/autocomplete-js>preact': ^11.0.0
+
+# Fixes of dependencies (pnpm patch <pkg>, then pnpm patch-commit)
+patchedDependencies:
+    # Its swipe handler resets a slide it never moved when the touch started on the caption: "null is not an object
+    # (evaluating 'e.classList')"
+    glightbox@3.3.1: patches/glightbox@3.3.1.patch

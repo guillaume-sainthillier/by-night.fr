@@ -36,6 +36,7 @@ WORKDIR /app
 # @symfony/stimulus-bridge needs to read controllers.json from vendor packages
 COPY --from=php_builder --link /app/vendor ./vendor
 COPY --link package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY --link patches ./patches
 RUN --mount=type=cache,target=/pnpm/store \
     pnpm install --frozen-lockfile --ignore-scripts --store-dir /pnpm/store
 
