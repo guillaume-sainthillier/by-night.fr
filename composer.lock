@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "78fde862424a0e93ecc30b36dce01794",
+    "content-hash": "7e66d9f141363bc075ea292b1f3f129e",
     "packages": [
         {
             "name": "api-platform/core",
@@ -7795,42 +7795,59 @@
         },
         {
             "name": "silarhi/tabler-ux-components",
-            "version": "v0.10.0",
+            "version": "v0.14.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/silarhi/tabler-ux-components.git",
-                "reference": "b89f2790c888510418149176b535e0980fd58965"
+                "reference": "08c45b7d56845a842728578f9b1f598e67d8e1b8"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/silarhi/tabler-ux-components/zipball/b89f2790c888510418149176b535e0980fd58965",
-                "reference": "b89f2790c888510418149176b535e0980fd58965",
+                "url": "https://api.github.com/repos/silarhi/tabler-ux-components/zipball/08c45b7d56845a842728578f9b1f598e67d8e1b8",
+                "reference": "08c45b7d56845a842728578f9b1f598e67d8e1b8",
                 "shasum": ""
             },
             "require": {
                 "php": ">=8.2",
-                "symfony/framework-bundle": "^6.4 || ^7.0 || ^8.0",
-                "symfony/twig-bundle": "^6.4 || ^7.0 || ^8.0",
+                "symfony/service-contracts": "^2.5 || ^3.0",
                 "symfony/ux-twig-component": "^2.21 || ^3.0",
-                "twig/extra-bundle": "^3.12 || ^4.0",
                 "twig/html-extra": "^3.12 || ^4.0",
                 "twig/twig": "^3.15 || ^4.0"
             },
+            "conflict": {
+                "symfony/config": "<6.4",
+                "symfony/dependency-injection": "<6.4",
+                "symfony/http-kernel": "<6.4"
+            },
             "require-dev": {
                 "ergebnis/composer-normalize": "^2.58.0",
+                "ext-dom": "*",
+                "ext-libxml": "*",
                 "friendsofphp/php-cs-fixer": "^3.95.32",
                 "phpstan/extension-installer": "^1.4.3",
                 "phpstan/phpstan": "^2.3.7",
-                "phpstan/phpstan-strict-rules": "^2.1.1",
+                "phpstan/phpstan-strict-rules": "^2.1.2",
                 "phpstan/phpstan-symfony": "^2.1.1",
                 "phpunit/phpunit": "^11.5.58 || ^12.5.38 || ^13.4.1",
+                "psr/container": "^1.1 || ^2.0",
                 "rector/rector": "^2.9.2",
+                "symfony/config": "^6.4 || ^7.0 || ^8.0",
+                "symfony/dependency-injection": "^6.4 || ^7.0 || ^8.0",
+                "symfony/error-handler": "^6.4 || ^7.0 || ^8.0",
+                "symfony/event-dispatcher": "^6.4 || ^7.0 || ^8.0",
                 "symfony/form": "^6.4 || ^7.0 || ^8.0",
+                "symfony/framework-bundle": "^6.4 || ^7.0 || ^8.0",
+                "symfony/http-kernel": "^6.4 || ^7.0 || ^8.0",
+                "symfony/property-access": "^6.4 || ^7.0 || ^8.0",
+                "symfony/routing": "^6.4 || ^7.0 || ^8.0",
+                "symfony/twig-bundle": "^6.4 || ^7.0 || ^8.0",
                 "symfony/ux-icons": "^2.36.1 || ^3.0",
+                "twig/extra-bundle": "^3.12 || ^4.0",
                 "vincentlanglet/twig-cs-fixer": "^4.1.2"
             },
             "suggest": {
                 "symfony/form": "To use the Tabler form themes and their options (icon, stepper, choice_style, switch)",
+                "symfony/framework-bundle": "Register Silarhi\\TablerUxComponents\\TablerUxComponentsBundle, with symfony/twig-bundle, for zero-config wiring (optional: from symfony/ux-twig-component 3.2, a plain Twig environment renders the components without symfony/dependency-injection nor symfony/http-kernel, see the README)",
                 "symfony/ux-icons": "To render any icon of Iconify or your own SVG files with the Icon component and the icon props (names with an icon set prefix, e.g. \"lucide:check\")"
             },
             "type": "symfony-bundle",
@@ -7866,8 +7883,8 @@
                 "issues": "https://github.com/silarhi/tabler-ux-components/issues",
                 "source": "https://github.com/silarhi/tabler-ux-components"
             },
-            "time": "2026-11-26T14:38:49+00:00",
-            "published-time": "2026-11-26T14:40:53+00:00"
+            "time": "2026-11-27T15:53:03+00:00",
+            "published-time": "2026-11-27T15:53:13+00:00"
         },
         {
             "name": "silarhi/ux-icons-js-bundle",
