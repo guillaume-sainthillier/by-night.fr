@@ -1,0 +1,31 @@
+{#
+    The partner offers of a page (PartnerOfferProvider): one card each, in a grid whose columns "columnClass" sets.
+
+    <twig:PartnerOffers offers="{{ partnerOffers }}" title="À faire aussi à Paris" columnClass="col-12 col-md-4" />
+
+    Composed:
+    <twig:PartnerOffers offers="{{ partnerOffers }}">
+        <h2 class="h3">À faire aussi</h2>
+        <twig:PartnerOffers:Card offer="{{ partnerOffers|first }}" />
+    </twig:PartnerOffers>
+#}
+{# @var offers \App\Entity\PartnerOffer[] #}
+{% props offers, title = null, description = null, columnClass = 'col-12', titleTag = 'h2' %}
+<div {{ attributes.defaults({class: 'partner-offers'}) }}>
+    {% block content %}
+        {% if title %}
+            <div class="d-flex align-items-baseline justify-content-between gap-2 mb-1">
+                <{{ titleTag }} class="h3 mb-0">{{ title }}</{{ titleTag }}>
+                <twig:PartnerOffers:Badge />
+            </div>
+        {% endif %}
+        {% if description %}<p class="text-secondary small">{{ description }}</p>{% endif %}
+        <div class="row row-cards">
+            {% for offer in offers %}
+                <div class="{{ columnClass }}">
+                    <twig:PartnerOffers:Card offer="{{ offer }}" />
+                </div>
+            {% endfor %}
+        </div>
+    {% endblock %}
+</div>

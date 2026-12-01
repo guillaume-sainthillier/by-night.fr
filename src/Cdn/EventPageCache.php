@@ -26,6 +26,9 @@ final readonly class EventPageCache
     /** Every event page: `bin/console app:cdn:purge-events` purges them all in one call */
     public const string TAG = 'event';
 
+    /** The pages that show partner offers, purged when one changes (PartnerOfferPurgeListener) */
+    public const string PARTNER_OFFERS_TAG = 'partner-offers';
+
     private const int UPCOMING_MAX_AGE = 86400;
 
     private const int ENDED_MAX_AGE = 604800;
@@ -52,10 +55,18 @@ final readonly class EventPageCache
         return 'publisher-' . $publisherId;
     }
 
-    public function applyTo(Response $response, Event $event): Response
+    /**
+     * @param bool $showsPartnerOffers whether the page shows partner offers, purged when one changes
+     */
+    public function applyTo(Response $response, Event $event, bool $showsPartnerOffers = false): Response
     {
+        $tags = $this->tags($event);
+        if ($showsPartnerOffers) {
+            $tags[] = self::PARTNER_OFFERS_TAG;
+        }
+
         $response->setSharedMaxAge($this->sharedMaxAge($event));
-        $response->headers->set('Cache-Tag', implode(',', $this->tags($event)));
+        $response->headers->set('Cache-Tag', implode(',', $tags));
 
         return $response;
     }

@@ -549,6 +549,10 @@
             {{ include('location/widget/similar-events.html.twig') }}
         {% endif %}
 
+        {% if partnerOffers %}
+            {{ include('location/_partner-offers.html.twig', {partnerOffers: partnerOffers, atName: event.place.location.atName}) }}
+        {% endif %}
+
         {# On a phone, once the booking button under the title (or the actions under the poster) has scrolled away
            (action-bar.ts): booking and going stay a thumb away #}
         {% if not hasEnded %}

@@ -1,0 +1,12 @@
+{# The partner offers of a city or of an event's venue, as a portal section; "atName" is where: « à Paris » #}
+{# @var partnerOffers \App\Entity\PartnerOffer[] #}
+<twig:Section id="partenaires">
+    <twig:block name="header">
+        <twig:Section:Header eyebrow="Bons plans" icon="lucide:handshake" title="À faire aussi {{ atName }}" description="Visites, croisières et attractions à réserver auprès de nos partenaires.">
+            <twig:block name="aside">
+                <div class="text-md-end"><twig:PartnerOffers:Badge /></div>
+            </twig:block>
+        </twig:Section:Header>
+    </twig:block>
+    <twig:PartnerOffers offers="{{ partnerOffers }}" columnClass="col-12 col-md-4" />
+</twig:Section>
