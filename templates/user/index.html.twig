@@ -73,7 +73,7 @@
                     </twig:Tabler:Card:Body>
                 {% endif %}
                 <twig:Tabler:Card:Body>
-                    <div class="form-panel rounded text-center p-3">
+                    <div class="form-panel text-center p-3">
                         <div class="display-6 fw-bold text-primary">{{ favoriteEventsCount }}</div>
                         <div class="subheader mt-2">{{ '{count, plural, one {sortie en favori} other {sorties en favoris}}'|trans({count: favoriteEventsCount}, 'messages+intl-icu') }}</div>
                     </div>
@@ -179,7 +179,7 @@
                     <div class="row g-3">
                         {% if cities %}
                             <div class="col-lg-5">
-                                <div class="form-panel rounded p-3 h-100">
+                                <div class="form-panel p-3 h-100">
                                     <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
                                         <h3 class="h4 mb-0">
                                             <twig:Tabler:Icon name="lucide:building-2" class="text-primary" />
@@ -219,7 +219,7 @@
                                 <span class="small text-secondary">Classés par sorties</span>
                             </div>
                             {% for place in places %}
-                                <div class="form-panel rounded position-relative d-flex align-items-center gap-3 p-3 mb-2">
+                                <div class="form-panel position-relative d-flex align-items-center gap-3 p-3 mb-2">
                                     {# `loop` is not seen inside the avatar's content #}
                                     {% set rank = loop.index %}
                                     <twig:Tabler:Avatar size="sm" class="flex-shrink-0 {{ loop.index0 < 2 ? ['bg-primary', 'bg-teal'][loop.index0] ~ ' text-white' : 'bg-secondary-lt' }}">{{ rank }}</twig:Tabler:Avatar>
@@ -249,7 +249,7 @@
                             {% set share = (category.events * 100 / categoryEventsCount)|round %}
                             {% set themes = categoryThemes[category.id] ?? [] %}
                             <div class="{{ loop.first ? 'col-12' : 'col-md-6' }}">
-                                <div class="form-panel rounded p-3 h-100">
+                                <div class="form-panel p-3 h-100">
                                     <div class="d-flex flex-wrap align-items-center gap-2 fw-bold">
                                         {# `loop` is not seen inside the avatar's content #}
                                         {% set rank = loop.index %}
@@ -279,7 +279,7 @@
                 <twig:FormCard icon="lucide:activity" title="Activité & rythme des sorties" description="Les mois et les jours de ses sorties" badge="{{ 'Depuis ' ~ years|first }}">
                     <div class="row g-3">
                         <div class="col-lg-6">
-                            <div class="form-panel rounded p-3 h-100 d-flex flex-column gap-3">
+                            <div class="form-panel p-3 h-100 d-flex flex-column gap-3">
                                 <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
                                     <h3 class="h4 mb-0">
                                         <twig:Tabler:Icon name="lucide:chart-column" class="text-primary" />
@@ -320,7 +320,7 @@
                             </div>
                         </div>
                         <div class="col-lg-6">
-                            <div class="form-panel rounded p-3 h-100 d-flex flex-column gap-3">
+                            <div class="form-panel p-3 h-100 d-flex flex-column gap-3">
                                 <h3 class="h4 mb-0">
                                     <twig:Tabler:Icon name="lucide:calendar-range" class="text-primary" />
                                     Jours de prédilection
