@@ -10,6 +10,10 @@
 
 namespace App\Tests\Controller;
 
+use App\Factory\CityFactory;
+use App\Factory\EventFactory;
+use App\Factory\PlaceFactory;
+use App\Picture\EventCard;
 use App\Tests\AppWebTestCase;
 use Aws\CommandInterface;
 use Aws\MockHandler;
@@ -25,7 +29,7 @@ use Symfony\Component\HttpKernel\DataCollector\LoggerDataCollector;
 /**
  * The uploads bucket failing during a thumbnail miss (OVH S3 outage, 2026-10-07: BY-NIGHTFR-6B0, 175 uncaught 500s
  * logged as critical): Picasso answers 503 with a Retry-After that no cache keeps, logged as a warning, which Sentry
- * does not receive.
+ * does not receive. So does the card of an event (BY-NIGHTFR-6E3, 6E7, 6EA: the crawlers fetching the og:image).
  */
 final class ImageStorageOutageTest extends AppWebTestCase
 {
@@ -48,15 +52,50 @@ final class ImageStorageOutageTest extends AppWebTestCase
         self::assertSame(0, $collector->countErrors());
     }
 
+    public function testTheCardOfAnEventWhoseBucketCannotBeReachedIsAnUncacheable503(): void
+    {
+        $client = self::createClient();
+        $client->enableProfiler();
+        // Before the event: its flush builds EventCard, through EventCardRemovalListener
+        self::getContainer()->set('og.storage', $this->storageFailing('og', static fn (CommandInterface $command): S3Exception => new S3Exception('Error executing "HeadObject": Could not resolve host', $command)));
+        $city = CityFactory::toulouse()->create();
+        $event = EventFactory::createOne(['place' => PlaceFactory::createOne(['city' => $city, 'country' => $city->getCountry()])]);
+        $hash = self::getContainer()->get(EventCard::class)->hash($event);
+
+        $client->request('GET', \sprintf('/%s/soiree/%s--%d/og-image.jpg?v=%s', $event->getLocationSlug(), $event->getSlug(), $event->getId(), $hash));
+
+        self::assertResponseStatusCodeSame(Response::HTTP_SERVICE_UNAVAILABLE);
+        self::assertResponseHeaderSame('Retry-After', '30');
+        self::assertTrue($client->getResponse()->headers->hasCacheControlDirective('no-store'), 'Cloudflare must not keep it the year it keeps a card.');
+        $profile = $client->getProfile();
+        self::assertNotFalse($profile);
+        $collector = $profile->getCollector('logger');
+        self::assertInstanceOf(LoggerDataCollector::class, $collector);
+        self::assertSame(0, $collector->countErrors());
+    }
+
     /**
      * The events storage on a real S3 client, as in production: the image exists (HeadObject), but reading it gets no
      * answer, as when the bucket stopped answering during the outage.
      */
     private function eventsStorageFailingToRead(): Filesystem
     {
+        return $this->storageFailing(
+            'uploads/documents',
+            new Result([]),
+            static fn (CommandInterface $command): S3Exception => new S3Exception('Error executing "GetObject": Failed to open stream: HTTP request failed!', $command),
+        );
+    }
+
+    /**
+     * A storage of the bucket on a real S3 client, which gets these answers in turn.
+     */
+    private function storageFailing(string $prefix, Result|callable ...$answers): Filesystem
+    {
         $responses = new MockHandler();
-        $responses->append(new Result([]));
-        $responses->append(static fn (CommandInterface $command): S3Exception => new S3Exception('Error executing "GetObject": Failed to open stream: HTTP request failed!', $command));
+        foreach ($answers as $answer) {
+            $responses->append($answer);
+        }
 
         $s3 = new S3Client([
             'version' => '2006-03-01',
@@ -68,6 +107,6 @@ final class ImageStorageOutageTest extends AppWebTestCase
             'handler' => $responses,
         ]);
 
-        return new Filesystem(new AwsS3V3Adapter($s3, 'by-night-data', 'uploads/documents'));
+        return new Filesystem(new AwsS3V3Adapter($s3, 'by-night-data', $prefix));
     }
 }

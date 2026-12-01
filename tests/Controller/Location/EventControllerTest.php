@@ -26,6 +26,7 @@ use IntlDateFormatter;
 use Symfony\Component\BrowserKit\Cookie;
 use Symfony\Component\DomCrawler\Crawler;
 use Vich\UploaderBundle\Entity\File as EmbeddedFile;
+use Vich\UploaderBundle\Storage\StorageInterface;
 
 use function Zenstruck\Foundry\Persistence\save;
 
@@ -270,6 +271,25 @@ final class EventControllerTest extends AppWebTestCase
         self::assertResponseHeaderSame('Content-Type', 'image/jpeg');
         self::assertStringContainsString('immutable', (string) $client->getResponse()->headers->get('Cache-Control'));
         // Streamed from og.storage: a JPEG of the size of the og:image
+        self::assertSame([1200, 630, \IMAGETYPE_JPEG], \array_slice(getimagesizefromstring($client->getInternalResponse()->getContent()) ?: [], 0, 3));
+    }
+
+    /**
+     * A poster Imagick cannot decode (BY-NIGHTFR-6E4, a source's PNG with a corrupt IDAT): the card goes without it.
+     */
+    public function testTheCardOfAnEventWhosePosterIsCorruptHasNoPoster(): void
+    {
+        $client = self::createClient();
+        // The poster lives in memory: kept from the redirect to the card
+        $client->disableReboot();
+        $event = $this->createEvent(poster: 'affiche.png');
+        $path = (string) self::getContainer()->get(StorageInterface::class)->resolvePath($event, 'imageFile', relative: true);
+        self::getContainer()->get('events.storage')->write($path, "\x89PNG\r\n\x1a\n" . str_repeat("\0", 32));
+
+        $client->request('GET', $this->eventUrl($event) . '/og-image.jpg');
+        $client->followRedirect();
+
+        self::assertResponseIsSuccessful();
         self::assertSame([1200, 630, \IMAGETYPE_JPEG], \array_slice(getimagesizefromstring($client->getInternalResponse()->getContent()) ?: [], 0, 3));
     }
 
