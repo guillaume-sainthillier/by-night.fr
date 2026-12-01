@@ -21,6 +21,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\RateLimiter\LimiterInterface;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Component\Security\Core\Exception\CustomUserMessageAuthenticationException;
+use Symfony\Component\Security\Core\Exception\InvalidCsrfTokenException;
 use Symfony\Component\Security\Http\Authenticator\Passport\Passport;
 use Symfony\Component\Security\Http\Event\CheckPassportEvent;
 use Symfony\Component\Security\Http\Event\LoginFailureEvent;
@@ -32,7 +33,8 @@ use Symfony\Component\Security\Http\Event\LoginSuccessEvent;
  *
  * - `two_factor_check_user` (5 / 15 min, keyed by user id, whatever the IP) and
  *   `two_factor_check_ip` (20 / 15 min) are only peeked before the code is checked;
- * - only a failed attempt consumes a token, a successful one resets the per-user limiter;
+ * - only a failed attempt consumes a token, a successful one resets the per-user limiter; a post refused for its
+ *   CSRF token (another site, or no token) is no attempt: its code was never checked;
  * - a throttled attempt gets one generic message (429 for JSON callers) and a warning log
  *   carrying the user id and IP, never the submitted code.
  *
@@ -80,7 +82,7 @@ final readonly class TwoFactorThrottlingListener
     public function onLoginFailure(LoginFailureEvent $event): void
     {
         $user = $this->getTwoFactorUser($event->getPassport());
-        if (null === $user) {
+        if (null === $user || $event->getException() instanceof InvalidCsrfTokenException) {
             return;
         }
 

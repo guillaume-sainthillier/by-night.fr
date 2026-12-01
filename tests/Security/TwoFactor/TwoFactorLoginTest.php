@@ -210,6 +210,40 @@ final class TwoFactorLoginTest extends AppWebTestCase
     }
 
     /**
+     * The check takes the stateless CSRF token of its form, as the login does (config/packages/security.yaml): a code
+     * posted without it, or from another site, is refused before it is checked, and spends none of the attempts of the
+     * second factor (the firewall's login throttling counts it, as it counts every post of the login form)
+     */
+    public function testACodePostedWithoutAValidCsrfTokenIsRefusedWithoutSpendingAnAttempt(): void
+    {
+        // The limiters remember the failures in memory, kept as long as the kernel
+        $this->client->disableReboot();
+        $user = $this->createUser(['googleAuthenticatorSecret' => TOTP::generate()->getSecret()]);
+
+        $this->logInWithPassword();
+        $crawler = $this->client->request('GET', '/2fa');
+        $code = ['auth_type' => 'totp', '_auth_code' => $this->totpCode($user)];
+        $token = (string) $this->form($crawler, 'totp')->get('_csrf_token')->getValue();
+
+        $this->client->request('POST', '/2fa_check', $code);
+        self::assertResponseRedirects('/2fa');
+        $this->client->request('POST', '/2fa_check', $code + ['_csrf_token' => $token], server: ['HTTP_SEC_FETCH_SITE' => 'cross-site']);
+        self::assertResponseRedirects('/2fa');
+
+        $this->client->followRedirect();
+        self::assertSelectorTextContains('.alert-danger', 'Jeton CSRF invalide');
+        self::assertInstanceOf(TwoFactorTokenInterface::class, self::getContainer()->get('security.untracked_token_storage')->getToken());
+        self::assertSame(5, self::getContainer()->get('limiter.two_factor_check_user')->create((string) $user->getId())->consume(0)->getRemainingTokens());
+
+        // The same code, from the form
+        $crawler = $this->client->request('GET', '/2fa');
+        $this->client->submit($this->form($crawler, 'totp'), ['_auth_code' => $this->totpCode($user)]);
+
+        self::assertResponseRedirects('https://by-night.test/espace-perso/mes-soirees');
+        $this->assertLoggedIn();
+    }
+
+    /**
      * The providers of a login are frozen with its password: a secret removed meanwhile (from another session) makes
      * the check fail, not a 500
      */
