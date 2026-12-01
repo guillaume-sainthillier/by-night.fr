@@ -153,7 +153,7 @@
                                     {title: 'La même vitrine pour tous', text: 'le bar-concert associatif et la grande salle ont la même page, le même formulaire et la même place dans l\'agenda.'},
                                 ] %}
                                     <li class="d-flex gap-3">
-                                        <twig:Tabler:Avatar size="xs" rounded class="bg-primary text-white flex-shrink-0 mt-1"><twig:Tabler:Icon name="lucide:check" /></twig:Tabler:Avatar>
+                                        <twig:Tabler:Avatar size="xs" class="bg-primary text-white flex-shrink-0 mt-1"><twig:Tabler:Icon name="lucide:check" /></twig:Tabler:Avatar>
                                         <p class="mb-0"><strong>{{ commitment.title }}&nbsp;:</strong> {{ commitment.text }}</p>
                                     </li>
                                 {% endfor %}
@@ -214,7 +214,7 @@
                 <twig:Tabler:Card:Body>
                     <div class="row g-4 g-lg-5 align-items-center">
                         <div class="col-lg-4 text-center">
-                            <twig:Tabler:Avatar rounded class="avatar-4xl shadow mb-3">
+                            <twig:Tabler:Avatar class="avatar-4xl shadow mb-3">
                                 <twig:Picasso:Image src="{{ asset('build/images/guillaume-sainthillier.jpg', 'local') }}" width="{{ 176 }}" height="{{ 176 }}" fit="crop" alt="Guillaume Sainthillier" />
                             </twig:Tabler:Avatar>
                             <h3 class="h2 mb-1">Guillaume Sainthillier</h3>

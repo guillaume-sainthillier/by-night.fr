@@ -48,7 +48,7 @@
             <twig:Tabler:Card>
                 <twig:Tabler:Card:Body class="text-center">
                     <div class="avatar-badged mb-3">
-                        <twig:Tabler:Avatar class="avatar-4xl rounded-3">
+                        <twig:Tabler:Avatar class="avatar-4xl">
                             <twig:User:Thumb user="{{ user }}" width="{{ 176 }}" height="{{ 176 }}" priority="{{ true }}" />
                         </twig:Tabler:Avatar>
                         {% if user.verified %}
@@ -222,7 +222,7 @@
                                 <div class="form-panel rounded position-relative d-flex align-items-center gap-3 p-3 mb-2">
                                     {# `loop` is not seen inside the avatar's content #}
                                     {% set rank = loop.index %}
-                                    <twig:Tabler:Avatar size="sm" rounded class="flex-shrink-0 {{ loop.index0 < 2 ? ['bg-primary', 'bg-teal'][loop.index0] ~ ' text-white' : 'bg-secondary-lt' }}">{{ rank }}</twig:Tabler:Avatar>
+                                    <twig:Tabler:Avatar size="sm" class="flex-shrink-0 {{ loop.index0 < 2 ? ['bg-primary', 'bg-teal'][loop.index0] ~ ' text-white' : 'bg-secondary-lt' }}">{{ rank }}</twig:Tabler:Avatar>
                                     <div class="flex-fill min-w-0">
                                         <a class="stretched-link text-reset fw-bold d-block text-truncate" href="{{ path('app_agenda_by_place', {location: place.locationSlug, placeSlug: place.slug}) }}">{{ place.name }}</a>
                                         {% if place.cityName %}
@@ -253,7 +253,7 @@
                                     <div class="d-flex flex-wrap align-items-center gap-2 fw-bold">
                                         {# `loop` is not seen inside the avatar's content #}
                                         {% set rank = loop.index %}
-                                        <twig:Tabler:Avatar size="xs" rounded class="{{ loop.index0 < 2 ? ['bg-primary', 'bg-teal'][loop.index0] ~ ' text-white' : 'bg-secondary-lt' }}">{{ rank }}</twig:Tabler:Avatar>
+                                        <twig:Tabler:Avatar size="xs" class="{{ loop.index0 < 2 ? ['bg-primary', 'bg-teal'][loop.index0] ~ ' text-white' : 'bg-secondary-lt' }}">{{ rank }}</twig:Tabler:Avatar>
                                         <span class="me-auto">{{ category.name|capitalize }}</span>
                                         <span class="text-nowrap">{{ '{count, plural, one {# sortie} other {# sorties}}'|trans({count: category.events}, 'messages+intl-icu') }} ({{ share }}&nbsp;%)</span>
                                     </div>

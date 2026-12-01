@@ -45,7 +45,7 @@
                             {% if latestMembers is not empty %}
                                 <twig:Tabler:Avatar:List stacked class="mb-3">
                                     {% for member in latestMembers %}
-                                        <twig:Tabler:Avatar size="sm" rounded>
+                                        <twig:Tabler:Avatar size="sm">
                                             <twig:User:Thumb user="{{ member }}" width="{{ 32 }}" height="{{ 32 }}" placeholder="{{ false }}" />
                                         </twig:Tabler:Avatar>
                                     {% endfor %}

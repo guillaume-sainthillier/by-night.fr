@@ -49,7 +49,7 @@ export interface MapServiceOptions {
  */
 function createMarker(venue: MapVenue): HTMLElement {
     const marker = document.createElement('span')
-    marker.className = 'avatar avatar-sm rounded-circle bg-primary text-white shadow fw-bold'
+    marker.className = 'avatar avatar-sm bg-primary text-white shadow fw-bold'
     marker.style.cursor = 'pointer'
     marker.textContent = String(venue.events.length)
     marker.setAttribute('role', 'button')
