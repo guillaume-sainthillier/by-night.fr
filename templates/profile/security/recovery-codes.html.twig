@@ -26,7 +26,7 @@
                             <li class="col text-center"><span class="d-block border rounded py-2">{{ code }}</span></li>
                         {% endfor %}
                     </ol>
-                    <a href="{{ path('app_user_security_recovery_codes_download') }}" class="btn btn-outline-secondary mb-4">
+                    <a href="{{ path('app_user_security_recovery_codes_download') }}" class="btn mb-4">
                         <twig:Tabler:Icon name="lucide:download" /> Télécharger les codes
                     </a>
                     {{ form_widget(form) }}

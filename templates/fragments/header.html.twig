@@ -134,8 +134,8 @@
                 </a>
                 {% if not is_granted('IS_AUTHENTICATED_REMEMBERED') %}
                     <div class="d-flex d-lg-none gap-2 w-100">
-                        <a class="btn btn-outline-secondary flex-fill" href="{{ path('app_login') }}">Connexion</a>
-                        <a class="btn btn-outline-secondary flex-fill" href="{{ path('app_register') }}">Inscription</a>
+                        <a class="btn flex-fill" href="{{ path('app_login') }}">Connexion</a>
+                        <a class="btn flex-fill" href="{{ path('app_register') }}">Inscription</a>
                     </div>
                 {% endif %}
             </div>
