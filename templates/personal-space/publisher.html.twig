@@ -22,7 +22,7 @@
                 La page publique de vos événements&nbsp;: présentez-vous, ajoutez votre logo et vos réseaux, ils accompagnent chacun de vos événements.
             </p>
             {% if publisher.id %}
-                <a class="btn btn-outline-secondary btn-lg" href="{{ path('app_publisher_index', {slug: publisher.slug}) }}">
+                <a class="btn btn-lg" href="{{ path('app_publisher_index', {slug: publisher.slug}) }}">
                     <twig:Tabler:Icon name="lucide:external-link" />
                     Voir ma page
                 </a>
