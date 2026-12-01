@@ -192,6 +192,10 @@ if (parameters) {
                 // App.start(), so no handler of ours can catch it
                 /Skipping view transition because skipTransition\(\) was called/,
                 /Transition was (aborted because of invalid state|skipped)/,
+                // Scripts that browsers inject into the page: an inline one of the Lilo browser on iOS that does not
+                // parse, and the native UI script of DuckDuckGo on Android
+                /No identifiers allowed directly after numeric literal/,
+                /feature toggles accessed before being set/,
             ],
         })
 
