@@ -123,3 +123,13 @@
         }
     }
 }
+
+// Only on a touch screen (a phone, a tablet): the link that opens the authenticator app of the same device, whose QR
+// code the phone showing it cannot scan
+.touch-only {
+    display: none !important;
+
+    @media (pointer: coarse) {
+        display: inline-block !important;
+    }
+}

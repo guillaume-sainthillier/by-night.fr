@@ -62,7 +62,7 @@
                     <form class="mt-3" action="{{ checkUrl }}" method="post">
                         <input type="hidden" name="auth_type" value="backup_code">
                         <label class="form-label" for="_backup_code">Code de secours</label>
-                        <input type="text" class="form-control" id="_backup_code" name="{{ authCodeParameterName }}" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX" required>
+                        <input type="text" class="form-control" id="_backup_code" name="{{ authCodeParameterName }}" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXXX-XXXXX" required>
                         <small class="form-hint">Chaque code de secours ne sert qu’une fois.</small>
                         {% if isCsrfProtectionEnabled %}
                             <input type="hidden" name="{{ csrfParameterName }}" data-controller="csrf-protection" value="{{ csrf_token(csrfTokenId) }}">

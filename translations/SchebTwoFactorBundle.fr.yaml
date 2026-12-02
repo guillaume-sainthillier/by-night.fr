@@ -1,5 +1,7 @@
 # The errors of the 2FA form (templates/security/2fa-login.html.twig), on top of the bundle's own French translations
-code_invalid: Ce code n'est pas valide, ou a déjà servi.
+code_invalid: Ce code n'est pas valide.
+# A code accepted less than a minute ago (code_reuse_cache of config/packages/scheb_2fa.yaml)
+code_reused: Ce code a déjà servi. Attendez le suivant.
 # App\Security\TwoFactor\StaleTwoFactorProviderListener
 two_factor_provider_disabled: La double authentification de votre compte a changé entre-temps. Annulez la connexion, puis reconnectez-vous.
 # App\Security\TwoFactor\TwoFactorThrottlingListener

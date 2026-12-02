@@ -11,6 +11,11 @@ security:
             migrate_from:
                 - bcrypt
                 - legacy
+        # The recovery codes of the second factor (App\Security\TwoFactor\HashedBackupCodeManager): 50 random bits each,
+        # cheaper than the passwords, as a code typed is compared with each hash of the member, up to 10
+        backup_code:
+            algorithm: auto
+            cost: 10
 
     role_hierarchy:
         ROLE_ADMIN: ROLE_USER
@@ -107,3 +112,6 @@ when@test:
                 cost: 4 # Lowest possible value for bcrypt
                 time_cost: 3 # Lowest possible value for argon
                 memory_cost: 10 # Lowest possible value for argon
+            backup_code:
+                algorithm: auto
+                cost: 4

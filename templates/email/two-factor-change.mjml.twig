@@ -1,0 +1,28 @@
+{#
+ # A change of the member's second factors (App\Security\TwoFactor\TwoFactorNotifier): what, when, from where, and
+ # what to do if it was not them
+ #}
+{% extends 'email/layout.mjml.twig' %}
+
+{% block email_title %}{{ event.subject }}{% endblock %}
+{% block preheader %}{{ include('email/_two-factor-change-sentence.txt.twig') }}{% endblock %}
+
+{% block icon event.icon %}
+{% block heading %}{{ event.subject }}{% endblock %}
+
+{% block body %}
+    <mj-text align="center">
+        {{ include('email/_two-factor-change-sentence.txt.twig') }}
+    </mj-text>
+    <mj-text align="center" mj-class="muted">
+        Le {{ at|date('d/m/Y à H:i', 'Europe/Paris') }}{% if ip %}, depuis l'adresse {{ ip }}{% endif %}{% if browser %} ({{ browser }}){% endif %}.
+    </mj-text>
+    <mj-button href="{{ url('app_user_edit', {_fragment: 'security'}) }}">
+        Voir ma double authentification
+    </mj-button>
+    <mj-divider />
+    <mj-text mj-class="muted">
+        Ce n'était pas vous&nbsp;? <a href="{{ url('app_forgot_password_request') }}">Changez votre mot de passe</a>, puis
+        vérifiez votre double authentification.
+    </mj-text>
+{% endblock %}

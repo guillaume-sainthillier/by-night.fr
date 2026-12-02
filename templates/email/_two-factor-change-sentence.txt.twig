@@ -1,0 +1,18 @@
+{#- What changed, in one sentence: the same in the HTML and the text part (App\Enum\TwoFactorEvent) -#}
+{%- if event.value == 'totp_enabled' -%}
+L'application d'authentification de votre compte vient d'être activée : elle vous sera demandée à chaque connexion.
+{%- elseif event.value == 'totp_disabled' -%}
+L'application d'authentification de votre compte vient d'être désactivée : elle ne vous sera plus demandée.
+{%- elseif event.value == 'passkey_added' -%}
+La clé d'accès « {{ name }} » vient d'être ajoutée à votre compte.
+{%- elseif event.value == 'passkey_removed' -%}
+La clé d'accès « {{ name }} » vient d'être supprimée de votre compte.
+{%- elseif event.value == 'backup_codes_regenerated' -%}
+De nouveaux codes de secours viennent d'être enregistrés : les précédents ne fonctionnent plus.
+{%- elseif event.value == 'backup_codes_removed' -%}
+Les codes de secours de votre compte viennent d'être supprimés.
+{%- elseif event.value == 'backup_code_used' -%}
+Un code de secours vient de servir à vous connecter. {% if remaining > 0 %}Il vous en reste {{ remaining }}.{% else %}Il ne vous en reste aucun : enregistrez-en de nouveaux.{% endif %}
+{%- else -%}
+La double authentification de votre compte vient d'être désactivée par le lien de récupération : votre application d'authentification, vos codes de secours et vos clés d'accès ne sont plus demandés.
+{%- endif -%}

@@ -11,6 +11,8 @@
 namespace App\Factory;
 
 use App\Entity\User;
+use App\Security\TwoFactor\HashedBackupCodeManager;
+use Symfony\Component\PasswordHasher\Hasher\PasswordHasherFactoryInterface;
 use Zenstruck\Foundry\Persistence\PersistentObjectFactory;
 
 /**
@@ -18,6 +20,16 @@ use Zenstruck\Foundry\Persistence\PersistentObjectFactory;
  */
 final class UserFactory extends PersistentObjectFactory
 {
+    /**
+     * The hasher of the recovery codes, not their manager: building users must not build the mailer its notifier holds
+     * (the tests that replace the mailer do it after creating their users)
+     */
+    public function __construct(
+        private readonly PasswordHasherFactoryInterface $hasherFactory,
+    ) {
+        parent::__construct();
+    }
+
     public static function class(): string
     {
         return User::class;
@@ -49,5 +61,16 @@ final class UserFactory extends PersistentObjectFactory
     public function admin(): self
     {
         return $this->withRole('ROLE_ADMIN');
+    }
+
+    /**
+     * Recovery codes the member can type in place of their second factor, stored hashed as the security page saves them
+     */
+    public function withBackupCodes(string ...$codes): self
+    {
+        return $this->with(['backupCodes' => array_map(
+            fn (string $code): string => $this->hasherFactory->getPasswordHasher(HashedBackupCodeManager::HASHER)->hash(HashedBackupCodeManager::normalize($code)),
+            array_values($codes),
+        )]);
     }
 }

@@ -14,6 +14,7 @@ use App\Entity\User;
 use App\Factory\UserFactory;
 use App\Factory\WebauthnKeyFactory;
 use App\Tests\AppWebTestCase;
+use DateTimeImmutable;
 use OTPHP\TOTP;
 use Override;
 use PHPUnit\Framework\Attributes\RequiresPhpExtension;
@@ -22,6 +23,7 @@ use Symfony\Component\Mime\Email;
 use Symfony\Component\PasswordHasher\Hasher\PasswordHasherFactoryInterface;
 
 use function Zenstruck\Foundry\Persistence\refresh_all;
+use function Zenstruck\Foundry\Persistence\save;
 
 /**
  * A user who lost their second factor asks, from the 2FA form, for a link e-mailed to them that turns it off
@@ -63,6 +65,8 @@ final class TwoFactorRecoveryControllerTest extends AppWebTestCase
         self::assertFalse($user->isGoogleAuthenticatorEnabled());
         self::assertNull($user->getBackupCodes());
         WebauthnKeyFactory::assert()->empty();
+        // The sessions opened before, in any browser, are logged out
+        self::assertNotNull($user->getSessionsRevokedAt());
         self::assertEmailCount(1);
         self::assertEmailHeaderSame(self::getMailerMessage(), 'Subject', 'La double authentification de votre compte est désactivée - By Night');
 
@@ -73,6 +77,26 @@ final class TwoFactorRecoveryControllerTest extends AppWebTestCase
         // Used: the factors it was signed for are gone
         $this->client->request('GET', $url);
         self::assertSelectorTextContains('.alert-danger', 'n’est plus valable');
+    }
+
+    /**
+     * A session opened before the member's sessions were revoked (the reset of their 2FA) is logged out at its next
+     * request
+     */
+    public function testASessionOpenedBeforeTheRevocationIsLoggedOut(): void
+    {
+        $user = $this->createUser();
+        $this->client->loginUser($user);
+        $this->client->request('GET', '/profile/edit');
+        self::assertResponseIsSuccessful();
+
+        $user->revokeSessions(new DateTimeImmutable('+1 second'));
+        save($user);
+        $this->client->request('GET', '/profile/edit');
+
+        self::assertResponseRedirects();
+        $this->client->request('GET', '/profile/edit');
+        self::assertResponseRedirects('/login');
     }
 
     #[RequiresPhpExtension('mjml')]

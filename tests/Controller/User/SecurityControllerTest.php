@@ -12,18 +12,22 @@ namespace App\Tests\Controller\User;
 
 use App\Factory\UserFactory;
 use App\Factory\WebauthnKeyFactory;
+use App\Security\TwoFactor\HashedBackupCodeManager;
 use App\Tests\AppWebTestCase;
 use App\Tests\Security\LogsInByRememberMe;
 use App\Tests\Security\TwoFactor\SoftwarePasskey;
 use OTPHP\TOTP;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 
 use function Zenstruck\Foundry\Persistence\refresh_all;
 
 /**
  * The second factors of the logged-in member, in the "Sécurité" tab of their account and the pages under
- * /profile/securite: recovery codes first, then an authenticator app and/or passkeys
+ * /profile/securite: recovery codes first, then an authenticator app and/or passkeys. Each change is told by e-mail
+ * (MJML: ext-mjml)
  */
+#[RequiresPhpExtension('mjml')]
 final class SecurityControllerTest extends AppWebTestCase
 {
     use LogsInByRememberMe;
@@ -71,6 +75,21 @@ final class SecurityControllerTest extends AppWebTestCase
      * The buttons of the "Sécurité" tab, sent with their CSRF token by a session a remember-me cookie opened: nothing
      * is turned off
      */
+    /**
+     * An administrator impersonating a member sees their account, not their second factors
+     */
+    public function testAnImpersonatingAdministratorCannotChangeTheSecondFactors(): void
+    {
+        $client = self::createClient();
+        $member = UserFactory::new()->withBackupCodes('AAAAA-BBBBB')->create();
+        $client->loginUser(UserFactory::new()->admin()->create());
+
+        $client->request('GET', '/profile/edit?_switch_user=' . rawurlencode((string) $member->getEmail()));
+        $client->request('GET', '/profile/securite/codes-de-secours');
+
+        self::assertResponseStatusCodeSame(403);
+    }
+
     public function testARememberedSessionTurnsNoSecondFactorOff(): void
     {
         $client = self::createClient();
@@ -169,7 +188,12 @@ final class SecurityControllerTest extends AppWebTestCase
         $crawler = $client->request('GET', '/profile/securite/codes-de-secours');
         $codes = $crawler->filter('ol[aria-label="Vos codes de secours"] li')->each(static fn ($li): string => trim($li->text()));
         self::assertCount(10, $codes);
-        self::assertMatchesRegularExpression('/^[A-Z2-9]{4}-[A-Z2-9]{4}$/', $codes[0]);
+        // Copied, downloaded or printed alone
+        self::assertSame(implode("\n", $codes), $crawler->filter('[data-copy]')->attr('data-copy'));
+        self::assertSelectorExists('.print-area ol[aria-label="Vos codes de secours"]');
+        self::assertSelectorExists('button[data-print]');
+        // Crockford's base32: no I, L, O nor U
+        self::assertMatchesRegularExpression('/^[0-9A-HJKMNP-TV-Z]{5}-[0-9A-HJKMNP-TV-Z]{5}$/', $codes[0]);
 
         // The same codes until confirmed, so the downloaded file matches the page
         $client->request('GET', '/profile/securite/codes-de-secours/telecharger');
@@ -184,7 +208,11 @@ final class SecurityControllerTest extends AppWebTestCase
         $client->submitForm('Enregistrer les codes', ['recovery_codes[saved]' => true]);
 
         self::assertResponseRedirects('/profile/edit#security');
-        self::assertSame($codes, $member->getBackupCodes());
+        // Stored hashed: never shown again
+        $hashes = UserFactory::find(['id' => $member->getId()])->getBackupCodes();
+        self::assertCount(10, $hashes ?? []);
+        self::assertNotContains($codes[0], $hashes ?? []);
+        self::assertTrue(self::getContainer()->get(HashedBackupCodeManager::class)->isBackupCode($member, $codes[9]));
         // Confirmed: no longer downloadable
         $client->request('GET', '/profile/securite/codes-de-secours/telecharger');
         self::assertResponseStatusCodeSame(404);
@@ -235,6 +263,11 @@ final class SecurityControllerTest extends AppWebTestCase
 
         $crawler = $client->request('GET', '/profile/securite/application');
         self::assertSelectorExists('img[src^="data:image/svg+xml;base64,"]');
+        // The secret copied without its spaces, and the app of a phone opened from the page it shows
+        $secretToCopy = (string) $crawler->filter('[data-copy]')->attr('data-copy');
+        self::assertMatchesRegularExpression('/^[A-Z2-7]+$/', $secretToCopy);
+        self::assertStringStartsWith('otpauth://totp/', (string) $crawler->filter('a.touch-only')->attr('href'));
+        self::assertStringContainsString('secret=' . $secretToCopy, (string) $crawler->filter('a.touch-only')->attr('href'));
         self::assertSelectorExists('.otp[data-otp-autosubmit] input.otp-input[name="totp_activation[code]"]');
         $secret = str_replace(' ', '', $crawler->filter('code')->text());
 
@@ -247,6 +280,14 @@ final class SecurityControllerTest extends AppWebTestCase
 
         self::assertResponseRedirects('/profile/edit#security');
         self::assertSame($secret, $member->getGoogleAuthenticatorSecret());
+        // Told by e-mail: when, from where, and what to do if it was not them
+        self::assertEmailCount(1);
+        $email = self::getMailerMessage();
+        self::assertNotNull($email);
+        self::assertEmailAddressContains($email, 'To', (string) $member->getEmail());
+        self::assertEmailHeaderSame($email, 'Subject', "Application d'authentification activée - By Night");
+        self::assertEmailTextBodyContains($email, "Ce n'était pas vous ? Changez votre mot de passe : https://by-night.test/mot-de-passe-perdu");
+        self::assertEmailTextBodyContains($email, 'depuis l\'adresse 127.0.0.1');
     }
 
     public function testTheCodesOfTheAuthenticatorAppSetupAreRateLimited(): void
@@ -280,6 +321,28 @@ final class SecurityControllerTest extends AppWebTestCase
 
         self::assertResponseRedirects('/profile/edit#security');
         self::assertNull($member->getGoogleAuthenticatorSecret());
+    }
+
+    /**
+     * The recovery codes stand in for a second factor: they go with the last one, and stay while another is left
+     */
+    public function testTheRecoveryCodesGoWithTheLastSecondFactor(): void
+    {
+        $client = self::createClient();
+        $member = UserFactory::new()->withBackupCodes('AAAAA-BBBBB')->create(['googleAuthenticatorSecret' => TOTP::generate()->getSecret()]);
+        WebauthnKeyFactory::createOne(['user' => $member, 'name' => 'iPhone']);
+        refresh_all();
+        $client->loginUser($member);
+
+        $client->request('GET', '/profile/edit');
+        $client->submitForm('Désactiver');
+        self::assertResponseRedirects('/profile/edit#security');
+        self::assertTrue($member->isBackupCodeEnabled());
+
+        $client->request('GET', '/profile/edit');
+        $client->submitForm('Supprimer iPhone');
+        self::assertResponseRedirects('/profile/edit#security');
+        self::assertNull($member->getBackupCodes());
     }
 
     public function testAPasskeyIsRegistered(): void
@@ -363,6 +426,24 @@ final class SecurityControllerTest extends AppWebTestCase
         self::assertResponseStatusCodeSame(422);
         self::assertSelectorTextContains('form', "déjà une clé d'accès de ce nom");
         WebauthnKeyFactory::assert()->count(1);
+    }
+
+    /**
+     * The security tab says of each passkey whether it is synced between the member's devices (backup eligible)
+     */
+    public function testTheSecurityTabSaysWhichPasskeysAreSynced(): void
+    {
+        $client = self::createClient();
+        $member = UserFactory::new()->create();
+        WebauthnKeyFactory::createOne(['user' => $member, 'name' => 'iPhone', 'backupEligible' => true]);
+        WebauthnKeyFactory::createOne(['user' => $member, 'name' => 'YubiKey', 'backupEligible' => false]);
+        refresh_all();
+        $client->loginUser($member);
+
+        $client->request('GET', '/profile/edit');
+
+        self::assertSelectorTextContains('.list-group-item:contains("iPhone")', 'synchronisée');
+        self::assertSelectorTextContains('.list-group-item:contains("YubiKey")', 'cet appareil uniquement');
     }
 
     public function testAPasskeyIsRenamedAndDeleted(): void
