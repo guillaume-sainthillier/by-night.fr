@@ -39,7 +39,7 @@ final readonly class TwoFactorNotifier
     {
         $request = $this->requestStack->getMainRequest();
         $ip = $request?->getClientIp();
-        $browser = self::describeBrowser($request?->headers->get('User-Agent'));
+        $browser = $this->describeBrowser($request?->headers->get('User-Agent'));
 
         $this->securityLogger->info('Second factor changed: {event}', [
             'event' => $event->value,
@@ -64,7 +64,7 @@ final readonly class TwoFactorNotifier
     /**
      * "Firefox sur Windows": the browser and its system as the member knows them, null when the User-Agent names none
      */
-    private static function describeBrowser(?string $userAgent): ?string
+    private function describeBrowser(?string $userAgent): ?string
     {
         if (null === $userAgent || '' === $userAgent) {
             return null;

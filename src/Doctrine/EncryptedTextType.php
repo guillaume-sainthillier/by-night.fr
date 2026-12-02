@@ -49,7 +49,7 @@ final class EncryptedTextType extends TextType
 
         $nonce = random_bytes(\SODIUM_CRYPTO_SECRETBOX_NONCEBYTES);
 
-        return self::PREFIX . sodium_bin2base64($nonce . sodium_crypto_secretbox((string) $value, $nonce, self::getKey()), \SODIUM_BASE64_VARIANT_ORIGINAL);
+        return self::PREFIX . sodium_bin2base64($nonce . sodium_crypto_secretbox((string) $value, $nonce, $this->getKey()), \SODIUM_BASE64_VARIANT_ORIGINAL);
     }
 
     #[Override]
@@ -64,7 +64,7 @@ final class EncryptedTextType extends TextType
         }
 
         $box = sodium_base642bin(substr($value, \strlen(self::PREFIX)), \SODIUM_BASE64_VARIANT_ORIGINAL);
-        $plain = sodium_crypto_secretbox_open(substr($box, \SODIUM_CRYPTO_SECRETBOX_NONCEBYTES), substr($box, 0, \SODIUM_CRYPTO_SECRETBOX_NONCEBYTES), self::getKey());
+        $plain = sodium_crypto_secretbox_open(substr($box, \SODIUM_CRYPTO_SECRETBOX_NONCEBYTES), substr($box, 0, \SODIUM_CRYPTO_SECRETBOX_NONCEBYTES), $this->getKey());
         if (false === $plain) {
             throw ValueNotConvertible::new($value, self::NAME, 'The value does not open with ENCRYPTION_KEY.');
         }
@@ -72,7 +72,7 @@ final class EncryptedTextType extends TextType
         return $plain;
     }
 
-    private static function getKey(): string
+    private function getKey(): string
     {
         $key = null === self::$base64Key || '' === self::$base64Key ? '' : sodium_base642bin(self::$base64Key, \SODIUM_BASE64_VARIANT_ORIGINAL);
         if (\SODIUM_CRYPTO_SECRETBOX_KEYBYTES !== \strlen($key)) {
