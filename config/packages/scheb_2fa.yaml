@@ -5,6 +5,8 @@
 scheb_two_factor:
     backup_codes:
         enabled: true
+        # Stored hashed, typed in any case, with or without their dash
+        manager: App\Security\TwoFactor\HashedBackupCodeManager
 
     google:
         enabled: true

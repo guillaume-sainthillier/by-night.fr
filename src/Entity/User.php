@@ -28,7 +28,6 @@ use FOS\ElasticaBundle\Doctrine\ConditionalUpdate;
 use Gedmo\Mapping\Annotation as Gedmo;
 use Jbtronics\TFAWebauthn\Model\NoLegacyU2FKeys;
 use Jbtronics\TFAWebauthn\Model\TwoFactorInterface as WebauthnTwoFactorInterface;
-use Scheb\TwoFactorBundle\Model\BackupCodeInterface;
 use Scheb\TwoFactorBundle\Model\Google\TwoFactorInterface as GoogleTwoFactorInterface;
 use Scheb\TwoFactorBundle\Model\PreferredProviderInterface;
 use Serializable;
@@ -56,7 +55,7 @@ use Webauthn\PublicKeyCredentialUserEntity;
 #[ORM\Index(name: 'user_image_system_name_idx', columns: ['image_system_name'])]
 #[ORM\UniqueConstraint(name: 'user_calendar_token_unique', columns: ['calendar_token'])]
 #[ORM\EntityListeners([UserEmailEntityListener::class])]
-class User implements UserInterface, PasswordAuthenticatedUserInterface, Serializable, Stringable, InternalIdentifiableInterface, PrefixableObjectKeyInterface, ConditionalUpdate, GoogleTwoFactorInterface, WebauthnTwoFactorInterface, BackupCodeInterface, PreferredProviderInterface
+class User implements UserInterface, PasswordAuthenticatedUserInterface, Serializable, Stringable, InternalIdentifiableInterface, PrefixableObjectKeyInterface, ConditionalUpdate, GoogleTwoFactorInterface, WebauthnTwoFactorInterface, PreferredProviderInterface
 {
     use EntityTimestampableTrait;
     use NoLegacyU2FKeys;
@@ -138,7 +137,8 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Seriali
     private ?string $googleAuthenticatorSecret = null;
 
     /**
-     * The recovery codes not used yet, each usable once in place of the second factor
+     * The recovery codes not used yet, each usable once in place of the second factor: their hashes
+     * (App\Security\TwoFactor\HashedBackupCodeManager), dropped with the last second factor
      *
      * @var list<string>|null
      */
@@ -875,6 +875,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Seriali
     public function setGoogleAuthenticatorSecret(?string $googleAuthenticatorSecret): self
     {
         $this->googleAuthenticatorSecret = $googleAuthenticatorSecret;
+        if (null === $googleAuthenticatorSecret) {
+            $this->dropBackupCodesWithoutSecondFactor();
+        }
 
         return $this;
     }
@@ -902,20 +905,23 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Seriali
         return [] !== ($this->backupCodes ?? []);
     }
 
-    public function isBackupCode(string $code): bool
-    {
-        return \in_array($code, $this->backupCodes ?? [], true);
-    }
-
     /**
-     * Re-indexed: the codes must stay a JSON list, not become an object once one is gone
+     * Once the code of this hash was used (App\Security\TwoFactor\HashedBackupCodeManager). Re-indexed: the codes must
+     * stay a JSON list, not become an object once one is gone
      */
-    public function invalidateBackupCode(string $code): void
+    public function removeBackupCode(string $hash): self
     {
         $this->backupCodes = array_values(array_filter(
             $this->backupCodes ?? [],
-            static fn (string $backupCode): bool => $backupCode !== $code,
+            static fn (string $backupCode): bool => $backupCode !== $hash,
         ));
+
+        return $this;
+    }
+
+    public function countBackupCodes(): int
+    {
+        return \count($this->backupCodes ?? []);
     }
 
     /**
@@ -943,6 +949,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Seriali
         if ($this->webauthnKeys->isEmpty()) {
             $this->renewWebauthnUserHandle();
         }
+        $this->dropBackupCodesWithoutSecondFactor();
 
         return $this;
     }
@@ -986,6 +993,16 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Seriali
             $this->webauthnUserHandle,
             $this->getUsername(),
         );
+    }
+
+    /**
+     * The recovery codes stand in for a second factor: they go with the last one
+     */
+    private function dropBackupCodesWithoutSecondFactor(): void
+    {
+        if (!$this->hasSecondFactor()) {
+            $this->backupCodes = null;
+        }
     }
 
     public function hasSecondFactor(): bool

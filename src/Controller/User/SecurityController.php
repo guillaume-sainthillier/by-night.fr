@@ -20,6 +20,7 @@ use App\Form\Type\TotpActivationType;
 use App\Manager\Security\QrCodeManager;
 use App\Manager\Security\TwoFactorSetupManager;
 use App\Security\Passkey\PasskeyCreationOptionsFactory;
+use App\Security\TwoFactor\HashedBackupCodeManager;
 use Jbtronics\TFAWebauthn\Services\TFAWebauthnRegistrationHelper;
 use Psr\Log\LoggerInterface;
 use Scheb\TwoFactorBundle\Security\TwoFactor\Provider\Google\GoogleAuthenticatorInterface;
@@ -53,7 +54,7 @@ final class SecurityController extends AbstractController
      * the previous ones
      */
     #[Route(path: '/codes-de-secours', name: 'app_user_security_recovery_codes', methods: ['GET', 'POST'])]
-    public function recoveryCodes(Request $request, TwoFactorSetupManager $setupManager): Response
+    public function recoveryCodes(Request $request, TwoFactorSetupManager $setupManager, HashedBackupCodeManager $backupCodeManager): Response
     {
         $user = $this->getAppUser();
         $codes = $setupManager->getOrGenerateRecoveryCodes();
@@ -61,7 +62,7 @@ final class SecurityController extends AbstractController
         $form = $this->createForm(RecoveryCodesType::class);
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
-            $user->setBackupCodes($codes);
+            $user->setBackupCodes($backupCodeManager->hash($codes));
             $this->getEntityManager()->flush();
             $setupManager->clearRecoveryCodes();
 

@@ -13,6 +13,7 @@ namespace App\Tests\Security\TwoFactor;
 use App\Entity\User;
 use App\Factory\UserFactory;
 use App\Factory\WebauthnKeyFactory;
+use App\Security\TwoFactor\HashedBackupCodeManager;
 use App\Tests\AppWebTestCase;
 use App\Tests\Security\LogsInByRememberMe;
 use OTPHP\TOTP;
@@ -169,18 +170,53 @@ final class TwoFactorLoginTest extends AppWebTestCase
 
     public function testARecoveryCodeCompletesTheLoginOnce(): void
     {
-        $user = $this->createUser([
-            'googleAuthenticatorSecret' => TOTP::generate()->getSecret(),
-            'backupCodes' => ['AAAA-BBBB', 'CCCC-DDDD', 'EEEE-FFFF'],
-        ]);
+        $user = $this->createUser(['googleAuthenticatorSecret' => TOTP::generate()->getSecret()], ['AAAAA-BBBBB', 'CCCCC-DDDDD', 'EEEEE-FFFFF']);
+        [$first, , $third] = $user->getBackupCodes() ?? [];
 
         $this->logInWithPassword();
         $crawler = $this->client->request('GET', '/2fa');
-        $this->client->submit($this->form($crawler, 'backup_code'), ['_auth_code' => 'CCCC-DDDD']);
+        self::assertSelectorExists('input#_backup_code[inputmode="text"][autocapitalize="characters"][autocomplete="off"][spellcheck="false"]');
+        // In any case, with spaces in place of the dash
+        $this->client->submit($this->form($crawler, 'backup_code'), ['_auth_code' => ' ccccc ddddd ']);
 
         self::assertResponseRedirects('/espace-perso/mes-soirees');
-        // Still a JSON list once a code in the middle is gone
-        self::assertSame(['AAAA-BBBB', 'EEEE-FFFF'], $user->getBackupCodes());
+        // Still a JSON list of hashes once a code in the middle is gone
+        self::assertSame([$first, $third], $user->getBackupCodes());
+
+        $this->client->request('GET', '/logout');
+        $this->logInWithPassword();
+        $this->client->submit($this->form($this->client->request('GET', '/2fa'), 'backup_code'), ['_auth_code' => 'CCCCC-DDDDD']);
+        self::assertResponseRedirects('/2fa');
+    }
+
+    /**
+     * The codes printed before the codes were hashed, 8 characters, still work
+     */
+    public function testARecoveryCodeOfTheFormerFormatCompletesTheLogin(): void
+    {
+        $this->createUser(['googleAuthenticatorSecret' => TOTP::generate()->getSecret()], ['ABCD-EFGH']);
+
+        $this->logInWithPassword();
+        $this->client->submit($this->form($this->client->request('GET', '/2fa'), 'backup_code'), ['_auth_code' => 'abcd-efgh']);
+
+        self::assertResponseRedirects('/espace-perso/mes-soirees');
+    }
+
+    /**
+     * A member with a passkey alone gets the field of the recovery codes too
+     */
+    public function testAMemberWithAPasskeyAloneCanTypeARecoveryCode(): void
+    {
+        $user = $this->createUser();
+        $this->registerPasskey($user);
+        $this->client->request('GET', '/logout');
+
+        $this->logInWithPassword();
+        $crawler = $this->client->request('GET', '/2fa');
+
+        self::assertSelectorExists('input#_backup_code');
+        $this->client->submit($this->form($crawler, 'backup_code'), ['_auth_code' => 'AAAAA-BBBBB']);
+        self::assertResponseRedirects('/espace-perso/mes-soirees');
     }
 
     public function testAPasskeyCompletesTheLogin(): void
@@ -372,12 +408,13 @@ final class TwoFactorLoginTest extends AppWebTestCase
 
     /**
      * @param array<string, mixed> $attributes
+     * @param list<string>         $backupCodes
      */
-    private function createUser(array $attributes = []): User
+    private function createUser(array $attributes = [], array $backupCodes = []): User
     {
         $hasher = self::getContainer()->get(PasswordHasherFactoryInterface::class)->getPasswordHasher(User::class);
 
-        return UserFactory::new()->create([
+        return UserFactory::new()->withBackupCodes(...$backupCodes)->create([
             'email' => $this->email,
             'password' => $hasher->hash(self::PASSWORD),
             ...$attributes,
@@ -395,7 +432,7 @@ final class TwoFactorLoginTest extends AppWebTestCase
      */
     private function registerPasskey(User $user): SoftwarePasskey
     {
-        $user->setBackupCodes(['AAAA-BBBB']);
+        $user->setBackupCodes(self::getContainer()->get(HashedBackupCodeManager::class)->hash(['AAAAA-BBBBB']));
         save($user);
         $this->client->loginUser($user);
 

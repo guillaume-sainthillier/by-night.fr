@@ -12,6 +12,7 @@ namespace App\Tests\Controller\User;
 
 use App\Factory\UserFactory;
 use App\Factory\WebauthnKeyFactory;
+use App\Security\TwoFactor\HashedBackupCodeManager;
 use App\Tests\AppWebTestCase;
 use App\Tests\Security\LogsInByRememberMe;
 use App\Tests\Security\TwoFactor\SoftwarePasskey;
@@ -169,7 +170,8 @@ final class SecurityControllerTest extends AppWebTestCase
         $crawler = $client->request('GET', '/profile/securite/codes-de-secours');
         $codes = $crawler->filter('ol[aria-label="Vos codes de secours"] li')->each(static fn ($li): string => trim($li->text()));
         self::assertCount(10, $codes);
-        self::assertMatchesRegularExpression('/^[A-Z2-9]{4}-[A-Z2-9]{4}$/', $codes[0]);
+        // Crockford's base32: no I, L, O nor U
+        self::assertMatchesRegularExpression('/^[0-9A-HJKMNP-TV-Z]{5}-[0-9A-HJKMNP-TV-Z]{5}$/', $codes[0]);
 
         // The same codes until confirmed, so the downloaded file matches the page
         $client->request('GET', '/profile/securite/codes-de-secours/telecharger');
@@ -184,7 +186,10 @@ final class SecurityControllerTest extends AppWebTestCase
         $client->submitForm('Enregistrer les codes', ['recovery_codes[saved]' => true]);
 
         self::assertResponseRedirects('/profile/edit#security');
-        self::assertSame($codes, $member->getBackupCodes());
+        // Stored hashed: never shown again
+        self::assertCount(10, $member->getBackupCodes() ?? []);
+        self::assertNotContains($codes[0], $member->getBackupCodes() ?? []);
+        self::assertTrue(self::getContainer()->get(HashedBackupCodeManager::class)->isBackupCode($member, $codes[9]));
         // Confirmed: no longer downloadable
         $client->request('GET', '/profile/securite/codes-de-secours/telecharger');
         self::assertResponseStatusCodeSame(404);
@@ -280,6 +285,28 @@ final class SecurityControllerTest extends AppWebTestCase
 
         self::assertResponseRedirects('/profile/edit#security');
         self::assertNull($member->getGoogleAuthenticatorSecret());
+    }
+
+    /**
+     * The recovery codes stand in for a second factor: they go with the last one, and stay while another is left
+     */
+    public function testTheRecoveryCodesGoWithTheLastSecondFactor(): void
+    {
+        $client = self::createClient();
+        $member = UserFactory::new()->withBackupCodes('AAAAA-BBBBB')->create(['googleAuthenticatorSecret' => TOTP::generate()->getSecret()]);
+        WebauthnKeyFactory::createOne(['user' => $member, 'name' => 'iPhone']);
+        refresh_all();
+        $client->loginUser($member);
+
+        $client->request('GET', '/profile/edit');
+        $client->submitForm('Désactiver');
+        self::assertResponseRedirects('/profile/edit#security');
+        self::assertTrue($member->isBackupCodeEnabled());
+
+        $client->request('GET', '/profile/edit');
+        $client->submitForm('Supprimer iPhone');
+        self::assertResponseRedirects('/profile/edit#security');
+        self::assertNull($member->getBackupCodes());
     }
 
     public function testAPasskeyIsRegistered(): void
