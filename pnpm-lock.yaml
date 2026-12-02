@@ -216,8 +216,8 @@ importers:
         specifier: ^11.20.0
         version: 11.20.0
       '@silarhi/app-js':
-        specifier: ^0.12.1
-        version: 0.12.1
+        specifier: ^0.13.0
+        version: 0.13.0
       '@silarhi/ux-icons-js':
         specifier: ^0.4.0
         version: 0.4.0(preact@11.2.0)
@@ -1030,8 +1030,8 @@ packages:
     resolution: {integrity: sha512-jvIFcLrU/ZBnaFz13xoKBJUtBjVrjWhfND5uBKWejTPEqcnVWt0KvjpoPfqNQtHjCH5jnChqiXawplDXAwp/HQ==}
     engines: {node: '>=20.19.0 <22.0.0 || >=22.12.0 <23.0.0 || >=23.2.0'}
 
-  '@silarhi/app-js@0.12.1':
-    resolution: {integrity: sha512-lnyS8cvqGmkJlgQMn+yFFdAryhNYhSKmKiO6ycgYkdFwJALeevruddP262N/+diM4pWZCeYZncT6wojC9K5fBA==}
+  '@silarhi/app-js@0.13.0':
+    resolution: {integrity: sha512-M7n5XZY4oVbrZShgQ49s138tLQIo74bzaCLB6tzTu2SDrrijx0vpWawXqhzdSrzMHaMAzlrvrAZ/Syd0mT/xsA==}
 
   '@silarhi/cap-bundle@file:vendor/silarhi/cap-bundle/assets':
     resolution: {directory: vendor/silarhi/cap-bundle/assets, type: directory}
@@ -2507,7 +2507,7 @@ snapshots:
       '@sentry/browser-utils': 11.20.0
       '@sentry/core': 11.20.0
 
-  '@silarhi/app-js@0.12.1': {}
+  '@silarhi/app-js@0.13.0': {}
 
   '@silarhi/cap-bundle@file:vendor/silarhi/cap-bundle/assets(@hotwired/stimulus@3.2.2)':
     optionalDependencies:

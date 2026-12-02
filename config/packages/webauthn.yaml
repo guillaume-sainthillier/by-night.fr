@@ -1,13 +1,14 @@
-# Please see the following page for more information: https://webauthn-doc.spomky-labs.com/the-webauthn-server/the-symfony-way#configuration
-
+# web-auth/webauthn-symfony-bundle: its Doctrine types (base64, trust_path, aaguid) and the login by passkey without
+# password, the `webauthn` authenticator of the main firewall (config/packages/security.yaml), on the passkeys of the
+# members (App\Security\Passkey). The passkeys as a second factor stay jbtronics/2fa-webauthn's
+# (config/packages/tfa_webauthn.yaml).
 webauthn:
-    credential_repository: 'Webauthn\Bundle\Repository\DummyPublicKeyCredentialSourceRepository' # CREATE YOUR REPOSITORY AND CHANGE THIS!
-    user_repository: 'Webauthn\Bundle\Repository\DummyPublicKeyCredentialUserEntityRepository' # CREATE YOUR REPOSITORY AND CHANGE THIS!
-    creation_profiles:
-        default:
-            rp:
-                name: '%env(RELYING_PARTY_NAME)%' # Please adapt the env file with the correct relaying party ID or set null
-                id: '%env(RELYING_PARTY_ID)%' # Please adapt the env file with the correct relaying party ID or set null
+    credential_repository: App\Security\Passkey\PasskeyCredentialRepository
+    user_repository: App\Security\Passkey\PasskeyUserEntityRepository
     request_profiles:
-        default:
-            rp_id: '%env(RELYING_PARTY_ID)%' # Please adapt the env file with the correct relaying party ID or set null
+        # A passkey verified on the device (fingerprint, face, PIN) is two factors: one only present is refused here,
+        # and still serves as the second factor after the password
+        passkey_login:
+            rp_id: null # the host of the request
+            user_verification: required
+            timeout: 60000

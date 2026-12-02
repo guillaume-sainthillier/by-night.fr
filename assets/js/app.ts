@@ -10,7 +10,14 @@ import '@/js/overrides'
 import * as Sentry from '@sentry/browser'
 import { App, type ErrorContext, lazyListener, setHiddenClass } from '@silarhi/app-js'
 import { collectionListener } from '@silarhi/app-js/form'
-import { autoSubmit, passwordToggle, submitOnce, webauthn } from '@silarhi/app-js/listeners'
+import {
+    autoSubmit,
+    passkeyLogin,
+    passwordToggle,
+    submitOnce,
+    type WebauthnMessages,
+    webauthn,
+} from '@silarhi/app-js/listeners'
 // Per-element listeners (connected on every mount)
 import actionBar from '@/js/listeners/action-bar'
 import activeChip from '@/js/listeners/active-chip'
@@ -83,6 +90,16 @@ const parameters = window.appParameters
 // Bootstrap's class for what app-js hides (the icons of passwordToggle())
 setHiddenClass('d-none')
 
+// What the passkey ceremonies tell the member, the second factor and the login without password alike
+const passkeyMessages: WebauthnMessages = {
+    unsupported: 'Votre navigateur ne gère pas les clés d’accès.',
+    notAllowed: 'La clé d’accès n’a pas été utilisée : réessayez.',
+    alreadyRegistered: 'Cette clé d’accès est déjà enregistrée sur votre compte.',
+    invalidOptions: 'Les clés d’accès ne sont pas disponibles sur cette page.',
+    refused: 'Cette clé d’accès ne permet pas de vous connecter.',
+    failed: (message) => `La clé d’accès a échoué : ${message}`,
+}
+
 /**
  * Application entry point: modules run once at boot, listeners are `{selector, connect}` pairs connected per element
  * by `mount(container)` and torn down by `unmount(container)`, and the page initializers named by `load_page()` are
@@ -132,16 +149,10 @@ const app = new App({
         tooltip,
         transferToasts,
         videoFacade,
-        // The passkey ceremonies (jbtronics/2fa-webauthn)
-        webauthn({
-            selector: 'form.js-webauthn',
-            messages: {
-                unsupported: 'Votre navigateur ne gère pas les clés d’accès.',
-                notAllowed: 'La clé d’accès n’a pas été utilisée : réessayez.',
-                alreadyRegistered: 'Cette clé d’accès est déjà enregistrée sur votre compte.',
-                failed: (message) => `La clé d’accès a échoué : ${message}`,
-            },
-        }),
+        // The passkey ceremonies of the second factor and of its registration (jbtronics/2fa-webauthn)
+        webauthn({ selector: 'form.js-webauthn', messages: passkeyMessages }),
+        // The login by passkey without password (components/Auth/PasskeyLogin.html.twig)
+        passkeyLogin({ messages: passkeyMessages }),
     ],
     pages: {
         admin_infos: () => import('@/js/pages/admin_infos'),

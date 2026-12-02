@@ -145,7 +145,7 @@ final class TwoFactorLoginTest extends AppWebTestCase
 
         $form = $this->form($crawler, 'webauthn');
         $options = (string) $crawler->filter('form.js-webauthn')->attr('data-webauthn-options');
-        $this->client->submit($form, ['_auth_code' => $passkey->authenticate($options, (string) $user->getId())]);
+        $this->client->submit($form, ['_auth_code' => $passkey->authenticate($options, $user->getWebauthnUserHandle())]);
 
         self::assertResponseRedirects('/espace-perso/mes-soirees');
         $key = $user->getWebauthnKeys()->first();
@@ -164,7 +164,7 @@ final class TwoFactorLoginTest extends AppWebTestCase
         $staleOptions = (string) $this->client->request('GET', '/2fa')->filter('form.js-webauthn')->attr('data-webauthn-options');
         // Each display of the form sends a new challenge: the answer to the previous one no longer counts
         $crawler = $this->client->request('GET', '/2fa');
-        $this->client->submit($this->form($crawler, 'webauthn'), ['_auth_code' => $passkey->authenticate($staleOptions, (string) $user->getId())]);
+        $this->client->submit($this->form($crawler, 'webauthn'), ['_auth_code' => $passkey->authenticate($staleOptions, $user->getWebauthnUserHandle())]);
 
         self::assertResponseRedirects('/2fa');
     }
