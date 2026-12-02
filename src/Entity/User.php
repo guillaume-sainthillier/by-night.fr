@@ -151,6 +151,14 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Seriali
     #[ORM\OrderBy(['createdAt' => SortDirection::Ascending])]
     private Collection $webauthnKeys;
 
+    /**
+     * The handle the passkeys are registered under (WebAuthn's user.id): 16 random bytes in hex, never the id or the
+     * e-mail. A member whose passkeys predate it keeps their id while they have one: jbtronics' second factor checks each
+     * key against this handle. A new one is drawn once the last passkey is gone
+     */
+    #[ORM\Column(type: Types::STRING, length: 64, unique: true)]
+    private string $webauthnUserHandle;
+
     /** The city the member goes out in, chosen on their profile: the location of the pages whose URL has none */
     #[ORM\ManyToOne(targetEntity: City::class)]
     #[ORM\JoinColumn(onDelete: 'SET NULL')]
@@ -236,6 +244,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Seriali
         $this->lastLogin = new DateTimeImmutable();
         $this->userEvents = new ArrayCollection();
         $this->webauthnKeys = new ArrayCollection();
+        $this->renewWebauthnUserHandle();
         $this->oAuth = new UserOAuth();
         $this->image = new EmbeddedFile();
         $this->imageSystem = new EmbeddedFile();
@@ -929,6 +938,22 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Seriali
     public function removeWebauthnKey(WebauthnKey $webauthnKey): self
     {
         $this->webauthnKeys->removeElement($webauthnKey);
+        // No passkey is left under the former handle
+        if ($this->webauthnKeys->isEmpty()) {
+            $this->renewWebauthnUserHandle();
+        }
+
+        return $this;
+    }
+
+    public function getWebauthnUserHandle(): string
+    {
+        return $this->webauthnUserHandle;
+    }
+
+    public function renewWebauthnUserHandle(): self
+    {
+        $this->webauthnUserHandle = bin2hex(random_bytes(16));
 
         return $this;
     }
@@ -951,13 +976,13 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Seriali
     }
 
     /**
-     * The account the passkeys are bound to: its handle is the id, never the e-mail, which can change
+     * The account the passkeys are bound to: its handle is random, never the e-mail, which can change
      */
     public function getWebAuthnUser(): PublicKeyCredentialUserEntity
     {
         return PublicKeyCredentialUserEntity::create(
             $this->getUserIdentifier(),
-            (string) $this->getId(),
+            $this->webauthnUserHandle,
             $this->getUsername(),
         );
     }

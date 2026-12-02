@@ -291,8 +291,14 @@ final class SecurityControllerTest extends AppWebTestCase
         $passkey = new SoftwarePasskey('https://by-night.test');
         $crawler = $client->request('GET', '/profile/securite/cles/nouvelle');
         $options = json_decode((string) $crawler->filter('form.js-webauthn')->attr('data-webauthn-options'), true);
-        // Bound to the account id, never to the e-mail, which can change
-        self::assertSame(rtrim(strtr(base64_encode((string) $member->getId()), '+/', '-_'), '='), $options['user']['id']);
+        // Bound to the account's random handle, never to its id nor to the e-mail, which can change
+        self::assertSame(32, \strlen($member->getWebauthnUserHandle()));
+        self::assertSame(rtrim(strtr(base64_encode($member->getWebauthnUserHandle()), '+/', '-_'), '='), $options['user']['id']);
+        // Discoverable, so that it logs in without the e-mail; verified on the device if it can
+        self::assertSame('required', $options['authenticatorSelection']['residentKey']);
+        self::assertSame('preferred', $options['authenticatorSelection']['userVerification']);
+        self::assertSame('none', $options['attestation']);
+        self::assertSame([-7, -257], array_column($options['pubKeyCredParams'], 'alg'));
 
         $client->submitForm('Créer la clé d’accès', [
             'passkey_registration[name]' => 'iPhone',
@@ -303,6 +309,24 @@ final class SecurityControllerTest extends AppWebTestCase
         $key = WebauthnKeyFactory::find(['name' => 'iPhone']);
         self::assertSame($member->getId(), $key->getUser()?->getId());
         self::assertSame($passkey->credentialId, $key->publicKeyCredentialId);
+    }
+
+    public function testANewPasskeyExcludesThoseOfTheAccount(): void
+    {
+        $client = self::createClient();
+        $member = UserFactory::new()->create(['backupCodes' => ['AAAA-BBBB']]);
+        $key = WebauthnKeyFactory::createOne(['user' => $member, 'transports' => ['hybrid', 'internal']]);
+        refresh_all();
+        $client->loginUser($member);
+
+        $crawler = $client->request('GET', '/profile/securite/cles/nouvelle');
+        $options = json_decode((string) $crawler->filter('form.js-webauthn')->attr('data-webauthn-options'), true);
+
+        self::assertSame([[
+            'type' => 'public-key',
+            'id' => rtrim(strtr(base64_encode($key->publicKeyCredentialId), '+/', '-_'), '='),
+            'transports' => ['hybrid', 'internal'],
+        ]], $options['excludeCredentials']);
     }
 
     public function testAForgedPasskeyRegistrationIsRefused(): void
@@ -354,11 +378,14 @@ final class SecurityControllerTest extends AppWebTestCase
         self::assertResponseRedirects('/profile/edit#security');
         self::assertSame('iPhone pro', $key->getName());
 
+        $handle = $member->getWebauthnUserHandle();
         $client->request('GET', '/profile/edit');
         $client->submitForm('Supprimer iPhone pro');
 
         self::assertResponseRedirects('/profile/edit#security');
         WebauthnKeyFactory::assert()->empty();
+        // No passkey is left under the former handle: the next one gets another
+        self::assertNotSame($handle, $member->getWebauthnUserHandle());
     }
 
     public function testThePasskeyOfAnotherUserIsNotFound(): void

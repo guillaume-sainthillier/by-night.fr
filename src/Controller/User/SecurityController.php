@@ -19,6 +19,7 @@ use App\Form\Type\RecoveryCodesType;
 use App\Form\Type\TotpActivationType;
 use App\Manager\Security\QrCodeManager;
 use App\Manager\Security\TwoFactorSetupManager;
+use App\Security\Passkey\PasskeyCreationOptionsFactory;
 use Jbtronics\TFAWebauthn\Services\TFAWebauthnRegistrationHelper;
 use Psr\Log\LoggerInterface;
 use Scheb\TwoFactorBundle\Security\TwoFactor\Provider\Google\GoogleAuthenticatorInterface;
@@ -170,7 +171,7 @@ final class SecurityController extends AbstractController
     }
 
     #[Route(path: '/cles/nouvelle', name: 'app_user_security_passkey_new', methods: ['GET', 'POST'])]
-    public function newPasskey(Request $request, TFAWebauthnRegistrationHelper $registration, LoggerInterface $logger): Response
+    public function newPasskey(Request $request, TFAWebauthnRegistrationHelper $registration, PasskeyCreationOptionsFactory $creationOptionsFactory, LoggerInterface $logger): Response
     {
         $user = $this->getAppUser();
         if (null !== ($redirect = $this->requireRecoveryCodes($user))) {
@@ -201,7 +202,7 @@ final class SecurityController extends AbstractController
         // A new challenge on each display: the previous one was used, or never answered
         return $this->render('profile/security/passkey-new.html.twig', [
             'form' => $form,
-            'creationOptions' => $registration->generateRegistrationRequestAsJSON($user),
+            'creationOptions' => $creationOptionsFactory->createJson($user),
         ], new Response(status: $form->isSubmitted() ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK));
     }
 

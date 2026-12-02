@@ -40,6 +40,18 @@ security:
             custom_authenticators:
                 - App\Security\UserSocialAuthenticator
                 - App\Security\UserFormAuthenticator
+            # A passkey logs in without the password: its WebauthnToken is not one of scheb's security_tokens, so no second
+            # factor follows. passkeyLogin() of the login page posts to these paths
+            webauthn:
+                authentication:
+                    profile: passkey_login
+                    routes:
+                        options_path: /login/passkey/options
+                        result_path: /login/passkey
+                registration:
+                    enabled: false
+                success_handler: App\Security\Passkey\PasskeyLoginSuccessHandler
+                failure_handler: App\Security\Passkey\PasskeyLoginFailureHandler
             remember_me:
                 secret: '%kernel.secret%'
                 # A cookie no longer logs in once the password or a second factor changes (turned on or off, another
@@ -79,7 +91,7 @@ security:
         - { path: ^/social, roles: ROLE_USER }
         - { path: ^/espace-perso, roles: ROLE_USER }
         - { path: ^/profile, roles: ROLE_USER }
-        - { path: ^/login$, roles: PUBLIC_ACCESS }
+        - { path: ^/login(/passkey(/options)?)?$, roles: PUBLIC_ACCESS }
         - { path: ^/login-social, roles: PUBLIC_ACCESS }
         - { path: ^/inscription, roles: PUBLIC_ACCESS }
         - { path: ^/resetting, roles: PUBLIC_ACCESS }
