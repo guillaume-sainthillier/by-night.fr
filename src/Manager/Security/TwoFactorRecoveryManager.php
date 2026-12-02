@@ -56,10 +56,12 @@ final readonly class TwoFactorRecoveryManager
     }
 
     /**
-     * Turns every second factor off (the caller flushes) and tells the user by e-mail
+     * Turns every second factor off (the caller flushes), logs out the sessions opened before, in every browser, and
+     * tells the user by e-mail
      */
     public function reset(User $user): void
     {
+        $user->revokeSessions($this->clock->now());
         $user->setGoogleAuthenticatorSecret(null);
         $user->setBackupCodes(null);
         foreach ($user->getWebauthnKeys()->toArray() as $key) {

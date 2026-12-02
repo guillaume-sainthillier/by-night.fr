@@ -96,6 +96,10 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Seriali
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
     private ?DateTimeImmutable $lastLogin;
 
+    /** The sessions opened before are logged out (App\Security\RevokedSessionListener): set when the 2FA is reset */
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
+    private ?DateTimeImmutable $sessionsRevokedAt = null;
+
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
     private ?DateTimeImmutable $passwordRequestedAt = null;
 
@@ -772,6 +776,21 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Seriali
     public function setLastLogin(?DateTimeImmutable $lastLogin): self
     {
         $this->lastLogin = UnitOfWorkOptimizer::getDateTimeValue($this->lastLogin, $lastLogin);
+
+        return $this;
+    }
+
+    public function getSessionsRevokedAt(): ?DateTimeImmutable
+    {
+        return $this->sessionsRevokedAt;
+    }
+
+    /**
+     * Logs out every session opened before now, in any browser
+     */
+    public function revokeSessions(DateTimeImmutable $now): self
+    {
+        $this->sessionsRevokedAt = $now;
 
         return $this;
     }
