@@ -35,8 +35,9 @@ final readonly class RevokedSessionListener
     public function onKernelRequest(RequestEvent $event): void
     {
         $request = $event->getRequest();
-        // A visitor without a session is never looked at: their page stays shared by the CDN
-        if (!$event->isMainRequest() || !$request->hasPreviousSession()) {
+        // A visitor without a session is never looked at (their page stays shared by the CDN), nor a stateless route (the
+        // API reads no session)
+        if (!$event->isMainRequest() || !$request->hasPreviousSession() || $request->attributes->getBoolean('_stateless')) {
             return;
         }
 
