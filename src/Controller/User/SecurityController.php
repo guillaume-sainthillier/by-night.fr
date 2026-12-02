@@ -24,6 +24,7 @@ use App\Security\TwoFactor\HashedBackupCodeManager;
 use Jbtronics\TFAWebauthn\Services\TFAWebauthnRegistrationHelper;
 use Psr\Log\LoggerInterface;
 use Scheb\TwoFactorBundle\Security\TwoFactor\Provider\Google\GoogleAuthenticatorInterface;
+use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -43,10 +44,12 @@ use Throwable;
  * is the "Sécurité" tab of the account (profile/_security.html.twig), where each page here leads back.
  *
  * Only after a login in this session: a session a remember-me cookie opened never went through the second factor, and
- * a stolen cookie would otherwise read new recovery codes or turn the second factor off. It is sent to the login.
+ * a stolen cookie would otherwise read new recovery codes or turn the second factor off. It is sent to the login. Nor
+ * by an administrator impersonating the member: a switched session counts as logged in, but the factors are the
+ * member's alone.
  */
 #[Route(path: '/profile/securite')]
-#[IsGranted('IS_AUTHENTICATED_FULLY')]
+#[IsGranted(new Expression("is_granted('IS_AUTHENTICATED_FULLY') and not is_granted('IS_IMPERSONATOR')"))]
 final class SecurityController extends AbstractController
 {
     /**

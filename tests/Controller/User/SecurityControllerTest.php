@@ -72,6 +72,21 @@ final class SecurityControllerTest extends AppWebTestCase
      * The buttons of the "Sécurité" tab, sent with their CSRF token by a session a remember-me cookie opened: nothing
      * is turned off
      */
+    /**
+     * An administrator impersonating a member sees their account, not their second factors
+     */
+    public function testAnImpersonatingAdministratorCannotChangeTheSecondFactors(): void
+    {
+        $client = self::createClient();
+        $member = UserFactory::new()->withBackupCodes('AAAAA-BBBBB')->create();
+        $client->loginUser(UserFactory::new()->admin()->create());
+
+        $client->request('GET', '/profile/edit?_switch_user=' . rawurlencode((string) $member->getEmail()));
+        $client->request('GET', '/profile/securite/codes-de-secours');
+
+        self::assertResponseStatusCodeSame(403);
+    }
+
     public function testARememberedSessionTurnsNoSecondFactorOff(): void
     {
         $client = self::createClient();
