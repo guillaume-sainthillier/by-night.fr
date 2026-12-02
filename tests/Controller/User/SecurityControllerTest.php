@@ -188,6 +188,10 @@ final class SecurityControllerTest extends AppWebTestCase
         $crawler = $client->request('GET', '/profile/securite/codes-de-secours');
         $codes = $crawler->filter('ol[aria-label="Vos codes de secours"] li')->each(static fn ($li): string => trim($li->text()));
         self::assertCount(10, $codes);
+        // Copied, downloaded or printed alone
+        self::assertSame(implode("\n", $codes), $crawler->filter('[data-copy]')->attr('data-copy'));
+        self::assertSelectorExists('.print-area ol[aria-label="Vos codes de secours"]');
+        self::assertSelectorExists('button[data-print]');
         // Crockford's base32: no I, L, O nor U
         self::assertMatchesRegularExpression('/^[0-9A-HJKMNP-TV-Z]{5}-[0-9A-HJKMNP-TV-Z]{5}$/', $codes[0]);
 
@@ -205,8 +209,9 @@ final class SecurityControllerTest extends AppWebTestCase
 
         self::assertResponseRedirects('/profile/edit#security');
         // Stored hashed: never shown again
-        self::assertCount(10, $member->getBackupCodes() ?? []);
-        self::assertNotContains($codes[0], $member->getBackupCodes() ?? []);
+        $hashes = UserFactory::find(['id' => $member->getId()])->getBackupCodes();
+        self::assertCount(10, $hashes ?? []);
+        self::assertNotContains($codes[0], $hashes ?? []);
         self::assertTrue(self::getContainer()->get(HashedBackupCodeManager::class)->isBackupCode($member, $codes[9]));
         // Confirmed: no longer downloadable
         $client->request('GET', '/profile/securite/codes-de-secours/telecharger');
@@ -258,6 +263,11 @@ final class SecurityControllerTest extends AppWebTestCase
 
         $crawler = $client->request('GET', '/profile/securite/application');
         self::assertSelectorExists('img[src^="data:image/svg+xml;base64,"]');
+        // The secret copied without its spaces, and the app of a phone opened from the page it shows
+        $secretToCopy = (string) $crawler->filter('[data-copy]')->attr('data-copy');
+        self::assertMatchesRegularExpression('/^[A-Z2-7]+$/', $secretToCopy);
+        self::assertStringStartsWith('otpauth://totp/', (string) $crawler->filter('a.touch-only')->attr('href'));
+        self::assertStringContainsString('secret=' . $secretToCopy, (string) $crawler->filter('a.touch-only')->attr('href'));
         self::assertSelectorExists('.otp[data-otp-autosubmit] input.otp-input[name="totp_activation[code]"]');
         $secret = str_replace(' ', '', $crawler->filter('code')->text());
 
@@ -416,6 +426,24 @@ final class SecurityControllerTest extends AppWebTestCase
         self::assertResponseStatusCodeSame(422);
         self::assertSelectorTextContains('form', "déjà une clé d'accès de ce nom");
         WebauthnKeyFactory::assert()->count(1);
+    }
+
+    /**
+     * The security tab says of each passkey whether it is synced between the member's devices (backup eligible)
+     */
+    public function testTheSecurityTabSaysWhichPasskeysAreSynced(): void
+    {
+        $client = self::createClient();
+        $member = UserFactory::new()->create();
+        WebauthnKeyFactory::createOne(['user' => $member, 'name' => 'iPhone', 'backupEligible' => true]);
+        WebauthnKeyFactory::createOne(['user' => $member, 'name' => 'YubiKey', 'backupEligible' => false]);
+        refresh_all();
+        $client->loginUser($member);
+
+        $client->request('GET', '/profile/edit');
+
+        self::assertSelectorTextContains('.list-group-item:contains("iPhone")', 'synchronisée');
+        self::assertSelectorTextContains('.list-group-item:contains("YubiKey")', 'cet appareil uniquement');
     }
 
     public function testAPasskeyIsRenamedAndDeleted(): void

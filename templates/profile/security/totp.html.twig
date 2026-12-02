@@ -16,6 +16,12 @@
                     <div class="row g-4 align-items-center">
                         <div class="col-md-auto text-center">
                             <img src="{{ qrCode }}" width="200" height="200" alt="QR code à scanner avec votre application d’authentification" class="border rounded p-2 bg-white">
+                            {# On a phone, its QR code cannot be scanned by the phone showing it: the link opens the app #}
+                            <div class="mt-2">
+                                <a href="{{ otpauthUri }}" class="btn btn-outline-primary touch-only">
+                                    <twig:Tabler:Icon name="lucide:smartphone" /> Ouvrir dans l’application d’authentification
+                                </a>
+                            </div>
                         </div>
                         <div class="col-md">
                             <ol class="mb-3">
@@ -25,7 +31,12 @@
                             </ol>
                             <div class="mb-0">
                                 <span class="form-label">Clé de configuration</span>
-                                <code class="d-inline-block user-select-all fs-4 text-break">{{ secret|split('', 4)|join(' ') }}</code>
+                                <div class="d-flex flex-wrap align-items-center gap-2">
+                                    <code class="d-inline-block user-select-all fs-4 text-break">{{ secret|split('', 4)|join(' ') }}</code>
+                                    <button type="button" class="btn btn-sm" data-copy="{{ secret }}" data-copy-message="Clé copiée !">
+                                        <twig:Tabler:Icon name="lucide:copy" /> Copier
+                                    </button>
+                                </div>
                             </div>
                         </div>
                     </div>

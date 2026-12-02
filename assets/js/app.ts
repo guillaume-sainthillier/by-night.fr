@@ -45,6 +45,7 @@ import like from '@/js/listeners/like'
 import loadMore from '@/js/listeners/load-more'
 import passwordMeter from '@/js/listeners/password-meter'
 import popup from '@/js/listeners/popup'
+import print from '@/js/listeners/print'
 import readMore from '@/js/listeners/read-more'
 import share from '@/js/listeners/share'
 import toc from '@/js/listeners/toc'
@@ -142,6 +143,8 @@ const app = new App({
         // The show / hide button of components/PasswordInput.html.twig
         passwordToggle(),
         popup,
+        // The print button of the recovery codes (profile/security/recovery-codes.html.twig)
+        print,
         readMore,
         share,
         submitOnce(),

@@ -169,10 +169,13 @@ final class SecurityController extends AbstractController
             }
         }
 
+        $otpauthUri = $googleAuthenticator->getQRContent($setupManager->getPendingTotp($user));
+
         return $this->render('profile/security/totp.html.twig', [
             'form' => $form,
             'secret' => $setupManager->getOrGenerateSecret(),
-            'qrCode' => $qrCodeManager->toSvgDataUri($googleAuthenticator->getQRContent($setupManager->getPendingTotp($user))),
+            'qrCode' => $qrCodeManager->toSvgDataUri($otpauthUri),
+            'otpauthUri' => $otpauthUri,
         ], new Response(status: $form->isSubmitted() ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK));
     }
 

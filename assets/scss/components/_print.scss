@@ -8,3 +8,22 @@
         display: none;
     }
 }
+
+// A page that prints one block only (the recovery codes, [data-print]): everything else is hidden on paper
+@media print {
+    body:has(.print-area) * {
+        visibility: hidden;
+    }
+
+    .print-area,
+    .print-area * {
+        visibility: visible;
+    }
+
+    .print-area {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+    }
+}

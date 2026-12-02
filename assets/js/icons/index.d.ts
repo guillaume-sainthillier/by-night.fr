@@ -128,6 +128,7 @@ export declare const LucidePencilIcon: UXIconData<"lucide:pencil">;
 export declare const LucidePhoneIcon: UXIconData<"lucide:phone">;
 export declare const LucidePlusIcon: UXIconData<"lucide:plus">;
 export declare const LucidePowerIcon: UXIconData<"lucide:power">;
+export declare const LucidePrinterIcon: UXIconData<"lucide:printer">;
 export declare const LucideQuoteIcon: UXIconData<"lucide:quote">;
 export declare const LucideRectangleHorizontalIcon: UXIconData<"lucide:rectangle-horizontal">;
 export declare const LucideRepeatIcon: UXIconData<"lucide:repeat">;
