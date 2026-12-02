@@ -16,7 +16,7 @@ scheb_two_factor:
         leeway: 15
 
     # A code accepted once is refused for a minute (≥ the step + 2 × the leeway), even by another container of a rollout:
-    # the pool lives in the shared directory (config/packages/cache.yaml)
+    # the pool is in Redis (config/packages/cache.yaml)
     code_reuse_cache: app.two_factor_code_cache
     code_reuse_cache_duration: 60
 

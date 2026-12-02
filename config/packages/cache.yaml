@@ -23,10 +23,10 @@ framework:
             # Redis adapter connects lazily, so booting without Redis (e.g. tests) is fine.
             cache.rate_limiter:
                 adapter: cache.app
-            # The 2FA codes already accepted (config/packages/scheb_2fa.yaml): files of the shared directory
-            # (framework.cache.directory, %kernel.share_dir%/pools/app), the volume both containers of a rollout mount
+            # The 2FA codes already accepted (config/packages/scheb_2fa.yaml): Redis, which every container of a
+            # rollout shares, so a code accepted by one is refused by the other
             app.two_factor_code_cache:
-                adapter: cache.adapter.filesystem
+                adapter: cache.app
 
 when@dev:
     framework:
@@ -42,4 +42,7 @@ when@test:
                 # The login throttling counts every attempt: no Redis needed to run the tests, and
                 # unlike an array pool, the count outlives the request
                 cache.rate_limiter:
+                    adapter: cache.adapter.filesystem
+                # A code accepted must still be refused by the next request's kernel
+                app.two_factor_code_cache:
                     adapter: cache.adapter.filesystem
