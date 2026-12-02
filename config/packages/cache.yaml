@@ -23,6 +23,10 @@ framework:
             # Redis adapter connects lazily, so booting without Redis (e.g. tests) is fine.
             cache.rate_limiter:
                 adapter: cache.app
+            # The 2FA codes already accepted (config/packages/scheb_2fa.yaml): files of the shared directory
+            # (framework.cache.directory, %kernel.share_dir%/pools/app), the volume both containers of a rollout mount
+            app.two_factor_code_cache:
+                adapter: cache.adapter.filesystem
 
 when@dev:
     framework:

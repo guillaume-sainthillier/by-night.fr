@@ -10,6 +10,13 @@ scheb_two_factor:
         enabled: true
         issuer: 'By Night'
         template: security/2fa-login.html.twig
+        # A code is also accepted 15 s before and after its 30 s step: the phone's clock may drift (RFC 6238 §5.2)
+        leeway: 15
+
+    # A code accepted once is refused for a minute (≥ the step + 2 × the leeway), even by another container of a rollout:
+    # the pool lives in the shared directory (config/packages/cache.yaml)
+    code_reuse_cache: app.two_factor_code_cache
+    code_reuse_cache_duration: 60
 
     # The logins of the main firewall, by the form and by a social network alike. A remember-me login (RememberMeToken)
     # and an impersonation (SwitchUserToken) never ask for a second factor
