@@ -85,6 +85,58 @@ final class TwoFactorLoginTest extends AppWebTestCase
     }
 
     /**
+     * A code accepted once is refused for a minute (code_reuse_cache): one seen over a shoulder or caught by a phishing
+     * page does not open a second session
+     */
+    public function testACodeOfTheAuthenticatorAppServesOnce(): void
+    {
+        $secret = TOTP::generate()->getSecret();
+        $this->createUser(['googleAuthenticatorSecret' => $secret]);
+        $code = TOTP::createFromSecret($secret)->now();
+
+        $this->logInWithPassword();
+        $this->client->submit($this->form($this->client->request('GET', '/2fa'), 'totp'), ['_auth_code' => $code]);
+        $this->assertLoggedIn();
+
+        $this->client->request('GET', '/logout');
+        $this->logInWithPassword();
+        $this->client->submit($this->form($this->client->request('GET', '/2fa'), 'totp'), ['_auth_code' => $code]);
+
+        self::assertResponseRedirects('/2fa');
+        $this->client->followRedirect();
+        self::assertSelectorTextContains('.alert-danger', 'Ce code a déjà servi');
+    }
+
+    /**
+     * The phone's clock may drift: the code of the step 15 s before or after now is accepted too (leeway)
+     */
+    public function testACodeOfTheNeighbouringStepIsAccepted(): void
+    {
+        $secret = TOTP::generate()->getSecret();
+        $this->createUser(['googleAuthenticatorSecret' => $secret]);
+
+        $this->logInWithPassword();
+        $this->client->submit($this->form($this->client->request('GET', '/2fa'), 'totp'), ['_auth_code' => TOTP::createFromSecret($secret)->at(time() - 15)]);
+
+        $this->assertLoggedIn();
+    }
+
+    /**
+     * The secret is stored encrypted under ENCRYPTION_KEY, with its key version (App\Doctrine\EncryptedTextType)
+     */
+    public function testTheSecretOfTheAuthenticatorAppIsStoredEncrypted(): void
+    {
+        $secret = TOTP::generate()->getSecret();
+        $user = $this->createUser(['googleAuthenticatorSecret' => $secret]);
+
+        $stored = (string) self::getContainer()->get('doctrine.dbal.default_connection')->fetchOne('SELECT google_authenticator_secret FROM `user` WHERE id = ?', [$user->getId()]);
+
+        self::assertStringStartsWith('v1:', $stored);
+        self::assertStringNotContainsString($secret, $stored);
+        self::assertSame($secret, $user->getGoogleAuthenticatorSecret());
+    }
+
+    /**
      * The page the member logged in from (LoginTargetPath) is kept for after the second factor
      */
     public function testTheSecondFactorLeadsBackToThePageTheLoginCameFrom(): void
@@ -371,7 +423,7 @@ final class TwoFactorLoginTest extends AppWebTestCase
 
     private function totpCode(User $user): string
     {
-        return TOTP::createFromSecret((string) $user->getGoogleAuthenticatorSecret())->now();
+        return TotpCodes::next((string) $user->getGoogleAuthenticatorSecret());
     }
 
     private function form(Crawler $crawler, string $authType): Form

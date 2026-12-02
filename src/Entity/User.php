@@ -12,6 +12,7 @@ namespace App\Entity;
 
 use App\Contracts\InternalIdentifiableInterface;
 use App\Contracts\PrefixableObjectKeyInterface;
+use App\Doctrine\EncryptedTextType;
 use App\Doctrine\EntityListener\UserEmailEntityListener;
 use App\Picture\ImageFormats;
 use App\Repository\UserRepository;
@@ -131,8 +132,8 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Seriali
     #[ORM\OneToMany(targetEntity: UserEvent::class, mappedBy: 'user', fetch: 'EXTRA_LAZY')]
     private Collection $userEvents;
 
-    /** The secret of the authenticator app: null while the TOTP second factor is off */
-    #[ORM\Column(type: Types::STRING, length: 64, nullable: true)]
+    /** The secret of the authenticator app, stored encrypted: null while the TOTP second factor is off */
+    #[ORM\Column(type: EncryptedTextType::NAME, nullable: true)]
     #[Ignore]
     private ?string $googleAuthenticatorSecret = null;
 
