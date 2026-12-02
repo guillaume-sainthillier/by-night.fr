@@ -12,7 +12,9 @@ namespace App\Manager\Security;
 
 use App\Entity\User;
 use App\Entity\WebauthnKey;
+use App\Enum\TwoFactorEvent;
 use App\Manager\MailerManager;
+use App\Security\TwoFactor\TwoFactorNotifier;
 use DateInterval;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\HttpFoundation\Request;
@@ -30,6 +32,7 @@ final readonly class TwoFactorRecoveryManager
         private MailerManager $mailerManager,
         private SignedUrlManager $signedUrlManager,
         private ClockInterface $clock,
+        private TwoFactorNotifier $notifier,
     ) {
     }
 
@@ -63,7 +66,7 @@ final readonly class TwoFactorRecoveryManager
             $user->removeWebauthnKey($key);
         }
 
-        $this->mailerManager->sendTwoFactorReset($user);
+        $this->notifier->notify($user, TwoFactorEvent::Reset);
     }
 
     /**

@@ -1,0 +1,13 @@
+{% extends 'email/layout.txt.twig' %}
+
+{% block heading %}{{ event.subject }}{% endblock %}
+
+{% block body %}
+{{ include('email/_two-factor-change-sentence.txt.twig') }}
+
+Le {{ at|date('d/m/Y à H:i', 'Europe/Paris') }}{% if ip %}, depuis l'adresse {{ ip }}{% endif %}{% if browser %} ({{ browser }}){% endif %}.
+
+Votre double authentification : {{ url('app_user_edit', {_fragment: 'security'}) }}
+
+Ce n'était pas vous ? Changez votre mot de passe : {{ url('app_forgot_password_request') }}
+{% endblock %}

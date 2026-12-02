@@ -16,6 +16,7 @@ use App\Tests\AppWebTestCase;
 use App\Tests\Security\TwoFactor\SoftwarePasskey;
 use OTPHP\TOTP;
 use Override;
+use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -26,6 +27,7 @@ use function Zenstruck\Foundry\Persistence\save;
  * A passkey logs in without the password, nor a second factor: the webauthn authenticator of the main firewall, the
  * passkey registered through the security page and its answers signed for real by a software authenticator
  */
+#[RequiresPhpExtension('mjml')]
 final class PasskeyLoginTest extends AppWebTestCase
 {
     private KernelBrowser $client;

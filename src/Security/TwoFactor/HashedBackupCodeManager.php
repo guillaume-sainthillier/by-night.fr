@@ -11,6 +11,7 @@
 namespace App\Security\TwoFactor;
 
 use App\Entity\User;
+use App\Enum\TwoFactorEvent;
 use Override;
 use Scheb\TwoFactorBundle\Model\PersisterInterface;
 use Scheb\TwoFactorBundle\Security\TwoFactor\Backup\BackupCodeManagerInterface;
@@ -37,6 +38,7 @@ final class HashedBackupCodeManager implements BackupCodeManagerInterface
     public function __construct(
         private readonly PasswordHasherFactoryInterface $hasherFactory,
         private readonly PersisterInterface $persister,
+        private readonly TwoFactorNotifier $notifier,
     ) {
     }
 
@@ -71,6 +73,7 @@ final class HashedBackupCodeManager implements BackupCodeManagerInterface
         $user->removeBackupCode($hash);
         $this->lastMatch = null;
         $this->persister->persist($user);
+        $this->notifier->notify($user, TwoFactorEvent::BackupCodeUsed, ['remaining' => $user->countBackupCodes()]);
     }
 
     /**

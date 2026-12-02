@@ -18,13 +18,16 @@ use App\Tests\Security\LogsInByRememberMe;
 use App\Tests\Security\TwoFactor\SoftwarePasskey;
 use OTPHP\TOTP;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 
 use function Zenstruck\Foundry\Persistence\refresh_all;
 
 /**
  * The second factors of the logged-in member, in the "Sécurité" tab of their account and the pages under
- * /profile/securite: recovery codes first, then an authenticator app and/or passkeys
+ * /profile/securite: recovery codes first, then an authenticator app and/or passkeys. Each change is told by e-mail
+ * (MJML: ext-mjml)
  */
+#[RequiresPhpExtension('mjml')]
 final class SecurityControllerTest extends AppWebTestCase
 {
     use LogsInByRememberMe;
@@ -267,6 +270,14 @@ final class SecurityControllerTest extends AppWebTestCase
 
         self::assertResponseRedirects('/profile/edit#security');
         self::assertSame($secret, $member->getGoogleAuthenticatorSecret());
+        // Told by e-mail: when, from where, and what to do if it was not them
+        self::assertEmailCount(1);
+        $email = self::getMailerMessage();
+        self::assertNotNull($email);
+        self::assertEmailAddressContains($email, 'To', (string) $member->getEmail());
+        self::assertEmailHeaderSame($email, 'Subject', "Application d'authentification activée - By Night");
+        self::assertEmailTextBodyContains($email, "Ce n'était pas vous ? Changez votre mot de passe : https://by-night.test/mot-de-passe-perdu");
+        self::assertEmailTextBodyContains($email, 'depuis l\'adresse 127.0.0.1');
     }
 
     public function testTheCodesOfTheAuthenticatorAppSetupAreRateLimited(): void

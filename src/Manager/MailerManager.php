@@ -19,6 +19,7 @@ use App\Entity\User;
 use App\Entity\UserEvent;
 use App\Enum\ContentRemovalType;
 use App\Enum\PublisherNewsEdition;
+use App\Enum\TwoFactorEvent;
 use App\Outing\OutingChange;
 use App\Outing\OutingChangeWording;
 use App\Outing\OutingState;
@@ -179,12 +180,18 @@ final readonly class MailerManager
         $this->sendMail($email);
     }
 
-    public function sendTwoFactorReset(User $user): void
+    /**
+     * A change of the member's second factors (App\Security\TwoFactor\TwoFactorNotifier)
+     *
+     * @param array<string, mixed> $context when ("at"), the IP address ("ip"), the browser ("browser"), and what the
+     *                                      event names ("name", "remaining")
+     */
+    public function sendTwoFactorChange(User $user, TwoFactorEvent $event, array $context): void
     {
-        $email = $this->createEmail('email/two-factor-reset')
+        $email = $this->createEmail('email/two-factor-change')
             ->to($user->getEmail())
-            ->subject('La double authentification de votre compte est désactivée - By Night')
-            ->context(['user' => $user]);
+            ->subject($event->subject() . ' - By Night')
+            ->context(['user' => $user, 'event' => $event, ...$context]);
 
         $this->sendMail($email);
     }

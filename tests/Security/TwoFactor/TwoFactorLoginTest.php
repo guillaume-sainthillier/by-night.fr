@@ -18,6 +18,7 @@ use App\Tests\AppWebTestCase;
 use App\Tests\Security\LogsInByRememberMe;
 use OTPHP\TOTP;
 use Override;
+use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 use Scheb\TwoFactorBundle\Security\Authentication\Token\TwoFactorTokenInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\DomCrawler\Crawler;
@@ -31,6 +32,7 @@ use function Zenstruck\Foundry\Persistence\save;
  * A login with the password asks for the second factor of a User who turned one on (config/packages/scheb_2fa.yaml):
  * the code of the authenticator app, a recovery code or a passkey, on the /2fa form.
  */
+#[RequiresPhpExtension('mjml')]
 final class TwoFactorLoginTest extends AppWebTestCase
 {
     use LogsInByRememberMe;
@@ -182,6 +184,10 @@ final class TwoFactorLoginTest extends AppWebTestCase
         self::assertResponseRedirects('/espace-perso/mes-soirees');
         // Still a JSON list of hashes once a code in the middle is gone
         self::assertSame([$first, $third], $user->getBackupCodes());
+        $email = self::getMailerMessage();
+        self::assertNotNull($email);
+        self::assertEmailHeaderSame($email, 'Subject', 'Code de secours utilisé - By Night');
+        self::assertEmailTextBodyContains($email, 'Il vous en reste 2.');
 
         $this->client->request('GET', '/logout');
         $this->logInWithPassword();
