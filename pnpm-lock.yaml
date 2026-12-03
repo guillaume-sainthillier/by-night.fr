@@ -219,8 +219,8 @@ importers:
         specifier: ^0.13.0
         version: 0.13.0
       '@silarhi/ux-icons-js':
-        specifier: ^0.4.0
-        version: 0.4.0(preact@11.2.0)
+        specifier: ^0.5.0
+        version: 0.5.0(preact@11.2.0)
       '@tabler/core':
         specifier: ^1.7.5
         version: 1.7.5(vanilla-calendar-pro@3.4.2)
@@ -1041,8 +1041,8 @@ packages:
       '@hotwired/stimulus':
         optional: true
 
-  '@silarhi/ux-icons-js@0.4.0':
-    resolution: {integrity: sha512-pE/ggQFHKmmJPCHqrr3WMaFhVUuk4mCcMmqCHk9vLXUcm9DnLQVNWWXyGxLZB4NRgEKk9Jpq1rPfRdejjT4rkQ==}
+  '@silarhi/ux-icons-js@0.5.0':
+    resolution: {integrity: sha512-dIG9OyDY9wW2Zas4dXmw1ezv0vHtmqNQtHkc/ynPLkwkYNxR0dJ3WItPmG6BCzyrYYOKnWsdZR3uHqf5haMacQ==}
     peerDependencies:
       preact: ^10.0 || ^11.0
       react: ^18.0 || ^19.0
@@ -2513,7 +2513,7 @@ snapshots:
     optionalDependencies:
       '@hotwired/stimulus': 3.2.2
 
-  '@silarhi/ux-icons-js@0.4.0(preact@11.2.0)':
+  '@silarhi/ux-icons-js@0.5.0(preact@11.2.0)':
     optionalDependencies:
       preact: 11.2.0
 
