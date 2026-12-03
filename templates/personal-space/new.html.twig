@@ -25,7 +25,11 @@
                     <h1 class="text-start mb-1">{{ block('page_title') }}</h1>
                     <p class="text-secondary mb-0">
                         {%- block page_description -%}
-                            Dates, lieu, affiche&nbsp;: décrivez votre événement, il rejoindra l'agenda de sa ville.
+                            {% if original is defined %}
+                                Une copie de «&nbsp;{{ original.name }}&nbsp;»&nbsp;: changez ses dates, et ce qui diffère, avant de la publier.
+                            {% else %}
+                                Dates, lieu, affiche&nbsp;: décrivez votre événement, il rejoindra l'agenda de sa ville.
+                            {% endif %}
                         {%- endblock -%}
                     </p>
                 </div>
@@ -141,6 +145,17 @@
                 </twig:FormCard>
 
                 <twig:FormCard icon="lucide:image" tone="pink" title="4. Affiche" badge="Format 16:9">
+                    {# A copy's picture is the original's, downloaded once the event is saved: the field cannot show it #}
+                    {% if original is defined and form.vars.value.imageUrl %}
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <twig:Tabler:Avatar size="lg" class="img-cover flex-shrink-0">
+                                <twig:Event:Thumb event="{{ original }}" width="{{ 72 }}" loading="lazy" />
+                            </twig:Tabler:Avatar>
+                            <p class="text-secondary small mb-0">
+                                L'affiche de «&nbsp;{{ original.name }}&nbsp;» sera reprise. Choisissez-en une autre ci-dessous pour la remplacer.
+                            </p>
+                        </div>
+                    {% endif %}
                     {{ form_row(form.imageFile, {label_attr: {class: 'visually-hidden'}, layout: 'horizontal'}) }}
                     <p class="text-secondary small d-flex align-items-center gap-1 mt-2 mb-0">
                         <twig:Tabler:Icon name="lucide:info" />

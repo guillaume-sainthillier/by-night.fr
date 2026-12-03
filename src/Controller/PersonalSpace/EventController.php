@@ -154,23 +154,22 @@ final class EventController extends BaseController
             return $this->redirectToRoute('app_event_list');
         }
 
-        $eventDto = $memberEventPublisher->createDto($this->getAppUser());
-        $form = $this->createForm(EventType::class, $eventDto);
-        $form->handleRequest($request);
-        if ($form->isSubmitted() && $form->isValid()) {
-            $event = $memberEventPublisher->create($eventDto, $this->publisherContext->get(), $this->isSavedAsDraft($form), $form->get('comment')->getData());
-            $this->addFlash(
-                'success',
-                $event->isDraft()
-                    ? "Votre brouillon a bien été enregistré\u{a0}: il n'est pas visible sur le site."
-                    : "Votre événement a bien été créé. Merci\u{a0}!"
-            );
+        return $this->createEvent($request, $memberEventPublisher, $memberEventPublisher->createDto($this->getAppUser()));
+    }
 
-            return $this->redirectToRoute('app_event_list');
-        }
+    /**
+     * The new event form, filled in with a copy of one of the publisher's events ("Dupliquer"): an event alike, on
+     * other dates mostly.
+     */
+    #[Route(path: '/evenements/create/{id<%patterns.id%>}', name: 'app_event_new_from', methods: ['GET', 'POST'])]
+    #[IsGranted(EventVoter::SHOW, subject: 'event')]
+    #[IsGranted(EventVoter::CREATE)]
+    public function newFrom(Request $request, Event $event, MemberEventPublisher $memberEventPublisher): Response
+    {
+        $this->denyUnlessInContext($event);
 
-        return $this->render('personal-space/new.html.twig', [
-            'form' => $form,
+        return $this->createEvent($request, $memberEventPublisher, $memberEventPublisher->createCopyDto($event, $this->getAppUser()), [
+            'original' => $event,
         ]);
     }
 
@@ -301,6 +300,35 @@ final class EventController extends BaseController
         return $this->render('personal-space/_duplicates.html.twig', [
             'duplicates' => $duplicates,
         ]);
+    }
+
+    /**
+     * The new event form, empty or filled in with a copy of an event: the event saved as the publisher's, then the list.
+     *
+     * @param array<string, mixed> $parameters
+     */
+    private function createEvent(Request $request, MemberEventPublisher $memberEventPublisher, EventDto $eventDto, array $parameters = []): Response
+    {
+        $form = $this->createForm(EventType::class, $eventDto);
+        $form->handleRequest($request);
+        if ($form->isSubmitted() && $form->isValid()) {
+            // A picture chosen replaces the copied one, which is then not downloaded for nothing
+            if (null !== $eventDto->imageFile) {
+                $eventDto->imageUrl = null;
+            }
+
+            $event = $memberEventPublisher->create($eventDto, $this->publisherContext->get(), $this->isSavedAsDraft($form), $form->get('comment')->getData());
+            $this->addFlash(
+                'success',
+                $event->isDraft()
+                    ? "Votre brouillon a bien été enregistré\u{a0}: il n'est pas visible sur le site."
+                    : "Votre événement a bien été créé. Merci\u{a0}!"
+            );
+
+            return $this->redirectToRoute('app_event_list');
+        }
+
+        return $this->render('personal-space/new.html.twig', ['form' => $form] + $parameters);
     }
 
     /**

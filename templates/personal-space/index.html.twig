@@ -238,6 +238,11 @@
                                     <a class="btn btn-icon d-inline-flex" href="{{ path('app_event_edit', {id: event.id}) }}" data-bs-toggle="tooltip" title="Modifier l'événement" aria-label="Modifier l'événement">
                                         <twig:Tabler:Icon name="lucide:pencil" class="text-teal" />
                                     </a>
+                                    {% if is_granted(constant('\\App\\Security\\Voter\\EventVoter::CREATE')) %}
+                                        <a class="btn btn-icon d-inline-flex" href="{{ path('app_event_new_from', {id: event.id}) }}" data-bs-toggle="tooltip" title="Dupliquer" aria-label="Dupliquer l'événement">
+                                            <twig:Tabler:Icon name="lucide:copy" class="text-secondary" />
+                                        </a>
+                                    {% endif %}
                                     <twig:Tabler:Button variant="default" iconOnly type="button" data-target=".form-delete-{{ event.id }}" aria-label="Supprimer l'événement" class="d-inline-flex" tooltip="Supprimer l'événement">
                                         <twig:Tabler:Icon name="lucide:trash-2" class="text-danger" />
                                     </twig:Tabler:Button>
