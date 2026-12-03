@@ -18,7 +18,9 @@ use App\Dto\EventDto;
 use App\DtoFactory\EventDtoFactory;
 use App\Entity\Event;
 use App\Enum\EventBulkAction;
+use App\Enum\EventListSort;
 use App\Enum\PersonalEventFilter;
+use App\Enum\SortOrder;
 use App\Form\Type\AudienceQueryType;
 use App\Form\Type\EventType;
 use App\Manager\MemberEventBulkEditor;
@@ -27,12 +29,14 @@ use App\Repository\EventRepository;
 use App\SearchRepository\DuplicateEventFinder;
 use App\Security\Voter\EventVoter;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\Form\ClickableInterface;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
@@ -60,8 +64,15 @@ final class EventController extends BaseController
         $q = $request->query->getString('q');
         // An unknown value (an old link, a hand-edited URL) lists every event rather than failing
         $filter = PersonalEventFilter::tryFrom($request->query->getString('status'));
+        // The order of the URL (a column header clicked), else the one the publisher keeps, else the newest first
+        $sort = EventListSort::tryFrom($request->query->getString('sort'));
+        $order = null !== $sort
+            ? (SortOrder::tryFrom($request->query->getString('direction')) ?? $sort->getFirstOrder())
+            : $publisher->getEventListSortOrder();
+        $sort ??= $publisher->getEventListSort() ?? EventListSort::DEFAULT;
+        $order ??= $sort->getFirstOrder();
         $events = $this->createMultipleEagerLoadingPaginator(
-            $eventRepository->findAllByPublisherQueryBuilder($publisher, $q ?: null, $filter),
+            $eventRepository->findAllByPublisherQueryBuilder($publisher, $q ?: null, $filter, $sort, $order),
             $eventRepository,
             $page,
             self::EVENT_PER_PAGE,
@@ -73,8 +84,35 @@ final class EventController extends BaseController
             'events' => $events,
             'q' => $q,
             'filter' => $filter,
+            'publisher' => $publisher,
+            'sort' => $sort,
+            'order' => $order,
             'counts' => $eventRepository->countByPublisherAndFilter($publisher),
             'audience' => $audienceReport->lastDaysByEvent($events->getCurrentPageResults()),
+        ]);
+    }
+
+    /**
+     * Keeps the order the list is shown in as the publisher's (no sort: its own again, the newest first), then shows
+     * the list in it, its search and status filter kept.
+     */
+    #[Route(path: '/evenements/ordre', name: 'app_event_list_order', methods: ['POST'])]
+    #[IsCsrfTokenValid('event-list-order', tokenKey: '_token')]
+    public function saveOrder(Request $request): Response
+    {
+        $payload = $request->getPayload();
+        $sort = EventListSort::tryFrom($payload->getString('sort'));
+        $this->publisherContext->get()->setEventListOrder($sort, SortOrder::tryFrom($payload->getString('direction')));
+        $this->getEntityManager()->flush();
+        $this->addFlash('success', null === $sort
+            ? 'Vos événements sont de nouveau listés du dernier créé au premier.'
+            : 'Vos événements seront désormais listés dans cet ordre.');
+
+        $status = PersonalEventFilter::tryFrom($payload->getString('status'));
+
+        return $this->redirectToRoute('app_event_list', [
+            'q' => $payload->getString('q') ?: null,
+            'status' => $status?->value,
         ]);
     }
 
@@ -83,13 +121,10 @@ final class EventController extends BaseController
      * goes back to that page ("_target_path", a path of the personal space).
      */
     #[Route(path: '/evenements/lot', name: 'app_event_bulk', methods: ['POST'])]
+    #[IsCsrfTokenValid('event-bulk', tokenKey: '_token')]
     public function bulk(Request $request, MemberEventBulkEditor $bulkEditor, TranslatorInterface $translator): Response
     {
         $payload = $request->getPayload();
-        if (!$this->isCsrfTokenValid('event-bulk', $payload->getString('_token'))) {
-            throw $this->createAccessDeniedException('Invalid CSRF token.');
-        }
-
         $target = $payload->getString('_target_path');
         // A local page of the personal space only: never another site
         $target = str_starts_with($target, '/espace-perso/') && !str_contains($target, '\\') ? $target : $this->generateUrl('app_event_list');
@@ -115,23 +150,22 @@ final class EventController extends BaseController
             return $this->redirectToRoute('app_event_list');
         }
 
-        $eventDto = $memberEventPublisher->createDto($this->getAppUser());
-        $form = $this->createForm(EventType::class, $eventDto);
-        $form->handleRequest($request);
-        if ($form->isSubmitted() && $form->isValid()) {
-            $event = $memberEventPublisher->create($eventDto, $this->publisherContext->get(), $this->isSavedAsDraft($form), $form->get('comment')->getData());
-            $this->addFlash(
-                'success',
-                $event->isDraft()
-                    ? "Votre brouillon a bien été enregistré\u{a0}: il n'est pas visible sur le site."
-                    : "Votre événement a bien été créé. Merci\u{a0}!"
-            );
+        return $this->createEvent($request, $memberEventPublisher, $memberEventPublisher->createDto($this->getAppUser()));
+    }
 
-            return $this->redirectToRoute('app_event_list');
-        }
+    /**
+     * The new event form, filled in with a copy of one of the publisher's events ("Dupliquer"): an event alike, on
+     * other dates mostly.
+     */
+    #[Route(path: '/evenements/create/{id<%patterns.id%>}', name: 'app_event_new_from', methods: ['GET', 'POST'])]
+    #[IsGranted(EventVoter::SHOW, subject: 'event')]
+    #[IsGranted(EventVoter::CREATE)]
+    public function newFrom(Request $request, Event $event, MemberEventPublisher $memberEventPublisher): Response
+    {
+        $this->denyUnlessInContext($event);
 
-        return $this->render('personal-space/new.html.twig', [
-            'form' => $form,
+        return $this->createEvent($request, $memberEventPublisher, $memberEventPublisher->createCopyDto($event, $this->getAppUser()), [
+            'original' => $event,
         ]);
     }
 
@@ -209,14 +243,11 @@ final class EventController extends BaseController
 
     #[Route(path: '/evenements/{id<%patterns.id%>}', name: 'app_event_delete', methods: ['DELETE'])]
     #[IsGranted(EventVoter::DELETE, subject: 'event')]
-    public function delete(Request $request, Event $event): Response
+    // The delete forms carry a token only their page can issue: no other site can post them
+    #[IsCsrfTokenValid(new Expression('"delete-event-" ~ args["event"].getId()'), tokenKey: '_token')]
+    public function delete(Event $event): Response
     {
         $this->denyUnlessInContext($event);
-
-        // The delete forms carry a token only their page can issue: no other site can post them
-        if (!$this->isCsrfTokenValid('delete-event-' . $event->getId(), $request->getPayload()->getString('_token'))) {
-            throw $this->createAccessDeniedException('Invalid CSRF token.');
-        }
 
         $em = $this->getEntityManager();
         $em->remove($event);
@@ -262,6 +293,35 @@ final class EventController extends BaseController
         return $this->render('personal-space/_duplicates.html.twig', [
             'duplicates' => $duplicates,
         ]);
+    }
+
+    /**
+     * The new event form, empty or filled in with a copy of an event: the event saved as the publisher's, then the list.
+     *
+     * @param array<string, mixed> $parameters
+     */
+    private function createEvent(Request $request, MemberEventPublisher $memberEventPublisher, EventDto $eventDto, array $parameters = []): Response
+    {
+        $form = $this->createForm(EventType::class, $eventDto);
+        $form->handleRequest($request);
+        if ($form->isSubmitted() && $form->isValid()) {
+            // A picture chosen replaces the copied one, which is then not downloaded for nothing
+            if (null !== $eventDto->imageFile) {
+                $eventDto->imageUrl = null;
+            }
+
+            $event = $memberEventPublisher->create($eventDto, $this->publisherContext->get(), $this->isSavedAsDraft($form), $form->get('comment')->getData());
+            $this->addFlash(
+                'success',
+                $event->isDraft()
+                    ? "Votre brouillon a bien été enregistré\u{a0}: il n'est pas visible sur le site."
+                    : "Votre événement a bien été créé. Merci\u{a0}!"
+            );
+
+            return $this->redirectToRoute('app_event_list');
+        }
+
+        return $this->render('personal-space/new.html.twig', ['form' => $form] + $parameters);
     }
 
     /**

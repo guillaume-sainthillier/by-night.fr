@@ -1,0 +1,17 @@
+{#
+    A sortable column header of a list sorted by its URL (`?sort=` and `?direction=`): its label links to the same page
+    sorted on `sort`, a case of the list's sort enum (EventListSort), the other way round when the list is already sorted
+    on it (`current` and its `order`), in the column's first order (getFirstOrder()) otherwise. The search and filters
+    are kept, the page is not.
+
+        <twig:SortableHeader label="Date" sort="{{ Sort.Date }}" current="{{ sort }}" order="{{ order }}" />
+#}
+{% props label, sort, current, order %}
+{% set active = sort == current %}
+{% set next = active ? order.reverse : sort.firstOrder %}
+{% set query = app.request.query.all|filter((value, key) => key != 'page')|merge({sort: sort.value, direction: next.value}) %}
+<th {{ attributes.defaults(active ? {'aria-sort': order.value == 'asc' ? 'ascending' : 'descending'} : {}) }}>
+    <a href="{{ path(app.current_route, app.current_route_parameters|merge(query)) }}" class="table-sort text-decoration-none {{ active ? order.value }}">
+        {{- label -}}
+    </a>
+</th>

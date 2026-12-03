@@ -12,14 +12,17 @@ namespace App\Manager;
 
 use App\Dto\EventDto;
 use App\Dto\UserDto;
+use App\DtoFactory\EventDtoFactory;
 use App\Entity\Comment;
 use App\Entity\Event;
 use App\Entity\Publisher;
 use App\Entity\User;
 use App\Handler\DoctrineEventHandler;
+use App\Picture\EventProfilePicture;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use LogicException;
+use Vich\UploaderBundle\Entity\File as EmbeddedFile;
 
 /**
  * The events members publish from their personal space, as one of the publishers they manage. They are saved through
@@ -34,6 +37,8 @@ final readonly class MemberEventPublisher
         private DoctrineEventHandler $doctrineEventHandler,
         private EntityManagerInterface $entityManager,
         private EventParticipationManager $eventParticipationManager,
+        private EventDtoFactory $eventDtoFactory,
+        private EventProfilePicture $eventProfilePicture,
     ) {
     }
 
@@ -47,6 +52,34 @@ final readonly class MemberEventPublisher
 
         $dto = new EventDto();
         $dto->user = $userDto;
+
+        return $dto;
+    }
+
+    /**
+     * A new event filled in as one of the publisher's (its "Dupliquer"), for an event alike, on other dates mostly: the
+     * same content, venue, sessions and picture, without what makes the event itself (its id, source, reference,
+     * status, statistics). Its picture is copied through the download of the imported ones (EventImageDownloader).
+     */
+    public function createCopyDto(Event $event, User $author): EventDto
+    {
+        $dto = $this->eventDtoFactory->create($event);
+        $dto->entityId = null;
+        $dto->externalId = null;
+        $dto->externalOrigin = null;
+        $dto->externalUpdatedAt = null;
+        $dto->fromData = null;
+        $dto->source = null;
+        $dto->createdAt = null;
+        $dto->updatedAt = null;
+        $dto->status = null;
+        $dto->statusMessage = null;
+        $dto->user = $this->createDto($author)->user;
+
+        $dto->imageFile = null;
+        $dto->image = new EmbeddedFile();
+        $hasPicture = null !== $event->getImage()->getName() || null !== $event->getImageSystem()->getName();
+        $dto->imageUrl = $hasPicture ? $this->eventProfilePicture->getOriginalPicture($event, own: true) : $event->getUrl();
 
         return $dto;
     }

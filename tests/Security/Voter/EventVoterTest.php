@@ -58,6 +58,7 @@ final class EventVoterTest extends AppKernelTestCase
      */
     public static function provideOwnerAttributes(): iterable
     {
+        yield 'show' => [EventVoter::SHOW];
         yield 'edit' => [EventVoter::EDIT];
         yield 'delete' => [EventVoter::DELETE];
     }
