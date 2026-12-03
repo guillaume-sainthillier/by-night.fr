@@ -49,6 +49,7 @@ export declare const LucideCircleIcon: UXIconData<"lucide:circle">;
 export declare const LucideCirclePlusIcon: UXIconData<"lucide:circle-plus">;
 export declare const LucideCircleXIcon: UXIconData<"lucide:circle-x">;
 export declare const LucideClockIcon: UXIconData<"lucide:clock">;
+export declare const LucideCodeIcon: UXIconData<"lucide:code">;
 export declare const LucideCoffeeIcon: UXIconData<"lucide:coffee">;
 export declare const LucideColumns3Icon: UXIconData<"lucide:columns-3">;
 export declare const LucideCompassIcon: UXIconData<"lucide:compass">;
