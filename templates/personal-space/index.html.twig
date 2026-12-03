@@ -9,6 +9,12 @@
     {{ block('layout_header') }}
 {% endblock %}
 
+{# The order of the URL, kept by the search and the status filters; none, the publisher's own (EventListSort) #}
+{% set Sort = enum('App\\Enum\\EventListSort') %}
+{% set url_order = app.request.query.has('sort') ? {sort: sort.value, direction: order.value} : {} %}
+{% set default_sort = publisher.eventListSort ?? constant('App\\Enum\\EventListSort::DEFAULT') %}
+{% set default_order = publisher.eventListSortOrder ?? default_sort.firstOrder %}
+
 {# The counters are the list's status filters: each one lists its events, keeping the search typed #}
 {% set tiles = [
     {label: 'Total créés', count: counts.total, icon: 'lucide:calendar-days', tone: 'secondary', filter: null},
@@ -46,7 +52,7 @@
         <nav class="row row-cards mb-4" id="event-counters" aria-label="{{ 'Filtrer par statut'|trans }}">
             {% for tile in tiles %}
                 <div class="col-6 col-md-3">
-                    <twig:Tabler:Card size="sm" link active="{{ tile.filter == filter }}" href="{{ path('app_event_list', {q: q ?: null, status: tile.filter ? tile.filter.value : null}) }}" aria-current="{{ tile.filter == filter ? 'page' : null }}" class="text-reset mb-0">
+                    <twig:Tabler:Card size="sm" link active="{{ tile.filter == filter }}" href="{{ path('app_event_list', {q: q ?: null, status: tile.filter ? tile.filter.value : null}|merge(url_order)) }}" aria-current="{{ tile.filter == filter ? 'page' : null }}" class="text-reset mb-0">
                         <twig:Tabler:Card:Body class="d-flex align-items-center justify-content-between gap-3">
                             <div>
                                 <div class="subheader">{{ tile.label }}</div>
@@ -68,6 +74,9 @@
                     {% if filter %}
                         <input type="hidden" name="status" value="{{ filter.value }}">
                     {% endif %}
+                    {% for name, value in url_order %}
+                        <input type="hidden" name="{{ name }}" value="{{ value }}">
+                    {% endfor %}
                     <div class="col">
                         <twig:InputIcon iconPrepend="lucide:search">
                             <input name="q" type="search" class="form-control" placeholder="{{ 'Rechercher un événement par nom, lieu ou ville…'|trans }}" aria-label="{{ 'Rechercher un événement'|trans }}" value="{{ q }}">
@@ -80,6 +89,38 @@
                             </a>
                         </div>
                     {% endif %}
+                    {# The order of the list, also on phones, where the table's headers are gone; the publisher keeps it
+                       as its own, or comes back to the newest first #}
+                    <div class="col-auto">
+                        <twig:Tabler:Dropdown>
+                            <twig:Tabler:Button variant="default" type="button" data-bs-toggle="dropdown" aria-expanded="false" icon="lucide:arrow-down-up" title="{{ 'Trier les événements'|trans }}">
+                                <span class="d-none d-sm-inline">{{ 'Trier'|trans }}</span>
+                            </twig:Tabler:Button>
+                            <twig:Tabler:Dropdown:Menu end>
+                                {% for column in Sort.cases %}
+                                    {% for column_order in [column.firstOrder, column.firstOrder.reverse] %}
+                                        {% set current = column == sort and column_order == order %}
+                                        <twig:Tabler:Dropdown:Item active="{{ current }}" aria-current="{{ current ? 'true' : null }}" href="{{ path('app_event_list', {q: q ?: null, status: filter ? filter.value : null, sort: column.value, direction: column_order.value}) }}">
+                                            {{ column.describe(column_order) }}
+                                        </twig:Tabler:Dropdown:Item>
+                                    {% endfor %}
+                                {% endfor %}
+                                {% if sort != default_sort or order != default_order or publisher.eventListSort %}
+                                    <twig:Tabler:Dropdown:Divider />
+                                    {% if sort != default_sort or order != default_order %}
+                                        <twig:Tabler:Dropdown:Item tag="button" type="submit" form="event-list-order-form" name="sort" value="{{ sort.value }}" icon="lucide:check">
+                                            {{ 'Toujours lister dans cet ordre'|trans }}
+                                        </twig:Tabler:Dropdown:Item>
+                                    {% endif %}
+                                    {% if publisher.eventListSort %}
+                                        <twig:Tabler:Dropdown:Item tag="button" type="submit" form="event-list-order-form" name="sort" value="" icon="lucide:rotate-cw">
+                                            {{ "Revenir à l'ordre de création"|trans }}
+                                        </twig:Tabler:Dropdown:Item>
+                                    {% endif %}
+                                {% endif %}
+                            </twig:Tabler:Dropdown:Menu>
+                        </twig:Tabler:Dropdown>
+                    </div>
                     {# The list's events, its search and status filter kept, in a spreadsheet or a calendar #}
                     <div class="col-auto">
                         <a href="{{ path('app_event_exports', {q: q ?: null, status: filter ? filter.value : null}) }}" class="btn" title="{{ 'Exporter les événements de cette liste'|trans }}">
@@ -87,6 +128,14 @@
                             <span class="d-none d-sm-inline">Exporter</span>
                         </a>
                     </div>
+                </form>
+                {# Keeps the list's order as the publisher's, sent by the buttons of the sort menu above (form="…"), which
+                   sits in the search form #}
+                <form method="post" action="{{ path('app_event_list_order') }}" id="event-list-order-form" hidden>
+                    <input type="hidden" name="_token" value="{{ csrf_token('event-list-order') }}">
+                    <input type="hidden" name="direction" value="{{ order.value }}">
+                    <input type="hidden" name="q" value="{{ q }}">
+                    <input type="hidden" name="status" value="{{ filter ? filter.value }}">
                 </form>
                 {# The events picked in the table below (their checkboxes join it through form="event-bulk-form") #}
                 <form method="post" action="{{ path('app_event_bulk') }}" id="event-bulk-form" class="border-top pt-3 mt-3" hidden
@@ -117,10 +166,10 @@
                         <th class="w-1">
                             <input class="form-check-input m-0 align-middle" type="checkbox" data-bulk-all="event-bulk-form" aria-label="{{ 'Sélectionner tous les événements de la page'|trans }}">
                         </th>
-                        <th class="w-25">Nom</th>
-                        <th>Lieu</th>
-                        <th>Ville</th>
-                        <th>Date</th>
+                        <twig:SortableHeader label="Nom" sort="{{ Sort.Name }}" current="{{ sort }}" order="{{ order }}" class="w-25" />
+                        <twig:SortableHeader label="Lieu" sort="{{ Sort.Place }}" current="{{ sort }}" order="{{ order }}" />
+                        <twig:SortableHeader label="Ville" sort="{{ Sort.City }}" current="{{ sort }}" order="{{ order }}" />
+                        <twig:SortableHeader label="Date" sort="{{ Sort.Date }}" current="{{ sort }}" order="{{ order }}" />
                         <th class="text-nowrap">{{ 'Audience ({days} j)'|trans({days: constant('App\\Analytics\\EventAudienceReport::DAYS')}, 'messages+intl-icu') }}</th>
                         <th class="w-1 text-center">Visible</th>
                         <th class="w-1 text-center">Annulé</th>

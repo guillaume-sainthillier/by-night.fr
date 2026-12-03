@@ -18,7 +18,9 @@ use App\Dto\EventDto;
 use App\DtoFactory\EventDtoFactory;
 use App\Entity\Event;
 use App\Enum\EventBulkAction;
+use App\Enum\EventListSort;
 use App\Enum\PersonalEventFilter;
+use App\Enum\SortOrder;
 use App\Form\Type\AudienceQueryType;
 use App\Form\Type\EventType;
 use App\Manager\MemberEventBulkEditor;
@@ -60,8 +62,15 @@ final class EventController extends BaseController
         $q = $request->query->getString('q');
         // An unknown value (an old link, a hand-edited URL) lists every event rather than failing
         $filter = PersonalEventFilter::tryFrom($request->query->getString('status'));
+        // The order of the URL (a column header clicked), else the one the publisher keeps, else the newest first
+        $sort = EventListSort::tryFrom($request->query->getString('sort'));
+        $order = null !== $sort
+            ? (SortOrder::tryFrom($request->query->getString('direction')) ?? $sort->getFirstOrder())
+            : $publisher->getEventListSortOrder();
+        $sort ??= $publisher->getEventListSort() ?? EventListSort::DEFAULT;
+        $order ??= $sort->getFirstOrder();
         $events = $this->createMultipleEagerLoadingPaginator(
-            $eventRepository->findAllByPublisherQueryBuilder($publisher, $q ?: null, $filter),
+            $eventRepository->findAllByPublisherQueryBuilder($publisher, $q ?: null, $filter, $sort, $order),
             $eventRepository,
             $page,
             self::EVENT_PER_PAGE,
@@ -73,8 +82,38 @@ final class EventController extends BaseController
             'events' => $events,
             'q' => $q,
             'filter' => $filter,
+            'publisher' => $publisher,
+            'sort' => $sort,
+            'order' => $order,
             'counts' => $eventRepository->countByPublisherAndFilter($publisher),
             'audience' => $audienceReport->lastDaysByEvent($events->getCurrentPageResults()),
+        ]);
+    }
+
+    /**
+     * Keeps the order the list is shown in as the publisher's (no sort: its own again, the newest first), then shows
+     * the list in it, its search and status filter kept.
+     */
+    #[Route(path: '/evenements/ordre', name: 'app_event_list_order', methods: ['POST'])]
+    public function saveOrder(Request $request): Response
+    {
+        $payload = $request->getPayload();
+        if (!$this->isCsrfTokenValid('event-list-order', $payload->getString('_token'))) {
+            throw $this->createAccessDeniedException('Invalid CSRF token.');
+        }
+
+        $sort = EventListSort::tryFrom($payload->getString('sort'));
+        $this->publisherContext->get()->setEventListOrder($sort, SortOrder::tryFrom($payload->getString('direction')));
+        $this->getEntityManager()->flush();
+        $this->addFlash('success', null === $sort
+            ? 'Vos événements sont de nouveau listés du dernier créé au premier.'
+            : 'Vos événements seront désormais listés dans cet ordre.');
+
+        $status = PersonalEventFilter::tryFrom($payload->getString('status'));
+
+        return $this->redirectToRoute('app_event_list', [
+            'q' => $payload->getString('q') ?: null,
+            'status' => $status?->value,
         ]);
     }
 

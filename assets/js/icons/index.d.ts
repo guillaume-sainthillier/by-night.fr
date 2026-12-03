@@ -13,6 +13,7 @@ export declare const LogosFacebookIcon: UXIconData<"logos:facebook">;
 export declare const LogosGoogleIconIcon: UXIconData<"logos:google-icon">;
 export declare const LucideActivityIcon: UXIconData<"lucide:activity">;
 export declare const LucideAlignLeftIcon: UXIconData<"lucide:align-left">;
+export declare const LucideArrowDownUpIcon: UXIconData<"lucide:arrow-down-up">;
 export declare const LucideArrowLeftIcon: UXIconData<"lucide:arrow-left">;
 export declare const LucideArrowLeftRightIcon: UXIconData<"lucide:arrow-left-right">;
 export declare const LucideArrowRightIcon: UXIconData<"lucide:arrow-right">;

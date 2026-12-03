@@ -1,0 +1,7 @@
+@use '../core' as *;
+
+// A sortable column header (<twig:SortableHeader>): Tabler's link inherits the header cell's background, darker than
+// the one the cell shows (painted over by an inset shadow, Bootstrap's table states), and spills over its padding
+.table-sort {
+    background: transparent;
+}

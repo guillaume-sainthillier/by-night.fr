@@ -10,7 +10,9 @@
 
 namespace App\Entity;
 
+use App\Enum\EventListSort;
 use App\Enum\PublisherNetwork;
+use App\Enum\SortOrder;
 use App\Picture\ImageFormats;
 use App\Repository\PublisherRepository;
 use Doctrine\DBAL\Types\Types;
@@ -84,6 +86,13 @@ class Publisher implements Stringable
 
     #[ORM\Embedded(class: EmbeddedFile::class)]
     private EmbeddedFile $cover;
+
+    /** The order its list of events shows them in, chosen by its members: none, the events created last first */
+    #[ORM\Column(type: Types::STRING, length: 16, nullable: true, enumType: EventListSort::class)]
+    private ?EventListSort $eventListSort = null;
+
+    #[ORM\Column(type: Types::STRING, length: 4, nullable: true, enumType: SortOrder::class)]
+    private ?SortOrder $eventListSortOrder = null;
 
     public function __construct()
     {
@@ -259,5 +268,26 @@ class Publisher implements Stringable
     public function hasCover(): bool
     {
         return '' !== (string) $this->cover->getName();
+    }
+
+    public function getEventListSort(): ?EventListSort
+    {
+        return $this->eventListSort;
+    }
+
+    public function getEventListSortOrder(): ?SortOrder
+    {
+        return $this->eventListSortOrder;
+    }
+
+    /**
+     * Keeps the order of its list of events; none (null) gives it back its own.
+     */
+    public function setEventListOrder(?EventListSort $sort, ?SortOrder $order = null): self
+    {
+        $this->eventListSort = $sort;
+        $this->eventListSortOrder = null === $sort ? null : ($order ?? $sort->getFirstOrder());
+
+        return $this;
     }
 }
