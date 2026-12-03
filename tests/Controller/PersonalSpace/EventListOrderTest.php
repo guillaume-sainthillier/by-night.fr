@@ -110,7 +110,8 @@ final class EventListOrderTest extends AppWebTestCase
 
         $client->request('POST', self::organizerPath($user, 'evenements/ordre'), ['sort' => 'date']);
 
-        self::assertResponseStatusCodeSame(403);
+        // A token refused is an authentication failure (#[IsCsrfTokenValid]): back to the login
+        self::assertResponseRedirects('/login');
         self::assertNull(PublisherFactory::find(['owner' => $user])->getEventListSort());
     }
 

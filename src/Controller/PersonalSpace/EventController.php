@@ -29,12 +29,14 @@ use App\Repository\EventRepository;
 use App\SearchRepository\DuplicateEventFinder;
 use App\Security\Voter\EventVoter;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\Form\ClickableInterface;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
@@ -95,13 +97,10 @@ final class EventController extends BaseController
      * the list in it, its search and status filter kept.
      */
     #[Route(path: '/evenements/ordre', name: 'app_event_list_order', methods: ['POST'])]
+    #[IsCsrfTokenValid('event-list-order', tokenKey: '_token')]
     public function saveOrder(Request $request): Response
     {
         $payload = $request->getPayload();
-        if (!$this->isCsrfTokenValid('event-list-order', $payload->getString('_token'))) {
-            throw $this->createAccessDeniedException('Invalid CSRF token.');
-        }
-
         $sort = EventListSort::tryFrom($payload->getString('sort'));
         $this->publisherContext->get()->setEventListOrder($sort, SortOrder::tryFrom($payload->getString('direction')));
         $this->getEntityManager()->flush();
@@ -122,13 +121,10 @@ final class EventController extends BaseController
      * goes back to that page ("_target_path", a path of the personal space).
      */
     #[Route(path: '/evenements/lot', name: 'app_event_bulk', methods: ['POST'])]
+    #[IsCsrfTokenValid('event-bulk', tokenKey: '_token')]
     public function bulk(Request $request, MemberEventBulkEditor $bulkEditor, TranslatorInterface $translator): Response
     {
         $payload = $request->getPayload();
-        if (!$this->isCsrfTokenValid('event-bulk', $payload->getString('_token'))) {
-            throw $this->createAccessDeniedException('Invalid CSRF token.');
-        }
-
         $target = $payload->getString('_target_path');
         // A local page of the personal space only: never another site
         $target = str_starts_with($target, '/espace-perso/') && !str_contains($target, '\\') ? $target : $this->generateUrl('app_event_list');
@@ -247,14 +243,11 @@ final class EventController extends BaseController
 
     #[Route(path: '/evenements/{id<%patterns.id%>}', name: 'app_event_delete', methods: ['DELETE'])]
     #[IsGranted(EventVoter::DELETE, subject: 'event')]
-    public function delete(Request $request, Event $event): Response
+    // The delete forms carry a token only their page can issue: no other site can post them
+    #[IsCsrfTokenValid(new Expression('"delete-event-" ~ args["event"].getId()'), tokenKey: '_token')]
+    public function delete(Event $event): Response
     {
         $this->denyUnlessInContext($event);
-
-        // The delete forms carry a token only their page can issue: no other site can post them
-        if (!$this->isCsrfTokenValid('delete-event-' . $event->getId(), $request->getPayload()->getString('_token'))) {
-            throw $this->createAccessDeniedException('Invalid CSRF token.');
-        }
 
         $em = $this->getEntityManager();
         $em->remove($event);
