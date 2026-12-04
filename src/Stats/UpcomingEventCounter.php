@@ -10,6 +10,7 @@
 
 namespace App\Stats;
 
+use App\Elasticsearch\PlaceDocuments;
 use App\Entity\City;
 use App\Entity\Country;
 use App\Entity\Place;
@@ -27,7 +28,8 @@ use Doctrine\ORM\EntityManagerInterface;
  * events imported during the day show in the counts the next night. An event created, changed or deleted on the site
  * (personal space, back office) is recounted right away, for its venues only (refreshPlaces(), see
  * UpcomingEventCountListener). The rows are written by DQL bulk updates: no lifecycle callback runs, so no updatedAt
- * changes and nothing is reindexed.
+ * changes and the index listeners see nothing; the venues whose count changed get their search document written again
+ * (PlaceDocuments), the count ranking them there.
  *
  * The counts are read by plain SELECTs, then only the changed rows are written, by id. A single UPDATE joined to the
  * counts (a CTE) is no faster: it share-locks every event to come while it runs, and the parser worker then waits on
@@ -40,6 +42,7 @@ final readonly class UpcomingEventCounter
     public function __construct(
         private EntityManagerInterface $entityManager,
         private EventRepository $eventRepository,
+        private PlaceDocuments $placeDocuments,
     ) {
     }
 
@@ -50,11 +53,11 @@ final readonly class UpcomingEventCounter
     public function refresh(): array
     {
         // The venues from the events, then the cities and countries from the venues just stored
-        $places = $this->store(Place::class, $this->eventRepository->countUpcomingByPlace());
+        $places = $this->storePlaces($this->eventRepository->countUpcomingByPlace());
 
         return [
-            'countries' => $this->store(Country::class, $this->sumPlacesBy('country')),
-            'cities' => $this->store(City::class, $this->sumPlacesBy('city')),
+            'countries' => \count($this->store(Country::class, $this->sumPlacesBy('country'))),
+            'cities' => \count($this->store(City::class, $this->sumPlacesBy('city'))),
             'places' => $places,
             'categories' => $this->storeCategories(),
         ];
@@ -87,11 +90,11 @@ final readonly class UpcomingEventCounter
         $cityIds = $this->ids(array_column($zones, 'city'));
         $countryIds = $this->ids(array_column($zones, 'country'));
 
-        $places = $this->store(Place::class, $this->eventRepository->countUpcomingByPlace($placeIds), $placeIds);
+        $places = $this->storePlaces($this->eventRepository->countUpcomingByPlace($placeIds), $placeIds);
 
         return [
-            'countries' => [] === $countryIds ? 0 : $this->store(Country::class, $this->sumPlacesBy('country', $countryIds), $countryIds),
-            'cities' => [] === $cityIds ? 0 : $this->store(City::class, $this->sumPlacesBy('city', $cityIds), $cityIds),
+            'countries' => [] === $countryIds ? 0 : \count($this->store(Country::class, $this->sumPlacesBy('country', $countryIds), $countryIds)),
+            'cities' => [] === $cityIds ? 0 : \count($this->store(City::class, $this->sumPlacesBy('city', $cityIds), $cityIds)),
             'places' => $places,
             'categories' => $this->storeCategories($cityIds, $countryIds),
         ];
@@ -194,13 +197,29 @@ final readonly class UpcomingEventCounter
     }
 
     /**
+     * Stores the counts of the venues, and writes again the search documents of those whose count changed.
+     *
+     * @param array<int|string, int> $counts the counts just computed, by id (the ones without events left out)
+     * @param list<int|string>|null  $ids    the venues these counts cover, null for all of them
+     *
+     * @return int the number of venues written
+     */
+    private function storePlaces(array $counts, ?array $ids = null): int
+    {
+        $written = $this->store(Place::class, $counts, $ids);
+        $this->placeDocuments->refresh($written);
+
+        return \count($written);
+    }
+
+    /**
      * @param class-string<Country|City|Place> $class
      * @param array<int|string, int>           $counts the counts just computed, by id (the ones without events left out)
      * @param list<int|string>|null            $ids    the rows these counts cover, null for all of them
      *
-     * @return int the number of rows written
+     * @return list<int|string> the ids of the rows whose count changed
      */
-    private function store(string $class, array $counts, ?array $ids = null): int
+    private function store(string $class, array $counts, ?array $ids = null): array
     {
         $qb = $this
             ->entityManager
@@ -218,10 +237,10 @@ final readonly class UpcomingEventCounter
         $rows = $qb->getQuery()->getScalarResult();
         $stored = array_map(intval(...), array_column($rows, 'upcomingEvents', 'id'));
 
-        $written = 0;
-        foreach ($this->changes($stored, $counts) as $events => $ids) {
-            foreach (array_chunk($ids, self::BATCH_SIZE) as $chunk) {
-                $written += (int) $this
+        $written = [];
+        foreach ($this->changes($stored, $counts) as $events => $changed) {
+            foreach (array_chunk($changed, self::BATCH_SIZE) as $chunk) {
+                $this
                     ->entityManager
                     ->createQueryBuilder()
                     ->update($class, 'x')
@@ -232,6 +251,8 @@ final readonly class UpcomingEventCounter
                     ->getQuery()
                     ->execute();
             }
+
+            array_push($written, ...$changed);
         }
 
         return $written;

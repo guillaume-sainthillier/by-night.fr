@@ -10,6 +10,7 @@
 
 namespace App\Tests\Command;
 
+use App\Elasticsearch\Message\DeleteManyDocumentsByIdentifiers;
 use App\Factory\CityFactory;
 use App\Factory\CountryFactory;
 use App\Factory\EventFactory;
@@ -19,10 +20,12 @@ use App\Factory\PlaceMetadataFactory;
 use App\Factory\PlaceNameSlugFactory;
 use App\Tests\AppKernelTestCase;
 use DateTimeImmutable;
+use Elastica\Index;
 use Override;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
+use Symfony\Component\Messenger\Transport\InMemory\InMemoryTransport;
 
 /**
  * Places left behind once their events are gone are removed with their identities and
@@ -82,6 +85,43 @@ final class PlacesRemoveEventlessCommandTest extends AppKernelTestCase
 
         // Idempotent: a second run finds nothing to do
         self::assertStringContainsString('No event-less place', $this->doRunCommand(['--apply' => true])->getDisplay());
+    }
+
+    /**
+     * The places are deleted by SQL, which the search index never hears of: their documents go too, those kept stay.
+     */
+    public function testApplyDeletesTheSearchDocumentsOfThePlacesDeleted(): void
+    {
+        $deleted = array_map(static fn (string $name): string => (string) PlaceFactory::find(['name' => $name])->getId(), ['Amiens', 'Ancienne salle']);
+        $transport = self::getContainer()->get('messenger.transport.async');
+        self::assertInstanceOf(InMemoryTransport::class, $transport);
+        $transport->reset();
+
+        $this->doRunCommand(['--apply' => true]);
+
+        $index = self::getContainer()->get('fos_elastica.index.place');
+        self::assertInstanceOf(Index::class, $index);
+        $removals = array_values(array_filter(
+            array_map(static fn ($envelope): object => $envelope->getMessage(), $transport->getSent()),
+            static fn (object $message): bool => $message instanceof DeleteManyDocumentsByIdentifiers && $index->getName() === $message->getIndexName(),
+        ));
+        self::assertCount(1, $removals);
+        self::assertInstanceOf(DeleteManyDocumentsByIdentifiers::class, $removals[0]);
+        self::assertEqualsCanonicalizing($deleted, $removals[0]->getDocumentIds());
+    }
+
+    public function testThePreviewDeletesNoSearchDocument(): void
+    {
+        $transport = self::getContainer()->get('messenger.transport.async');
+        self::assertInstanceOf(InMemoryTransport::class, $transport);
+        $transport->reset();
+
+        $this->doRunCommand([]);
+
+        self::assertSame([], array_filter(
+            array_map(static fn ($envelope): object => $envelope->getMessage(), $transport->getSent()),
+            static fn (object $message): bool => $message instanceof DeleteManyDocumentsByIdentifiers,
+        ));
     }
 
     /**
