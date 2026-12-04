@@ -26,6 +26,7 @@ use DateTimeImmutable;
 use DateTimeInterface;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\Query\Expr\Join;
+use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 use Silarhi\CursorPagination\Configuration\OrderConfiguration;
 use Silarhi\CursorPagination\Configuration\OrderConfigurations;
@@ -54,13 +55,68 @@ final class PlaceRepository extends ServiceEntityRepository implements DtoFindab
         parent::__construct($registry, Place::class);
     }
 
+    /**
+     * The venues of the search index (fos_elastica.yaml, place, paged by PlacePagerProvider), with their cities: each
+     * document holds its city's location. Those without a page (no city nor country, see Place::isSearchable()) are
+     * left out.
+     */
+    public function createSearchIndexQueryBuilder(string $alias): QueryBuilder
+    {
+        return $this
+            ->createQueryBuilder($alias)
+            ->addSelect('search_city')
+            ->leftJoin($alias . '.city', 'search_city')
+            ->where(\sprintf('%1$s.city IS NOT NULL OR %1$s.country IS NOT NULL', $alias));
+    }
+
+    /**
+     * The highest id a venue has, which a populate of the place index counts its pages down from (IdRangePager).
+     */
+    public function findMaxId(): int
+    {
+        return (int) $this
+            ->createQueryBuilder('p')
+            ->select('MAX(p.id)')
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
+    /**
+     * @param list<int|string> $placeIds
+     *
+     * @return list<int> those of these venues the search index holds (Place::isSearchable())
+     */
+    public function onlySearchable(array $placeIds): array
+    {
+        if ([] === $placeIds) {
+            return [];
+        }
+
+        return array_map(intval(...), $this
+            ->createQueryBuilder('p')
+            ->select('p.id')
+            ->where('p.id IN (:ids)')
+            ->andWhere('p.city IS NOT NULL OR p.country IS NOT NULL')
+            ->setParameter('ids', $placeIds)
+            ->getQuery()
+            ->getSingleColumnResult());
+    }
+
     public function loadAllEager(array $entities, array $context = []): void
     {
-        if ('admin:index' !== ($context['view'] ?? null)) {
+        // A venue's document holds its city's location (the place index)
+        if ('elasticsearch:document' === ($context['view'] ?? null)) {
+            $this->preloadManager->preloadEntities(City::class, array_map(static fn (Place $entity) => $entity->getCity()?->getId(), $entities));
+
             return;
         }
 
-        // A city is named after its region (City::getFullName()), which CityRepository joins
+        if (!\in_array($context['view'] ?? null, ['admin:index', 'places:search:list'], true)) {
+            return;
+        }
+
+        // A venue links to its city's or its country's page (Place::getLocationSlug()). In the back office, a city is
+        // named after its region (City::getFullName()), which CityRepository joins
         $this->preloadManager->preloadEntities(City::class, array_map(static fn (Place $entity) => $entity->getCity()?->getId(), $entities));
         $this->preloadManager->preloadEntities(Country::class, array_map(static fn (Place $entity) => $entity->getCountry()?->getId(), $entities));
     }

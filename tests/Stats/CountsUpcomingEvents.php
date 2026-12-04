@@ -10,6 +10,7 @@
 
 namespace App\Tests\Stats;
 
+use App\Elasticsearch\PlaceDocuments;
 use App\Repository\EventRepository;
 use App\Stats\UpcomingEventCounter;
 use Doctrine\ORM\EntityManagerInterface;
@@ -25,6 +26,7 @@ trait CountsUpcomingEvents
         return new UpcomingEventCounter(
             self::getContainer()->get(EntityManagerInterface::class),
             self::getContainer()->get(EventRepository::class),
+            self::getContainer()->get(PlaceDocuments::class),
         );
     }
 }

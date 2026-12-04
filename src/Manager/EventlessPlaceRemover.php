@@ -10,6 +10,7 @@
 
 namespace App\Manager;
 
+use App\Elasticsearch\PlaceDocuments;
 use App\Repository\PlaceMetadataRepository;
 use App\Repository\PlaceNameSlugRepository;
 use App\Repository\PlaceRepository;
@@ -22,7 +23,8 @@ use Generator;
  * A place only comes into being with an event and is left behind when its events are deleted or move elsewhere (an
  * import that starts naming venues, a merge). Such a place still answers on /agenda/sortir-a/{slug} with an empty page
  * and keeps matching new imports by name, so it is better gone. Every place is checked again inside the transaction
- * that deletes it, so an event attached since the list was made saves its place.
+ * that deletes it, so an event attached since the list was made saves its place. The deletions bypass the search
+ * index's listener: the documents of the places deleted go once their transaction is committed (PlaceDocuments).
  */
 final readonly class EventlessPlaceRemover
 {
@@ -33,6 +35,7 @@ final readonly class EventlessPlaceRemover
         private PlaceRepository $placeRepository,
         private PlaceMetadataRepository $placeMetadataRepository,
         private PlaceNameSlugRepository $placeNameSlugRepository,
+        private PlaceDocuments $placeDocuments,
     ) {
     }
 
@@ -51,16 +54,24 @@ final readonly class EventlessPlaceRemover
         $this->entityManager->clear();
 
         foreach (array_chunk($placeIds, self::BATCH_SIZE) as $chunk) {
-            yield $apply
-                ? $this->entityManager->wrapInTransaction(fn (): array => $this->removeBatch($chunk, true))
-                : $this->removeBatch($chunk, false);
+            if (!$apply) {
+                yield $this->removeBatch($chunk, false)[0];
+
+                continue;
+            }
+
+            [$result, $deleted] = $this->entityManager->wrapInTransaction(fn (): array => $this->removeBatch($chunk, true));
+            $this->placeDocuments->remove($deleted);
+
+            yield $result;
         }
     }
 
     /**
      * @param list<int> $chunk
      *
-     * @return array{places: int, identities: int, slugs: int, skipped: int}
+     * @return array{0: array{places: int, identities: int, slugs: int, skipped: int}, 1: list<int>} the counts, and
+     *                                                                                               the places deleted
      */
     private function removeBatch(array $chunk, bool $apply): array
     {
@@ -73,10 +84,12 @@ final readonly class EventlessPlaceRemover
             'skipped' => \count($chunk) - \count($ids),
         ];
 
-        if ($apply) {
-            $this->placeRepository->deleteWithRows($ids);
+        if (!$apply) {
+            return [$result, []];
         }
 
-        return $result;
+        $this->placeRepository->deleteWithRows($ids);
+
+        return [$result, $ids];
     }
 }

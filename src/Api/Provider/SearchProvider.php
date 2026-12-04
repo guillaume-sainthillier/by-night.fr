@@ -18,11 +18,14 @@ use App\Api\Pagination\ArrayPaginator;
 use App\App\LazyLocationFactory;
 use App\Entity\City;
 use App\Entity\Event;
+use App\Entity\Place;
 use App\Entity\Tag;
 use App\Entity\User;
 use App\Repository\EventRepository;
+use App\Repository\PlaceRepository;
 use App\SearchRepository\CityElasticaRepository;
 use App\SearchRepository\EventElasticaRepository;
+use App\SearchRepository\PlaceElasticaRepository;
 use App\SearchRepository\ResultWindow;
 use App\SearchRepository\TagElasticaRepository;
 use App\SearchRepository\UserElasticaRepository;
@@ -45,6 +48,7 @@ final readonly class SearchProvider implements ProviderInterface
         private UrlGeneratorInterface $urlGenerator,
         private Pagination $pagination,
         private EventRepository $eventRepository,
+        private PlaceRepository $placeRepository,
     ) {
     }
 
@@ -61,8 +65,8 @@ final readonly class SearchProvider implements ProviderInterface
         $limit = $this->pagination->getLimit($operation, $context);
         $page = $this->pagination->getPage($context);
 
-        // Divide limit by 4 to get items per type (events, cities, users, tags)
-        $itemsPerType = max(1, (int) ceil($limit / 4));
+        // The limit shared between the types: events, cities, venues, members and tags
+        $itemsPerType = max(1, (int) ceil($limit / 5));
         if (!ResultWindow::contains($page, $itemsPerType)) {
             return [];
         }
@@ -74,6 +78,7 @@ final readonly class SearchProvider implements ProviderInterface
         // Get paginated hybrid results from each repository
         $eventsPaginator = $this->getEventsPaginator($query, $near, $page, $itemsPerType);
         $citiesPaginator = $this->getCitiesPaginator($query, $page, $itemsPerType);
+        $placesPaginator = $this->getPlacesPaginator($query, $near, $page, $itemsPerType);
         $usersPaginator = $this->getUsersPaginator($query, $page, $itemsPerType);
         $tagsPaginator = $this->getTagsPaginator($query, $page, $itemsPerType);
 
@@ -81,11 +86,12 @@ final readonly class SearchProvider implements ProviderInterface
         $results = [
             ...$this->transformEventResults($eventsPaginator),
             ...$this->transformCityResults($citiesPaginator),
+            ...$this->transformPlaceResults($placesPaginator),
             ...$this->transformUserResults($usersPaginator),
             ...$this->transformTagResults($tagsPaginator),
         ];
 
-        $paginators = [$eventsPaginator, $citiesPaginator, $usersPaginator, $tagsPaginator];
+        $paginators = [$eventsPaginator, $citiesPaginator, $placesPaginator, $usersPaginator, $tagsPaginator];
 
         /* @var ArrayPaginator<SearchResult> */
         return new ArrayPaginator(
@@ -122,6 +128,17 @@ final readonly class SearchProvider implements ProviderInterface
         $repo = $this->repositoryManager->getRepository(City::class);
 
         return $this->atPage($repo->findWithHighlightsPaginated($query), $page, $itemsPerType);
+    }
+
+    /**
+     * @return PagerfantaInterface<HybridResult<Place>>
+     */
+    private function getPlacesPaginator(string $query, ?City $near, int $page, int $itemsPerType): PagerfantaInterface
+    {
+        /** @var PlaceElasticaRepository $repo */
+        $repo = $this->repositoryManager->getRepository(Place::class);
+
+        return $this->atPage($repo->findWithHighlightsPaginated($query, $near), $page, $itemsPerType);
     }
 
     /**
@@ -237,6 +254,51 @@ final readonly class SearchProvider implements ProviderInterface
                     ],
                     'shortDescription' => [
                         'value' => $highlights['country.name'][0] ?? ($city->getCountry()?->getName() ?? ''),
+                    ],
+                ],
+            );
+        }
+
+        return $results;
+    }
+
+    /**
+     * The venues, those without events to come too: their page says so.
+     *
+     * @param PagerfantaInterface<HybridResult<Place>> $paginator
+     *
+     * @return list<SearchResult>
+     */
+    private function transformPlaceResults(PagerfantaInterface $paginator): array
+    {
+        /** @var list<HybridResult<Place>> $hits */
+        $hits = iterator_to_array($paginator, false);
+        // Asked on each keystroke, uncached: their cities and countries (the link) in a query each
+        $this->placeRepository->loadAllEager(array_map(static fn (HybridResult $hit): Place => $hit->getTransformed(), $hits), ['view' => 'places:search:list']);
+
+        $results = [];
+        foreach ($hits as $result) {
+            $place = $result->getTransformed();
+            $highlights = $result->getResult()->getHighlights();
+            $town = $place->getCityName() ?? $place->getCity()?->getName() ?? $place->getCountry()?->getName() ?? '';
+
+            $results[] = new SearchResult(
+                id: 'place-' . $place->getId(),
+                type: 'places',
+                category: 'Lieux',
+                label: (string) $place->getName(),
+                shortDescription: $town,
+                description: $this->formatCount('{count, plural, =0 {Aucune sortie à venir} one {# sortie à venir} other {# sorties à venir}}', $place->getUpcomingEvents()),
+                url: $this->urlGenerator->generate('app_agenda_by_place', [
+                    'location' => $place->getLocationSlug(),
+                    'placeSlug' => $place->getSlug(),
+                ]),
+                highlightResult: [
+                    'label' => [
+                        'value' => $highlights['name'][0] ?? $place->getName(),
+                    ],
+                    'shortDescription' => [
+                        'value' => $highlights['cityName'][0] ?? $town,
                     ],
                 ],
             );

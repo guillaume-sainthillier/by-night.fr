@@ -12,6 +12,7 @@ import {
     LucideChevronRightIcon,
     LucideCrosshairIcon,
     LucideDramaIcon,
+    LucideLandmarkIcon,
     LucideSearchIcon,
     LucideTagsIcon,
     LucideTrash2Icon,
@@ -76,7 +77,7 @@ export default function init({
     autocompleteSelector = '#autocomplete',
     container = document,
     searchPlaceholder = 'Recherche globale',
-    inputPlaceholder = 'Rechercher des événements, villes, membres…',
+    inputPlaceholder = 'Rechercher des événements, villes, lieux, membres…',
     city = null,
     enableHotkeys = true,
 }: AutocompleteInitOptions): GlobalAutocomplete | undefined {
@@ -257,7 +258,8 @@ export default function init({
                         <div className="d-flex flex-column justify-content-center align-items-center text-center p-4">
                             <UXIcon icon={LucideSearchIcon} width="40" height="40" className="text-muted" />
                             <p className="mt-3 mb-0 text-muted">
-                                Le nom d'un événement, d'une ville ou d'un membre&nbsp;: quelques lettres suffisent.
+                                Le nom d'un événement, d'une ville, d'un lieu ou d'un membre&nbsp;: quelques lettres
+                                suffisent.
                             </p>
                         </div>
                     </div>,
@@ -360,6 +362,7 @@ const CHIP_TYPES = ['tags', 'cities']
 const TYPE_ICONS: Partial<Record<string, UXIconData>> = {
     events: LucideDramaIcon,
     cities: LucideCrosshairIcon,
+    places: LucideLandmarkIcon,
     users: LucideUserIcon,
     tags: LucideTagsIcon,
 }

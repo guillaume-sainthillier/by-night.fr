@@ -1,0 +1,16 @@
+{# @var place \App\Entity\Place #}
+{% props place %}
+
+{# A venue of the search: where it is, and whether its page lists anything to come #}
+<twig:Tabler:ListGroup:Item class="position-relative d-flex align-items-center gap-3">
+    <twig:Tabler:Avatar color="teal" class="flex-shrink-0"><twig:Tabler:Icon name="lucide:landmark" /></twig:Tabler:Avatar>
+    <div class="flex-fill min-w-0">
+        <a class="stretched-link text-reset fw-bold d-block text-truncate" href="{{ path('app_agenda_by_place', {location: place.locationSlug, placeSlug: place.slug}) }}">{{ place.name }}</a>
+        <div class="small text-secondary text-truncate">
+            {{- [place.street, [place.cityPostalCode, place.cityName ?: place.city?.name ?: place.country?.name]|filter(v => v)|join(' ')]|filter(v => v)|join(', ') -}}
+        </div>
+    </div>
+    <div class="text-end flex-shrink-0 small {{ place.upcomingEvents > 0 ? 'text-primary' : 'text-secondary' }}">
+        {{ '{count, plural, =0 {Aucune sortie à venir} one {# sortie à venir} other {# sorties à venir}}'|trans({count: place.upcomingEvents}, 'messages+intl-icu') }}
+    </div>
+</twig:Tabler:ListGroup:Item>

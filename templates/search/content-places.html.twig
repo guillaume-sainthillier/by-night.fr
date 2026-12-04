@@ -1,0 +1,9 @@
+<twig:Place:List places="{{ places }}" class="mb-3" />
+
+{% if places.hasNextPage() %}
+    <div class="text-center my-4">
+        <a class="btn btn-outline-primary more" href="{{ path('app_search_index', {q: term, page: places.getNextPage(), type: 'lieux', city: near?.slug}) }}">
+            Plus de lieux
+        </a>
+    </div>
+{% endif %}
