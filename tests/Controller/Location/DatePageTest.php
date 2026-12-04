@@ -243,7 +243,7 @@ final class DatePageTest extends AppWebTestCase
     {
         $toulouse = CityFactory::toulouse()->create();
         $place = PlaceFactory::createOne(['city' => $toulouse, 'country' => $toulouse->getCountry()]);
-        EventFactory::new()->withDates(new DateTimeImmutable('tomorrow'))->many(DatePageIndexingPolicy::MIN_UPCOMING_EVENTS)->create(['place' => $place, 'category' => null, 'themes' => []]);
+        EventFactory::new()->withDates(new DateTimeImmutable('tomorrow'))->many(DatePageIndexingPolicy::MIN_UPCOMING_EVENTS)->create(['place' => $place, 'sourceCategory' => null, 'themes' => []]);
         self::counter()->refresh();
         // The counter writes the counts by query: the page reads them from the entity already loaded
         refresh($toulouse);

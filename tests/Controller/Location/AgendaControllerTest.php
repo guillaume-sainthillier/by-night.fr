@@ -121,7 +121,7 @@ final class AgendaControllerTest extends AppWebTestCase
         $client = self::createClient();
         $toulouse = CityFactory::toulouse()->create();
         $jazz = TagFactory::createOne(['name' => 'Jazz']);
-        $events = EventFactory::createMany(3, ['place' => PlaceFactory::createOne(['city' => $toulouse, 'country' => $toulouse->getCountry()]), 'category' => $jazz]);
+        $events = EventFactory::createMany(3, ['place' => PlaceFactory::createOne(['city' => $toulouse, 'country' => $toulouse->getCountry()]), 'sourceCategory' => $jazz]);
         $this->stubAgendaSearch(events: $events);
 
         $client->request('GET', \sprintf('/toulouse/agenda/tag/jazz--%d', $jazz->getId()));
@@ -135,7 +135,7 @@ final class AgendaControllerTest extends AppWebTestCase
         $client = self::createClient();
         $toulouse = CityFactory::toulouse()->create();
         $jazz = TagFactory::createOne(['name' => 'Jazz']);
-        $events = EventFactory::createMany(4, ['place' => PlaceFactory::createOne(['city' => $toulouse, 'country' => $toulouse->getCountry()]), 'category' => $jazz]);
+        $events = EventFactory::createMany(4, ['place' => PlaceFactory::createOne(['city' => $toulouse, 'country' => $toulouse->getCountry()]), 'sourceCategory' => $jazz]);
         $this->stubAgendaSearch(events: $events);
 
         $client->request('GET', \sprintf('/toulouse/agenda/tag/jazz--%d', $jazz->getId()));
@@ -344,8 +344,8 @@ final class AgendaControllerTest extends AppWebTestCase
         $concert = TagFactory::createOne(['name' => 'Concert']);
         $theatre = TagFactory::createOne(['name' => 'Théâtre']);
         $tomorrow = new DateTimeImmutable('tomorrow');
-        EventFactory::new()->withDates($tomorrow)->create(['place' => $place, 'category' => $concert]);
-        EventFactory::new()->withDates($tomorrow)->many(2)->create(['place' => $place, 'category' => $theatre]);
+        EventFactory::new()->withDates($tomorrow)->create(['place' => $place, 'sourceCategory' => $concert]);
+        EventFactory::new()->withDates($tomorrow)->many(2)->create(['place' => $place, 'sourceCategory' => $theatre]);
         self::counter()->refresh();
         $themes = '#agenda-filters a[href*="/agenda/tag/"]';
 

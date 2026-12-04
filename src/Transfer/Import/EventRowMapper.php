@@ -53,7 +53,7 @@ final class EventRowMapper
         'place.city.name' => EventColumn::City,
         'place.city.postalCode' => EventColumn::PostalCode,
         'place.country' => EventColumn::Country,
-        'category.name' => EventColumn::Category,
+        'chosenCategory' => EventColumn::Category,
     ];
 
     /** @var array<string, Country>|null by folded code and names */
@@ -211,8 +211,9 @@ final class EventRowMapper
             $dto->emailContacts = CellParser::emails($value(EventColumn::Emails), EventColumn::Emails);
         }
 
+        // One of the categories' list, as the event form offers it; an empty cell lets the themes say it
         if (null !== $value(EventColumn::Category)) {
-            $dto->category = '' === $value(EventColumn::Category) ? null : TagDto::fromString($value(EventColumn::Category));
+            $dto->chosenCategory = '' === $value(EventColumn::Category) ? null : CellParser::category($value(EventColumn::Category), EventColumn::Category);
         }
 
         if (null !== $value(EventColumn::Themes)) {

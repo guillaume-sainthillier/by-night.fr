@@ -33,7 +33,7 @@ use Symfony\Contracts\Service\ResetInterface;
 final class UpcomingEventCountListener implements ResetInterface
 {
     /** What decides whether and where an event is counted (EventRepository::whereUpcoming() and its category) */
-    private const array COUNTED_FIELDS = ['place', 'draft', 'duplicateOf', 'endDate', 'category'];
+    private const array COUNTED_FIELDS = ['place', 'draft', 'duplicateOf', 'endDate', 'sourceCategory'];
 
     /**
      * Read in postFlush: a venue created in the same flush has no id yet in onFlush.

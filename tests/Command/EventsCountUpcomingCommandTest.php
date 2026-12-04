@@ -28,7 +28,7 @@ final class EventsCountUpcomingCommandTest extends AppKernelTestCase
     {
         $toulouse = CityFactory::toulouse()->create();
         $place = PlaceFactory::createOne(['city' => $toulouse, 'country' => $toulouse->getCountry()]);
-        EventFactory::new()->withDates(new DateTimeImmutable('tomorrow'))->many(2)->create(['place' => $place, 'category' => TagFactory::createOne(), 'themes' => []]);
+        EventFactory::new()->withDates(new DateTimeImmutable('tomorrow'))->many(2)->create(['place' => $place, 'sourceCategory' => TagFactory::createOne(), 'themes' => []]);
 
         $tester = new CommandTester(new Application(self::$kernel)->find('app:events:count-upcoming'));
         $tester->execute([]);

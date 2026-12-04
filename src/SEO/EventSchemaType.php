@@ -56,6 +56,11 @@ final readonly class EventSchemaType
             return 'Event';
         }
 
+        // What the event is, when its member or its tags say it (EventCategoryResolver)
+        if (null !== $event->getCategory()) {
+            return $event->getCategory()->getSchemaType();
+        }
+
         $kinds = array_values(array_unique(array_filter(array_map(
             static fn (string $label): ?string => self::KINDS[$label] ?? null,
             $labels,

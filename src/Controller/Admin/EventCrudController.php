@@ -14,6 +14,7 @@ use App\Admin\Field\VichImageField;
 use App\Admin\Filter\FromDataFilter;
 use App\Admin\Filter\UserWithEventFilter;
 use App\Entity\Event;
+use App\Enum\Category;
 use App\Enum\EventStatus;
 use App\Form\Type\EventTimesheetEntityType;
 use App\Repository\EventRepository;
@@ -37,6 +38,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TimeField;
 use EasyCorp\Bundle\EasyAdminBundle\Filter\EntityFilter;
 use Override;
+use Symfony\Component\Form\Extension\Core\Type\EnumType;
 
 #[AdminRoute(path: '/event', name: 'event')]
 final class EventCrudController extends AbstractCrudController
@@ -65,7 +67,7 @@ final class EventCrudController extends AbstractCrudController
                 'description',
                 'address',
                 'type',
-                'category.name',
+                'sourceCategory.name',
                 'themes.name',
                 'phoneContacts',
                 'mailContacts',
@@ -146,7 +148,13 @@ final class EventCrudController extends AbstractCrudController
             ]);
         $statusMessage = TextField::new('statusMessage');
         $type = TextField::new('type');
-        $category = AssociationField::new('category')
+        $category = ChoiceField::new('category', 'Catégorie')
+            ->setChoices(array_combine(array_map(static fn (Category $category): string => $category->getName(), Category::cases()), Category::cases()))
+            // The form posts the category's value ("theatre"), not its position in the list
+            ->setFormType(EnumType::class)
+            ->setFormTypeOptions(['class' => Category::class, 'choice_label' => static fn (Category $category): string => $category->getName()])
+            ->setHelp('Ce qu’est l’événement ; pour un événement importé, recalculée chaque nuit d’après ses tags.');
+        $sourceCategory = AssociationField::new('sourceCategory', 'Catégorie de la source')
             ->setCrudController(TagCrudController::class)
             ->autocomplete();
         $themes = AssociationField::new('themes')
@@ -239,6 +247,7 @@ final class EventCrudController extends AbstractCrudController
             $longitude,
             $type,
             $category,
+            $sourceCategory,
             $themes,
             $phoneContacts,
             $mailContacts,

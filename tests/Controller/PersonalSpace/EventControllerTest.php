@@ -11,12 +11,14 @@
 namespace App\Tests\Controller\PersonalSpace;
 
 use App\Entity\Event;
+use App\Enum\Category;
 use App\Enum\EventStatus;
 use App\Factory\CommentFactory;
 use App\Factory\CountryFactory;
 use App\Factory\EventFactory;
 use App\Factory\EventTimesheetFactory;
 use App\Factory\PublisherFactory;
+use App\Factory\TagFactory;
 use App\Factory\UserEventFactory;
 use App\Factory\UserFactory;
 use App\Message\RecountUpcomingEvents;
@@ -284,6 +286,47 @@ final class EventControllerTest extends AppWebTestCase
         $event = EventFactory::find(['name' => 'Soirée swing au Bikini']);
         self::assertSame($user->getId(), $event->getUser()?->getId());
         self::assertFalse($event->isDraft());
+    }
+
+    /**
+     * A member says what their event is from the categories' list.
+     */
+    public function testAMemberChoosesTheCategoryOfTheirEvent(): void
+    {
+        $client = self::createClient();
+        $user = UserFactory::createOne(['verified' => true, 'enabled' => true]);
+        CountryFactory::createOne(['id' => 'FR', 'name' => 'France', 'postalCodeRegex' => '^\\d{5}$']);
+        $client->loginUser($user);
+
+        $form = $this->newEventForm($client, 'Soirée swing au Bikini');
+        $form['app_event[category]'] = 'danse';
+        $client->submit($form);
+
+        self::assertResponseRedirects(self::organizerPath($user));
+        self::assertSame(Category::Dance, EventFactory::find(['name' => 'Soirée swing au Bikini'])->getCategory());
+    }
+
+    /**
+     * The category a member typed before the list came, a tag, becomes one of their event's themes; left without a
+     * category, the event is what that tag is mapped to.
+     */
+    public function testTheCategoryAMemberTypedBeforeBecomesATheme(): void
+    {
+        $client = self::createClient();
+        $jazz = TagFactory::createOne(['name' => 'Jazz', 'category' => Category::Concert]);
+        $event = EventFactory::createOne(['name' => 'Concert de jazz', 'fromData' => null, 'sourceCategory' => $jazz, 'themes' => [], 'category' => null]);
+        $client->loginUser($event->getUser());
+
+        $crawler = $client->request('GET', self::organizerPath($event->getUser(), 'evenements/' . $event->getId()));
+        $form = $crawler->filter('form[name="app_event"]')->form();
+        self::assertSame('', $form['app_event[category]']->getValue(), 'Nothing chosen yet');
+        $client->submit($form);
+
+        self::assertResponseRedirects(self::organizerPath($event->getUser()));
+        $saved = EventFactory::find(['id' => $event->getId()]);
+        self::assertNull($saved->getSourceCategory());
+        self::assertSame(['Jazz'], $saved->getThemes()->map(static fn ($tag) => $tag->getName())->getValues());
+        self::assertSame(Category::Concert, $saved->getCategory());
     }
 
     public function testTheFirstEventOfAMemberIsPublishedInTheirName(): void

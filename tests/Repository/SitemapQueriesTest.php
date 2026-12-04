@@ -75,9 +75,9 @@ final class SitemapQueriesTest extends AppKernelTestCase
         $rock = TagFactory::createOne(['name' => 'Rock']);
         $blues = TagFactory::createOne(['name' => 'Blues']);
         // Four events each, the pages worth indexing (TagPageIndexingPolicy)
-        EventFactory::createMany(4, ['place' => $this->createPlace($toulouse, 'Le Bikini'), 'category' => $jazz, 'themes' => [$blues, $rock]] + $this->dates(10));
-        EventFactory::createMany(4, ['place' => $this->createPlace($toulouse, 'Le Phare'), 'category' => $rock, 'themes' => []] + $this->dates(10));
-        EventFactory::createMany(4, ['place' => $this->createPlace($bordeaux, 'Le Rocher'), 'category' => $jazz, 'themes' => [$blues]] + $this->dates(10));
+        EventFactory::createMany(4, ['place' => $this->createPlace($toulouse, 'Le Bikini'), 'sourceCategory' => $jazz, 'themes' => [$blues, $rock]] + $this->dates(10));
+        EventFactory::createMany(4, ['place' => $this->createPlace($toulouse, 'Le Phare'), 'sourceCategory' => $rock, 'themes' => []] + $this->dates(10));
+        EventFactory::createMany(4, ['place' => $this->createPlace($bordeaux, 'Le Rocher'), 'sourceCategory' => $jazz, 'themes' => [$blues]] + $this->dates(10));
 
         $rows = self::getContainer()->get(CityRepository::class)->findAllTagsSitemap(self::ONE_ROW_PER_PAGE);
 
@@ -102,8 +102,8 @@ final class SitemapQueriesTest extends AppKernelTestCase
         $toulouse = CityFactory::toulouse()->create();
         $jazz = TagFactory::createOne(['name' => 'Jazz']);
         $rock = TagFactory::createOne(['name' => 'Rock']);
-        EventFactory::createMany(4, ['place' => $this->createPlace($toulouse, 'Le Bikini'), 'category' => $jazz, 'themes' => []] + $this->dates(10));
-        EventFactory::createMany(3, ['place' => $this->createPlace($toulouse, 'Le Phare'), 'category' => $rock, 'themes' => [$jazz]] + $this->dates(10));
+        EventFactory::createMany(4, ['place' => $this->createPlace($toulouse, 'Le Bikini'), 'sourceCategory' => $jazz, 'themes' => []] + $this->dates(10));
+        EventFactory::createMany(3, ['place' => $this->createPlace($toulouse, 'Le Phare'), 'sourceCategory' => $rock, 'themes' => [$jazz]] + $this->dates(10));
 
         $rows = self::getContainer()->get(CityRepository::class)->findAllTagsSitemap(self::ONE_ROW_PER_PAGE);
 

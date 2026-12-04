@@ -141,7 +141,7 @@ final class SearchSuggestionsProviderTest extends AppKernelTestCase
     {
         return EventFactory::new()
             ->withDates(new DateTimeImmutable($start), new DateTimeImmutable($end))
-            ->create(['name' => $name, 'place' => $place, 'category' => $category]);
+            ->create(['name' => $name, 'place' => $place, 'sourceCategory' => $category]);
     }
 
     /**

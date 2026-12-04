@@ -49,8 +49,8 @@
     </div>
     <div class="card-content">
         <twig:Tabler:Card:Body>
-            {% if event.category %}
-                <div class="subheader text-{{ tone }} mb-1">{{ event.category.name }}</div>
+            {% if event.sourceCategory %}
+                <div class="subheader text-{{ tone }} mb-1">{{ event.sourceCategory.name }}</div>
             {% endif %}
             <twig:Tabler:Card:Title class="line-clamp-2 {{ compact ? 'mb-1 mb-md-2' : 'mb-2' }}">
                 <a href="{{ path('app_event_details', {slug: event.slug, id: event.id, location: event.locationSlug}) }}" class="stretched-link" title="Tous les détails de {{ event.name }}">{{ event.name }}</a>

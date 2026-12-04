@@ -20,6 +20,7 @@ use App\Contracts\PrefixableObjectKeyInterface;
 use App\Dependency\Dependency;
 use App\Dependency\DependencyCatalogue;
 use App\Entity\Event;
+use App\Enum\Category;
 use App\Enum\EventStatus;
 use App\Parser\AffiliateParsers;
 use App\Picture\ImageFormats;
@@ -102,8 +103,15 @@ final class EventDto implements ExternalIdentifiableInterface, DependencyRequira
 
     public ?string $statusMessage = null;
 
+    /** The category as the source names it: the event's source category tag (Event::$sourceCategory) */
     #[Assert\Valid]
     public ?TagDto $category = null;
+
+    /**
+     * What a member says the event is (the forms, the spreadsheet), Event::$category; none from the sources, whose
+     * events are given the category of their tags (EventCategoryResolver). Not part of the content hash.
+     */
+    public ?Category $chosenCategory = null;
 
     /** @var TagDto[] */
     #[Assert\Valid]

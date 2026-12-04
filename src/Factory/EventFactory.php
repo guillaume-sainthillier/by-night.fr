@@ -48,7 +48,7 @@ final class EventFactory extends PersistentObjectFactory
             'user' => UserFactory::new(),
             'latitude' => self::faker()->latitude(),
             'longitude' => self::faker()->longitude(),
-            'category' => TagFactory::new(),
+            'sourceCategory' => TagFactory::new(),
             'themes' => TagFactory::new()->range(1, 3),
             'type' => self::faker()->randomElement(['Concert', 'Spectacle', 'Festival']),
         ];

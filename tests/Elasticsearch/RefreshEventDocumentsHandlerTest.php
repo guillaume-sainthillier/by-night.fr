@@ -35,7 +35,7 @@ final class RefreshEventDocumentsHandlerTest extends AppKernelTestCase
     public function testTheEventsOfATagAsCategoryOrThemeAreReindexed(): void
     {
         $tag = TagFactory::createOne();
-        $asCategory = EventFactory::createOne(['category' => $tag]);
+        $asCategory = EventFactory::createOne(['sourceCategory' => $tag]);
         $asTheme = EventFactory::createOne(['themes' => [$tag]]);
         EventFactory::createOne();
 

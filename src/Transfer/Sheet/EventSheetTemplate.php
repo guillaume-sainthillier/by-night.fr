@@ -10,23 +10,19 @@
 
 namespace App\Transfer\Sheet;
 
-use App\Entity\UpcomingCategory;
+use App\Enum\Category;
 use App\Enum\TransferFormat;
 use DateTimeImmutable;
-use Doctrine\ORM\EntityManagerInterface;
 
 /**
  * The blank spreadsheet a member fills in: every column, and two examples, an event on two dates (two rows sharing
- * a reference) and an event on one. In Excel, "Catégorie" offers the site's busiest categories (any other is taken).
+ * a reference) and an event on one. In Excel, "Catégorie" offers the categories (Category), the only names the import
+ * takes.
  */
 final readonly class EventSheetTemplate
 {
-    /** The categories offered: Excel's list holds 255 characters anyway */
-    private const int CATEGORIES = 40;
-
     public function __construct(
         private SheetWriter $writer,
-        private ?EntityManagerInterface $entityManager = null,
     ) {
     }
 
@@ -42,29 +38,13 @@ final readonly class EventSheetTemplate
     }
 
     /**
-     * The categories of the most events to come in France, as last counted (app:events:count-upcoming).
+     * The categories' names, in their order: about 210 characters, under the 255 an Excel list holds.
      *
      * @return list<string>
      */
     private function categories(): array
     {
-        if (null === $this->entityManager) {
-            return [];
-        }
-
-        /** @var list<string> $names */
-        $names = $this->entityManager->createQueryBuilder()
-            ->select('t.name')
-            ->from(UpcomingCategory::class, 'c')
-            ->join('c.tag', 't')
-            ->where('c.country = :country')
-            ->setParameter('country', 'FR')
-            ->orderBy('c.events', 'DESC')
-            ->setMaxResults(self::CATEGORIES)
-            ->getQuery()
-            ->getSingleColumnResult();
-
-        return $names;
+        return array_map(static fn (Category $category): string => $category->getName(), Category::cases());
     }
 
     /**

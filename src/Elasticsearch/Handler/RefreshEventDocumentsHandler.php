@@ -59,7 +59,7 @@ final readonly class RefreshEventDocumentsHandler
         }
 
         if ([] !== $message->tagIds) {
-            yield from $this->ids($this->indexed()->andWhere('e.category IN (:tags)')->setParameter('tags', $message->tagIds));
+            yield from $this->ids($this->indexed()->andWhere('e.sourceCategory IN (:tags)')->setParameter('tags', $message->tagIds));
             yield from $this->ids($this->indexed()->join('e.themes', 'theme')->andWhere('theme.id IN (:tags)')->setParameter('tags', $message->tagIds));
         }
 
