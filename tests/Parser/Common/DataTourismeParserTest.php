@@ -138,6 +138,37 @@ final class DataTourismeParserTest extends AppKernelTestCase
         self::assertSame(0, $this->parser->getParsedEvents());
     }
 
+    /**
+     * "En ville" came first for 10,611 events of the last year, and became their category: a place is never one.
+     */
+    public function testAPlaceIsNoCategory(): void
+    {
+        $this->responses = [$this->page([$this->apiEvent(['hasTheme' => [
+            ['label' => ['@fr' => 'En ville'], 'key' => 'InTown'],
+            ['label' => ['@fr' => 'Noël'], 'key' => 'Christmas'],
+            ['label' => ['@fr' => 'Au bord de la mer'], 'key' => 'Seaside'],
+        ]])], null)];
+
+        $this->parser->parse(null);
+
+        $event = $this->dispatched[0];
+        self::assertSame('Noël', $event->category?->name);
+        self::assertSame(['En ville', 'Au bord de la mer'], array_map(static fn (TagDto $tag): ?string => $tag->name, $event->themes));
+    }
+
+    public function testAnEventOfPlacesOnlyHasNoCategory(): void
+    {
+        $this->responses = [$this->page([$this->apiEvent(['hasTheme' => [
+            ['label' => ['@fr' => 'Dans le village'], 'key' => 'InTheVillage'],
+        ]])], null)];
+
+        $this->parser->parse(null);
+
+        $event = $this->dispatched[0];
+        self::assertNull($event->category);
+        self::assertSame(['Dans le village'], array_map(static fn (TagDto $tag): ?string => $tag->name, $event->themes));
+    }
+
     public function testAnApiObjectIsMappedToAnEvent(): void
     {
         $this->responses = [$this->page([$this->apiEvent()], null)];
