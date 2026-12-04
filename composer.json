@@ -47,7 +47,7 @@
         "doctrine/doctrine-migrations-bundle": "^4.0.1",
         "doctrine/orm": "^3.8.0",
         "easycorp/easyadmin-bundle": "^5.10.4",
-        "eluceo/ical": "^2.17",
+        "eluceo/ical": "^2.18.0",
         "erusev/parsedown": "^1.8.0",
         "friendsofsymfony/elastica-bundle": "^7.2",
         "huluti/breadcrumbs-bundle": "^1.7.1",
