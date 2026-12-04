@@ -19,8 +19,8 @@ use App\Contracts\DependencyObjectInterface;
 use App\Contracts\InternalIdentifiableInterface;
 use App\Contracts\PrefixableObjectKeyInterface;
 use App\Repository\TagRepository;
-use App\Utils\CollationKey;
 use App\Utils\ObjectKey;
+use App\Utils\TagName;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use FOS\ElasticaBundle\Doctrine\ConditionalUpdate;
@@ -60,6 +60,7 @@ use Symfony\Component\Serializer\Attribute\Groups;
 #[ORM\Entity(repositoryClass: TagRepository::class)]
 #[ORM\Table(name: 'tag')]
 #[ORM\UniqueConstraint(name: 'tag_name_unique', columns: ['name'])]
+#[ORM\Index(name: 'tag_match_key_idx', columns: ['match_key'])]
 #[UniqueEntity(fields: ['name'], message: 'Un tag existe déjà avec ce nom')]
 class Tag implements Stringable, InternalIdentifiableInterface, PrefixableObjectKeyInterface, DependencyObjectInterface, ConditionalUpdate
 {
@@ -82,6 +83,13 @@ class Tag implements Stringable, InternalIdentifiableInterface, PrefixableObject
     #[Gedmo\Slug(fields: ['name'], unique: false)]
     #[Groups(['elasticsearch:tag:details', 'tag:list'])]
     private ?string $slug = null;
+
+    /**
+     * The key its spellings share (TagName::key()), kept with the name: "Concerts" finds this tag "Concert" in the
+     * database (TagRepository::findAllByDtos()).
+     */
+    #[ORM\Column(type: Types::STRING, length: 128, nullable: true)]
+    private ?string $matchKey = null;
 
     public bool $batchUpdate = false;
 
@@ -108,8 +116,14 @@ class Tag implements Stringable, InternalIdentifiableInterface, PrefixableObject
     public function setName(?string $name): self
     {
         $this->name = $name;
+        $this->matchKey = null === $name || '' === trim($name) ? null : mb_substr(TagName::key($name), 0, 128);
 
         return $this;
+    }
+
+    public function getMatchKey(): ?string
+    {
+        return $this->matchKey;
     }
 
     public function getSlug(): ?string
@@ -144,8 +158,7 @@ class Tag implements Stringable, InternalIdentifiableInterface, PrefixableObject
             return ObjectKey::transient(self::KEY_PREFIX, $this);
         }
 
-        // The key of TagDto::getUniqueKey(): equal for the names the unique index on
-        // tag.name holds equal, see CollationKey
-        return ObjectKey::data(self::KEY_PREFIX, CollationKey::of(trim($this->name)));
+        // The key of TagDto::getUniqueKey(): the spellings of a tag share it, see TagName::key()
+        return ObjectKey::data(self::KEY_PREFIX, TagName::key($this->name));
     }
 }
