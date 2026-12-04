@@ -13,9 +13,12 @@ namespace App\SearchRepository;
 use App\Entity\City;
 use Elastica\Query;
 use Elastica\Query\AbstractQuery;
+use Elastica\Query\BoolQuery;
+use Elastica\Query\ConstantScore;
 use Elastica\Query\DisMax;
 use Elastica\Query\Exists;
 use Elastica\Query\FunctionScore;
+use Elastica\Query\MatchQuery;
 use Elastica\Query\MultiMatch;
 use FOS\ElasticaBundle\HybridResult;
 use FOS\ElasticaBundle\Paginator\FantaPaginatorAdapter;
@@ -32,6 +35,13 @@ use Pagerfanta\PagerfantaInterface;
  */
 final class PlaceElasticaRepository extends Repository
 {
+    /**
+     * What a venue named exactly as typed gains, after its events to come are counted: more than the words of any other
+     * venue weigh (a rare word scores about 150, ×2.5 for a venue with hundreds of events to come), so "Double 6" finds
+     * "Double 6" before the busy "Le Double Fond".
+     */
+    private const float EXACT_NAME_BOOST = 1000.0;
+
     public function findWithSearch(string $q, ?City $near = null): AdapterInterface
     {
         return new FantaPaginatorAdapter($this->createPaginatorAdapter($this->createSearchQuery($q, $near, asTyped: false)));
@@ -65,7 +75,7 @@ final class PlaceElasticaRepository extends Repository
 
     private function createSearchQuery(string $q, ?City $near, bool $asTyped): Query
     {
-        $query = Query::create($this->favourNear($this->favourActive($this->createKeywordsQuery($q, $asTyped)), $near));
+        $query = Query::create($this->favourNear($this->favourExactName($this->favourActive($this->createKeywordsQuery($q, $asTyped)), $q), $near));
         // The hits are loaded from the database by their _id (FOSElastica's transformer): none of the document is read
         $query->setSource(false);
         $query->addSort(['_score' => ['order' => 'desc']]);
@@ -106,6 +116,21 @@ final class PlaceElasticaRepository extends Repository
         }
 
         return $query;
+    }
+
+    /**
+     * The venue whose whole name is what was typed, whatever its case, accents, punctuation and leading article
+     * ("le havre" is "Le Havre", "gouville sur mer" is "Gouville-Sur-Mer"): an exact name says which venue is looked
+     * for, where the town-named venues and the generic names ("Village", "Bibliothèque Municipale") otherwise came
+     * after every venue of the town. Added after the venues with events to come are favoured, which would otherwise
+     * scale the bonus of a venue without any down to a third; among namesakes, the words' score still ranks the busiest
+     * first.
+     */
+    private function favourExactName(AbstractQuery $query, string $keywords): BoolQuery
+    {
+        return new BoolQuery()
+            ->addMust($query)
+            ->addShould(new ConstantScore(new MatchQuery('name.exact', $keywords))->setBoost(self::EXACT_NAME_BOOST));
     }
 
     /**
