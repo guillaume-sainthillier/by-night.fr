@@ -17,6 +17,7 @@ use App\Factory\PlaceFactory;
 use App\SearchRepository\PlaceElasticaRepository;
 use App\Tests\AppKernelTestCase;
 use Elastica\Query;
+use FOS\ElasticaBundle\Configuration\ManagerInterface;
 use FOS\ElasticaBundle\Finder\PaginatedFinderInterface;
 use FOS\ElasticaBundle\Paginator\PaginatorAdapterInterface;
 use FOS\ElasticaBundle\Provider\IndexableInterface;
@@ -97,7 +98,7 @@ final class PlaceElasticaRepositoryTest extends AppKernelTestCase
         $this->repository()->findWithSearch('bikini');
 
         $query = $this->queries[0];
-        self::assertSame('upcomingEvents', $query['query']['function_score']['functions'][0]['field_value_factor']['field']);
+        self::assertSame('upcomingEvents', $query['query']['bool']['must'][0]['function_score']['functions'][0]['field_value_factor']['field']);
         self::assertSame([['_score' => ['order' => 'desc']], ['upcomingEvents' => ['order' => 'desc']]], $query['sort']);
         self::assertFalse($query['_source']);
     }
@@ -128,6 +129,36 @@ final class PlaceElasticaRepositoryTest extends AppKernelTestCase
         self::assertSame(['name', 'cityName'], array_keys($this->queries[0]['highlight']['fields']));
     }
 
+    /**
+     * "Gouville-Sur-Mer" came after every venue of Gouville-sur-Mer with events to come, "Village" after hundreds of
+     * village halls: the venue named exactly as typed (case, accents, punctuation and a leading article aside) gains a
+     * fixed score once the events to come are counted, above what the words of any other venue weigh, and still ranks
+     * by its events among its namesakes.
+     */
+    public function testTheVenueNamedExactlyAsTypedComesFirst(): void
+    {
+        $this->repository()->findWithSearch('le havre');
+
+        $exact = $this->queries[0]['query']['bool']['should'][0]['constant_score'];
+        self::assertSame(['name.exact' => 'le havre'], $exact['filter']['match']);
+        self::assertGreaterThan(1, $exact['boost']);
+    }
+
+    /**
+     * The whole name is compared words only: what the index does with "Le Havre-Sur-Mer !" and what it does with
+     * "havre sur mer" give the same term.
+     */
+    public function testTheExactNameIgnoresPunctuationAccentsAndTheLeadingArticle(): void
+    {
+        $configManager = self::getContainer()->get('fos_elastica.config_manager');
+        self::assertInstanceOf(ManagerInterface::class, $configManager);
+        $analysis = $configManager->getIndexConfiguration('place')->getSettings()['analysis'];
+
+        self::assertSame(['punctuation_space', 'leading_article'], $analysis['analyzer']['place_exact']['char_filter']);
+        self::assertSame('keyword', $analysis['analyzer']['place_exact']['tokenizer']);
+        self::assertSame(['icu_folding', 'lowercase', 'trim'], $analysis['analyzer']['place_exact']['filter']);
+    }
+
     private function repository(): PlaceElasticaRepository
     {
         $finder = $this->createStub(PaginatedFinderInterface::class);
@@ -147,6 +178,6 @@ final class PlaceElasticaRepositoryTest extends AppKernelTestCase
      */
     private function keywords(): array
     {
-        return $this->queries[0]['query']['function_score']['query'];
+        return $this->queries[0]['query']['bool']['must'][0]['function_score']['query'];
     }
 }

@@ -341,22 +341,54 @@ fos_elastica:
             settings:
                 index: *index_settings
                 analysis:
+                    char_filter:
+                        # "Rich'bar", "Block'Out", "L'espace": two words, as "Rich bar" is typed. The elision of the
+                        # other indexes would only take the articles off ("l'", "d'")
+                        apostrophe_space:
+                            type: pattern_replace
+                            pattern: "['’`]"
+                            replacement: ' '
+                        # The whole name, words only: "Gouville-Sur-Mer" is "gouville sur mer"
+                        punctuation_space:
+                            type: pattern_replace
+                            pattern: '[^\p{L}\p{N}]+'
+                            replacement: ' '
+                        # "Le Havre" is the venue looked for as "Havre"
+                        leading_article:
+                            type: pattern_replace
+                            pattern: '^\s*(?:le|la|les|l)\s+'
+                            replacement: ''
+                            flags: CASE_INSENSITIVE
                     filter:
-                        french_elision: *french_elision_filter
                         french_stop: *french_stop_filter
                         autocomplete_ngram: *autocomplete_ngram_filter
+                        # The single letters typed ("Église Saint-Louis-en-l'Île", "Les 2 Frères"): the beginnings of
+                        # the words start at 2 letters, a letter alone would match nothing
+                        no_single_letter:
+                            type: length
+                            min: 2
+                    # The names the index had at its creation (v6.48.0), redefined: production's index was given these
+                    # settings in place, its mapping unchanged
                     analyzer:
-                        text_analyzer: *text_analyzer
-                        autocomplete_index: *autocomplete_index_analyzer
+                        text_analyzer:
+                            tokenizer: icu_tokenizer
+                            char_filter: [apostrophe_space]
+                            filter: [icu_folding, lowercase]
+                        autocomplete_index:
+                            tokenizer: icu_tokenizer
+                            char_filter: [apostrophe_space]
+                            filter: [icu_folding, lowercase, autocomplete_ngram]
                         # The words searched, without those a search never requires: "Bar à Ongles de Lattes" finds
                         # "Le Bar À Ongles By V Lattes". After icu_folding: "à" is "a"
                         text_search:
                             tokenizer: icu_tokenizer
-                            filter:
-                                - french_elision
-                                - icu_folding
-                                - lowercase
-                                - french_stop
+                            char_filter: [apostrophe_space]
+                            filter: [icu_folding, lowercase, french_stop, no_single_letter]
+                        # The whole name as one term, for the venue named exactly as typed
+                        place_exact:
+                            tokenizer: keyword
+                            char_filter: [punctuation_space, leading_article]
+                            filter: [icu_folding, lowercase, trim]
             dynamic: false
             serializer:
                 groups:
@@ -374,6 +406,9 @@ fos_elastica:
                             type: text
                             analyzer: autocomplete_index
                             search_analyzer: text_search
+                        exact:
+                            type: text
+                            analyzer: place_exact
                 street:
                     type: text
                     analyzer: text_analyzer
