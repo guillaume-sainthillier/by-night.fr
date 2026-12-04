@@ -1,0 +1,10 @@
+{# @var places iterable<\App\Entity\Place> #}
+{% props places %}
+
+<twig:Tabler:Card {{ ...attributes }}>
+    <twig:Tabler:ListGroup flush>
+        {% for place in places %}
+            <twig:Place:ListItem place="{{ place }}" />
+        {% endfor %}
+    </twig:Tabler:ListGroup>
+</twig:Tabler:Card>

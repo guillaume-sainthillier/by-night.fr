@@ -12,7 +12,7 @@ namespace App\Tests\Security;
 
 use App\Entity\User;
 use App\Factory\UserFactory;
-use OTPHP\TOTP;
+use App\Tests\Security\TwoFactor\TotpCodes;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\PasswordHasher\Hasher\PasswordHasherFactoryInterface;
 
@@ -68,7 +68,7 @@ trait LogsInByRememberMe
         $crawler = $client->request('GET', '/2fa');
         $form = $crawler->filter('input[name="auth_type"][value="totp"]')->closest('form')?->form();
         self::assertNotNull($form);
-        $client->submit($form, ['_auth_code' => TOTP::createFromSecret((string) $member->getGoogleAuthenticatorSecret())->now()]);
+        $client->submit($form, ['_auth_code' => TotpCodes::next((string) $member->getGoogleAuthenticatorSecret())]);
     }
 
     /**

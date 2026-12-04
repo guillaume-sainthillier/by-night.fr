@@ -13,10 +13,12 @@ namespace App\Tests\Security\TwoFactor;
 use App\Entity\User;
 use App\Factory\UserFactory;
 use App\Factory\WebauthnKeyFactory;
+use App\Security\TwoFactor\HashedBackupCodeManager;
 use App\Tests\AppWebTestCase;
 use App\Tests\Security\LogsInByRememberMe;
 use OTPHP\TOTP;
 use Override;
+use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 use Scheb\TwoFactorBundle\Security\Authentication\Token\TwoFactorTokenInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\DomCrawler\Crawler;
@@ -30,6 +32,7 @@ use function Zenstruck\Foundry\Persistence\save;
  * A login with the password asks for the second factor of a User who turned one on (config/packages/scheb_2fa.yaml):
  * the code of the authenticator app, a recovery code or a passkey, on the /2fa form.
  */
+#[RequiresPhpExtension('mjml')]
 final class TwoFactorLoginTest extends AppWebTestCase
 {
     use LogsInByRememberMe;
@@ -85,6 +88,58 @@ final class TwoFactorLoginTest extends AppWebTestCase
     }
 
     /**
+     * A code accepted once is refused for a minute (code_reuse_cache): one seen over a shoulder or caught by a phishing
+     * page does not open a second session
+     */
+    public function testACodeOfTheAuthenticatorAppServesOnce(): void
+    {
+        $secret = TOTP::generate()->getSecret();
+        $this->createUser(['googleAuthenticatorSecret' => $secret]);
+        $code = TOTP::createFromSecret($secret)->now();
+
+        $this->logInWithPassword();
+        $this->client->submit($this->form($this->client->request('GET', '/2fa'), 'totp'), ['_auth_code' => $code]);
+        $this->assertLoggedIn();
+
+        $this->client->request('GET', '/logout');
+        $this->logInWithPassword();
+        $this->client->submit($this->form($this->client->request('GET', '/2fa'), 'totp'), ['_auth_code' => $code]);
+
+        self::assertResponseRedirects('/2fa');
+        $this->client->followRedirect();
+        self::assertSelectorTextContains('.alert-danger', 'Ce code a déjà servi');
+    }
+
+    /**
+     * The phone's clock may drift: the code of the step 15 s before or after now is accepted too (leeway)
+     */
+    public function testACodeOfTheNeighbouringStepIsAccepted(): void
+    {
+        $secret = TOTP::generate()->getSecret();
+        $this->createUser(['googleAuthenticatorSecret' => $secret]);
+
+        $this->logInWithPassword();
+        $this->client->submit($this->form($this->client->request('GET', '/2fa'), 'totp'), ['_auth_code' => TOTP::createFromSecret($secret)->at(time() - 15)]);
+
+        $this->assertLoggedIn();
+    }
+
+    /**
+     * The secret is stored encrypted under ENCRYPTION_KEY, with its key version (App\Doctrine\EncryptedTextType)
+     */
+    public function testTheSecretOfTheAuthenticatorAppIsStoredEncrypted(): void
+    {
+        $secret = TOTP::generate()->getSecret();
+        $user = $this->createUser(['googleAuthenticatorSecret' => $secret]);
+
+        $stored = (string) self::getContainer()->get('doctrine.dbal.default_connection')->fetchOne('SELECT google_authenticator_secret FROM `user` WHERE id = ?', [$user->getId()]);
+
+        self::assertStringStartsWith('v1:', $stored);
+        self::assertStringNotContainsString($secret, $stored);
+        self::assertSame($secret, $user->getGoogleAuthenticatorSecret());
+    }
+
+    /**
      * The page the member logged in from (LoginTargetPath) is kept for after the second factor
      */
     public function testTheSecondFactorLeadsBackToThePageTheLoginCameFrom(): void
@@ -117,18 +172,57 @@ final class TwoFactorLoginTest extends AppWebTestCase
 
     public function testARecoveryCodeCompletesTheLoginOnce(): void
     {
-        $user = $this->createUser([
-            'googleAuthenticatorSecret' => TOTP::generate()->getSecret(),
-            'backupCodes' => ['AAAA-BBBB', 'CCCC-DDDD', 'EEEE-FFFF'],
-        ]);
+        $user = $this->createUser(['googleAuthenticatorSecret' => TOTP::generate()->getSecret()], ['AAAAA-BBBBB', 'CCCCC-DDDDD', 'EEEEE-FFFFF']);
+        [$first, , $third] = $user->getBackupCodes() ?? [];
 
         $this->logInWithPassword();
         $crawler = $this->client->request('GET', '/2fa');
-        $this->client->submit($this->form($crawler, 'backup_code'), ['_auth_code' => 'CCCC-DDDD']);
+        self::assertSelectorExists('input#_backup_code[inputmode="text"][autocapitalize="characters"][autocomplete="off"][spellcheck="false"]');
+        // In any case, with spaces in place of the dash
+        $this->client->submit($this->form($crawler, 'backup_code'), ['_auth_code' => ' ccccc ddddd ']);
 
         self::assertResponseRedirects('/espace-perso/mes-soirees');
-        // Still a JSON list once a code in the middle is gone
-        self::assertSame(['AAAA-BBBB', 'EEEE-FFFF'], $user->getBackupCodes());
+        // Still a JSON list of hashes once a code in the middle is gone
+        self::assertSame([$first, $third], $user->getBackupCodes());
+        $email = self::getMailerMessage();
+        self::assertNotNull($email);
+        self::assertEmailHeaderSame($email, 'Subject', 'Code de secours utilisé - By Night');
+        self::assertEmailTextBodyContains($email, 'Il vous en reste 2.');
+
+        $this->client->request('GET', '/logout');
+        $this->logInWithPassword();
+        $this->client->submit($this->form($this->client->request('GET', '/2fa'), 'backup_code'), ['_auth_code' => 'CCCCC-DDDDD']);
+        self::assertResponseRedirects('/2fa');
+    }
+
+    /**
+     * The codes printed before the codes were hashed, 8 characters, still work
+     */
+    public function testARecoveryCodeOfTheFormerFormatCompletesTheLogin(): void
+    {
+        $this->createUser(['googleAuthenticatorSecret' => TOTP::generate()->getSecret()], ['ABCD-EFGH']);
+
+        $this->logInWithPassword();
+        $this->client->submit($this->form($this->client->request('GET', '/2fa'), 'backup_code'), ['_auth_code' => 'abcd-efgh']);
+
+        self::assertResponseRedirects('/espace-perso/mes-soirees');
+    }
+
+    /**
+     * A member with a passkey alone gets the field of the recovery codes too
+     */
+    public function testAMemberWithAPasskeyAloneCanTypeARecoveryCode(): void
+    {
+        $user = $this->createUser();
+        $this->registerPasskey($user);
+        $this->client->request('GET', '/logout');
+
+        $this->logInWithPassword();
+        $crawler = $this->client->request('GET', '/2fa');
+
+        self::assertSelectorExists('input#_backup_code');
+        $this->client->submit($this->form($crawler, 'backup_code'), ['_auth_code' => 'AAAAA-BBBBB']);
+        self::assertResponseRedirects('/espace-perso/mes-soirees');
     }
 
     public function testAPasskeyCompletesTheLogin(): void
@@ -145,7 +239,7 @@ final class TwoFactorLoginTest extends AppWebTestCase
 
         $form = $this->form($crawler, 'webauthn');
         $options = (string) $crawler->filter('form.js-webauthn')->attr('data-webauthn-options');
-        $this->client->submit($form, ['_auth_code' => $passkey->authenticate($options, (string) $user->getId())]);
+        $this->client->submit($form, ['_auth_code' => $passkey->authenticate($options, $user->getWebauthnUserHandle())]);
 
         self::assertResponseRedirects('/espace-perso/mes-soirees');
         $key = $user->getWebauthnKeys()->first();
@@ -164,7 +258,7 @@ final class TwoFactorLoginTest extends AppWebTestCase
         $staleOptions = (string) $this->client->request('GET', '/2fa')->filter('form.js-webauthn')->attr('data-webauthn-options');
         // Each display of the form sends a new challenge: the answer to the previous one no longer counts
         $crawler = $this->client->request('GET', '/2fa');
-        $this->client->submit($this->form($crawler, 'webauthn'), ['_auth_code' => $passkey->authenticate($staleOptions, (string) $user->getId())]);
+        $this->client->submit($this->form($crawler, 'webauthn'), ['_auth_code' => $passkey->authenticate($staleOptions, $user->getWebauthnUserHandle())]);
 
         self::assertResponseRedirects('/2fa');
     }
@@ -207,6 +301,40 @@ final class TwoFactorLoginTest extends AppWebTestCase
         self::assertResponseRedirects('/2fa');
         $this->client->followRedirect();
         self::assertSelectorTextContains('.alert-danger', 'Trop de codes essayés');
+    }
+
+    /**
+     * The check takes the stateless CSRF token of its form, as the login does (config/packages/security.yaml): a code
+     * posted without it, or from another site, is refused before it is checked, and spends none of the attempts of the
+     * second factor (the firewall's login throttling counts it, as it counts every post of the login form)
+     */
+    public function testACodePostedWithoutAValidCsrfTokenIsRefusedWithoutSpendingAnAttempt(): void
+    {
+        // The limiters remember the failures in memory, kept as long as the kernel
+        $this->client->disableReboot();
+        $user = $this->createUser(['googleAuthenticatorSecret' => TOTP::generate()->getSecret()]);
+
+        $this->logInWithPassword();
+        $crawler = $this->client->request('GET', '/2fa');
+        $code = ['auth_type' => 'totp', '_auth_code' => $this->totpCode($user)];
+        $token = (string) $this->form($crawler, 'totp')->get('_csrf_token')->getValue();
+
+        $this->client->request('POST', '/2fa_check', $code);
+        self::assertResponseRedirects('/2fa');
+        $this->client->request('POST', '/2fa_check', $code + ['_csrf_token' => $token], server: ['HTTP_SEC_FETCH_SITE' => 'cross-site']);
+        self::assertResponseRedirects('/2fa');
+
+        $this->client->followRedirect();
+        self::assertSelectorTextContains('.alert-danger', 'Jeton CSRF invalide');
+        self::assertInstanceOf(TwoFactorTokenInterface::class, self::getContainer()->get('security.untracked_token_storage')->getToken());
+        self::assertSame(5, self::getContainer()->get('limiter.two_factor_check_user')->create((string) $user->getId())->consume(0)->getRemainingTokens());
+
+        // The same code, from the form
+        $crawler = $this->client->request('GET', '/2fa');
+        $this->client->submit($this->form($crawler, 'totp'), ['_auth_code' => $this->totpCode($user)]);
+
+        self::assertResponseRedirects('https://by-night.test/espace-perso/mes-soirees');
+        $this->assertLoggedIn();
     }
 
     /**
@@ -286,12 +414,13 @@ final class TwoFactorLoginTest extends AppWebTestCase
 
     /**
      * @param array<string, mixed> $attributes
+     * @param list<string>         $backupCodes
      */
-    private function createUser(array $attributes = []): User
+    private function createUser(array $attributes = [], array $backupCodes = []): User
     {
         $hasher = self::getContainer()->get(PasswordHasherFactoryInterface::class)->getPasswordHasher(User::class);
 
-        return UserFactory::new()->create([
+        return UserFactory::new()->withBackupCodes(...$backupCodes)->create([
             'email' => $this->email,
             'password' => $hasher->hash(self::PASSWORD),
             ...$attributes,
@@ -309,7 +438,7 @@ final class TwoFactorLoginTest extends AppWebTestCase
      */
     private function registerPasskey(User $user): SoftwarePasskey
     {
-        $user->setBackupCodes(['AAAA-BBBB']);
+        $user->setBackupCodes(self::getContainer()->get(HashedBackupCodeManager::class)->hash(['AAAAA-BBBBB']));
         save($user);
         $this->client->loginUser($user);
 
@@ -337,7 +466,7 @@ final class TwoFactorLoginTest extends AppWebTestCase
 
     private function totpCode(User $user): string
     {
-        return TOTP::createFromSecret((string) $user->getGoogleAuthenticatorSecret())->now();
+        return TotpCodes::next((string) $user->getGoogleAuthenticatorSecret());
     }
 
     private function form(Crawler $crawler, string $authType): Form

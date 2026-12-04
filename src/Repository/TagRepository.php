@@ -13,6 +13,7 @@ namespace App\Repository;
 use App\Contracts\DtoFindableRepositoryInterface;
 use App\Dto\TagDto;
 use App\Entity\Tag;
+use App\Utils\TagName;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\Persistence\ManagerRegistry;
@@ -64,6 +65,7 @@ class TagRepository extends ServiceEntityRepository implements DtoFindableReposi
     {
         $names = [];
         $slugs = [];
+        $keys = [];
         foreach ($dtos as $dto) {
             if (null === $dto->name || '' === trim($dto->name)) {
                 continue;
@@ -71,6 +73,7 @@ class TagRepository extends ServiceEntityRepository implements DtoFindableReposi
 
             $names[mb_strtolower(trim($dto->name))] = true;
             $slugs[$this->slugify(trim($dto->name))] = true;
+            $keys[mb_substr(TagName::key($dto->name), 0, 128)] = true;
         }
 
         if ([] === $names) {
@@ -78,14 +81,17 @@ class TagRepository extends ServiceEntityRepository implements DtoFindableReposi
         }
 
         // By slug too: the names the unique key on tag.name holds equal ("Théâtre",
-        // "THEATRE") share their slug, whatever the database compares names with. The
-        // provider then keeps, among these candidates, the tag whose name is the DTO's
+        // "THEATRE") share their slug, whatever the database compares names with. And by the
+        // key the spellings share ("Concerts" finds "Concert", TagName::key()). The provider
+        // then keeps, among these candidates, the tag whose key is the DTO's
         // (TagDto::getUniqueKey()).
         return $this->createQueryBuilder('t')
             ->where('LOWER(t.name) IN (:names)')
             ->orWhere('t.slug IN (:slugs)')
+            ->orWhere('t.matchKey IN (:keys)')
             ->setParameter('names', array_map(strval(...), array_keys($names)), ArrayParameterType::STRING)
             ->setParameter('slugs', array_map(strval(...), array_keys($slugs)), ArrayParameterType::STRING)
+            ->setParameter('keys', array_map(strval(...), array_keys($keys)), ArrayParameterType::STRING)
             ->getQuery()
             ->getResult();
     }
@@ -94,7 +100,7 @@ class TagRepository extends ServiceEntityRepository implements DtoFindableReposi
      * The slug Gedmo gives a tag of this name (SluggableListener's default transliterator
      * and urlizer).
      */
-    private function slugify(string $name): string
+    public function slugify(string $name): string
     {
         return new AsciiSlugger()->slug(u($name)->ascii()->toString(), '-')->lower()->toString();
     }

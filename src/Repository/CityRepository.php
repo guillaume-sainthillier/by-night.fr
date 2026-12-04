@@ -20,6 +20,7 @@ use App\Entity\Country;
 use App\Entity\Event;
 use App\Entity\Place;
 use App\Enum\AgendaType;
+use App\SEO\TagPageIndexingPolicy;
 use App\Utils\CityManipulator;
 use DateTimeInterface;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
@@ -352,7 +353,10 @@ final class CityRepository extends ServiceEntityRepository implements DtoFindabl
             ->andWhere('e.duplicateOf IS NULL')
             ->andWhere('e.draft = false')
             ->setParameter('from', date('Y-m-d'))
-            ->groupBy('c.slug, cat.id, cat.slug');
+            ->groupBy('c.slug, cat.id, cat.slug')
+            // The pages listing a few events are not indexed (TagPageIndexingPolicy)
+            ->having('COUNT(DISTINCT e.id) >= :minEvents')
+            ->setParameter('minEvents', TagPageIndexingPolicy::MIN_EVENTS);
 
         yield from new CursorPagination($categories, $tagCursor('cat'), $batchSize, fetchJoinCollection: false);
 
@@ -366,7 +370,9 @@ final class CityRepository extends ServiceEntityRepository implements DtoFindabl
             ->andWhere('e.duplicateOf IS NULL')
             ->andWhere('e.draft = false')
             ->setParameter('from', date('Y-m-d'))
-            ->groupBy('c.slug, t.id, t.slug');
+            ->groupBy('c.slug, t.id, t.slug')
+            ->having('COUNT(DISTINCT e.id) >= :minEvents')
+            ->setParameter('minEvents', TagPageIndexingPolicy::MIN_EVENTS);
 
         yield from new CursorPagination($themes, $tagCursor('t'), $batchSize, fetchJoinCollection: false);
     }

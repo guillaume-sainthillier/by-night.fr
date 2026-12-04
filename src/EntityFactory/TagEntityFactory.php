@@ -14,6 +14,7 @@ use App\Contracts\EntityFactoryInterface;
 use App\Dto\TagDto;
 use App\Entity\Tag;
 use App\Exception\UncreatableEntityException;
+use App\Utils\TagName;
 
 /**
  * @implements EntityFactoryInterface<TagDto, Tag>
@@ -32,11 +33,18 @@ final readonly class TagEntityFactory implements EntityFactoryInterface
             throw new UncreatableEntityException('Tag has no name');
         }
 
+        // "66", "2018", "0696733948", "-": the event is imported without it
+        if (null === $entity && !TagName::isMeaningful($dto->name)) {
+            throw new UncreatableEntityException('Tag has no letter');
+        }
+
         // An existing tag keeps its name: the sources spell it their own way ("Théâtre",
-        // "THEATRE"), and each import would otherwise rename it after the last one read
+        // "THEATRE"), and each import would otherwise rename it after the last one read. A
+        // new one is named as the tags are shown: "hip hop...." is "Hip hop"
         if (null === $entity) {
+            $name = TagName::normalize($dto->name);
             $entity = new Tag();
-            $entity->setName($dto->name);
+            $entity->setName('' === $name ? trim($dto->name) : $name);
         }
 
         return $entity;

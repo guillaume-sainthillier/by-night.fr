@@ -2,6 +2,7 @@
 {% set options = {
     '': 'Tout le site',
     evenements: 'Les événements',
+    lieux: 'Les lieux',
     membres: 'Les membres',
 } %}
 
@@ -49,7 +50,7 @@
     </div>
 
     {% if term and result.count == 0 %}
-        {# Nothing found: other words, or the whole site when the search kept to events or members #}
+        {# Nothing found: other words, or the whole site when the search kept to events, venues or members #}
         <twig:Tabler:Empty>
             <twig:Tabler:Empty:Img><twig:Illustration name="no-results" width="{{ 200 }}" /></twig:Tabler:Empty:Img>
             <h2 class="empty-title">{{ result.message|trans({count: result.count}, 'messages+intl-icu') }}</h2>
@@ -73,6 +74,13 @@
                 </h3>
             {% endif %}
             {{ include('search/content-events.html.twig') }}
+        {% endif %}
+
+        {% if places.nbResults > 0 and (not type or type == 'lieux') %}
+            {% if type != 'lieux' %}
+                <h3>{{ '{count, plural, one {Lieu} other {Lieux}}'|trans({count: places.nbResults}, 'messages+intl-icu') }} <twig:Tabler:Badge variant="info" class="number number-sm">{{ places.nbResults }}</twig:Tabler:Badge></h3>
+            {% endif %}
+            {{ include('search/content-places.html.twig') }}
         {% endif %}
 
         {% if users.nbResults > 0 and (not type or type == 'membres') %}

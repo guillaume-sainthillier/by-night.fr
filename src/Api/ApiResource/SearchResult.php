@@ -26,8 +26,8 @@ use Symfony\Component\Validator\Constraints as Assert;
             // The same for every visitor: never opens a session
             stateless: true,
             openapi: new OpenApiOperation(
-                summary: 'Global search across events, cities, users and tags',
-                description: 'Returns a paginated list of events, cities, users and tags matching the search query.',
+                summary: 'Global search across events, cities, venues, users and tags',
+                description: 'Returns a paginated list of events, cities, venues, users and tags matching the search query. The venues without events to come are listed too.',
             ),
             paginationEnabled: true,
             paginationItemsPerPage: 15,
@@ -39,7 +39,7 @@ use Symfony\Component\Validator\Constraints as Assert;
                 'q' => new QueryParameter(
                     schema: ['type' => 'string', 'minLength' => 1, 'maxLength' => 200],
                     property: 'hydra:freetextQuery',
-                    description: 'Search query for events, cities, users and tags',
+                    description: 'Search query for events, cities, venues, users and tags',
                     required: true,
                     constraints: [
                         new Assert\Length(min: 1, max: 200),
@@ -47,7 +47,7 @@ use Symfony\Component\Validator\Constraints as Assert;
                 ),
                 'city' => new QueryParameter(
                     schema: ['type' => 'string', 'maxLength' => 255],
-                    description: 'The slug of the city of the visitor, if the page knows one: its events and those around come first',
+                    description: 'The slug of the city of the visitor, if the page knows one: its events and venues and those around come first',
                     required: false,
                     constraints: [
                         new Assert\Length(max: 255),

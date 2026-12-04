@@ -12,7 +12,9 @@ namespace App\Manager\Security;
 
 use App\Entity\User;
 use App\Entity\WebauthnKey;
+use App\Enum\TwoFactorEvent;
 use App\Manager\MailerManager;
+use App\Security\TwoFactor\TwoFactorNotifier;
 use DateInterval;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\HttpFoundation\Request;
@@ -30,6 +32,7 @@ final readonly class TwoFactorRecoveryManager
         private MailerManager $mailerManager,
         private SignedUrlManager $signedUrlManager,
         private ClockInterface $clock,
+        private TwoFactorNotifier $notifier,
     ) {
     }
 
@@ -53,17 +56,19 @@ final readonly class TwoFactorRecoveryManager
     }
 
     /**
-     * Turns every second factor off (the caller flushes) and tells the user by e-mail
+     * Turns every second factor off (the caller flushes), logs out the sessions opened before, in every browser, and
+     * tells the user by e-mail
      */
     public function reset(User $user): void
     {
+        $user->revokeSessions($this->clock->now());
         $user->setGoogleAuthenticatorSecret(null);
         $user->setBackupCodes(null);
         foreach ($user->getWebauthnKeys()->toArray() as $key) {
             $user->removeWebauthnKey($key);
         }
 
-        $this->mailerManager->sendTwoFactorReset($user);
+        $this->notifier->notify($user, TwoFactorEvent::Reset);
     }
 
     /**

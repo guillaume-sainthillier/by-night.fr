@@ -12,6 +12,7 @@ namespace App\Manager;
 
 use App\Entity\Tag;
 use App\Exception\RedirectException;
+use App\Repository\MergedTagRepository;
 use App\Repository\TagRepository;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -24,6 +25,7 @@ final readonly class TagRedirectManager
         private RequestStack $requestStack,
         private UrlGeneratorInterface $router,
         private TagRepository $tagRepository,
+        private MergedTagRepository $mergedTagRepository,
     ) {
     }
 
@@ -47,8 +49,9 @@ final readonly class TagRedirectManager
         array $routeParams = [],
     ): Tag {
         if (null !== $tagId) {
-            // New route with ID - find by ID
-            $tag = $this->tagRepository->find($tagId);
+            // New route with ID - find by ID, else the tag it was merged into ("Concerts" into "Concert"), which
+            // the slug check below redirects to
+            $tag = $this->tagRepository->find($tagId) ?? $this->mergedTagRepository->findTagByFormerId($tagId);
         } else {
             // Legacy route (slug only, no ID) - try multiple strategies
             $tag = $this->findTagByLegacySlug($tagSlug);
@@ -62,6 +65,7 @@ final readonly class TagRedirectManager
         // Only redirect if this is not a sub-request (ESI, etc.)
         if (null === $this->requestStack->getParentRequest() && (
             null === $tagId
+            || $tag->getId() !== $tagId
             || $tag->getSlug() !== $tagSlug
         )) {
             throw new RedirectException($this->router->generate($routeName, array_merge(['tagId' => $tag->getId(), 'tagSlug' => $tag->getSlug(), 'location' => $locationSlug], $routeParams)));
@@ -98,6 +102,8 @@ final readonly class TagRedirectManager
         }
 
         // 3. Try name match (handles URL-decoded names like "Musique classique")
-        return $this->tagRepository->findOneByName($tagSlug);
+        // 4. The slug of a tag merged into another one ("concerts", merged into "Concert")
+        return $this->tagRepository->findOneByName($tagSlug)
+            ?? $this->mergedTagRepository->findTagByFormerSlug($normalizedSlug);
     }
 }

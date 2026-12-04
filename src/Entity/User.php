@@ -12,6 +12,7 @@ namespace App\Entity;
 
 use App\Contracts\InternalIdentifiableInterface;
 use App\Contracts\PrefixableObjectKeyInterface;
+use App\Doctrine\EncryptedTextType;
 use App\Doctrine\EntityListener\UserEmailEntityListener;
 use App\Picture\ImageFormats;
 use App\Repository\UserRepository;
@@ -27,7 +28,6 @@ use FOS\ElasticaBundle\Doctrine\ConditionalUpdate;
 use Gedmo\Mapping\Annotation as Gedmo;
 use Jbtronics\TFAWebauthn\Model\NoLegacyU2FKeys;
 use Jbtronics\TFAWebauthn\Model\TwoFactorInterface as WebauthnTwoFactorInterface;
-use Scheb\TwoFactorBundle\Model\BackupCodeInterface;
 use Scheb\TwoFactorBundle\Model\Google\TwoFactorInterface as GoogleTwoFactorInterface;
 use Scheb\TwoFactorBundle\Model\PreferredProviderInterface;
 use Serializable;
@@ -55,7 +55,7 @@ use Webauthn\PublicKeyCredentialUserEntity;
 #[ORM\Index(name: 'user_image_system_name_idx', columns: ['image_system_name'])]
 #[ORM\UniqueConstraint(name: 'user_calendar_token_unique', columns: ['calendar_token'])]
 #[ORM\EntityListeners([UserEmailEntityListener::class])]
-class User implements UserInterface, PasswordAuthenticatedUserInterface, Serializable, Stringable, InternalIdentifiableInterface, PrefixableObjectKeyInterface, ConditionalUpdate, GoogleTwoFactorInterface, WebauthnTwoFactorInterface, BackupCodeInterface, PreferredProviderInterface
+class User implements UserInterface, PasswordAuthenticatedUserInterface, Serializable, Stringable, InternalIdentifiableInterface, PrefixableObjectKeyInterface, ConditionalUpdate, GoogleTwoFactorInterface, WebauthnTwoFactorInterface, PreferredProviderInterface
 {
     use EntityTimestampableTrait;
     use NoLegacyU2FKeys;
@@ -96,6 +96,10 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Seriali
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
     private ?DateTimeImmutable $lastLogin;
 
+    /** The sessions opened before are logged out (App\Security\RevokedSessionListener): set when the 2FA is reset */
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
+    private ?DateTimeImmutable $sessionsRevokedAt = null;
+
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
     private ?DateTimeImmutable $passwordRequestedAt = null;
 
@@ -131,13 +135,14 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Seriali
     #[ORM\OneToMany(targetEntity: UserEvent::class, mappedBy: 'user', fetch: 'EXTRA_LAZY')]
     private Collection $userEvents;
 
-    /** The secret of the authenticator app: null while the TOTP second factor is off */
-    #[ORM\Column(type: Types::STRING, length: 64, nullable: true)]
+    /** The secret of the authenticator app, stored encrypted: null while the TOTP second factor is off */
+    #[ORM\Column(type: EncryptedTextType::NAME, nullable: true)]
     #[Ignore]
     private ?string $googleAuthenticatorSecret = null;
 
     /**
-     * The recovery codes not used yet, each usable once in place of the second factor
+     * The recovery codes not used yet, each usable once in place of the second factor: their hashes
+     * (App\Security\TwoFactor\HashedBackupCodeManager), dropped with the last second factor
      *
      * @var list<string>|null
      */
@@ -150,6 +155,14 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Seriali
     #[ORM\OneToMany(targetEntity: WebauthnKey::class, mappedBy: 'user', cascade: ['persist', 'remove'], fetch: 'EXTRA_LAZY', orphanRemoval: true)]
     #[ORM\OrderBy(['createdAt' => SortDirection::Ascending])]
     private Collection $webauthnKeys;
+
+    /**
+     * The handle the passkeys are registered under (WebAuthn's user.id): 16 random bytes in hex, never the id or the
+     * e-mail. A member whose passkeys predate it keeps their id while they have one: jbtronics' second factor checks each
+     * key against this handle. A new one is drawn once the last passkey is gone
+     */
+    #[ORM\Column(type: Types::STRING, length: 64, unique: true)]
+    private string $webauthnUserHandle;
 
     /** The city the member goes out in, chosen on their profile: the location of the pages whose URL has none */
     #[ORM\ManyToOne(targetEntity: City::class)]
@@ -236,6 +249,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Seriali
         $this->lastLogin = new DateTimeImmutable();
         $this->userEvents = new ArrayCollection();
         $this->webauthnKeys = new ArrayCollection();
+        $this->renewWebauthnUserHandle();
         $this->oAuth = new UserOAuth();
         $this->image = new EmbeddedFile();
         $this->imageSystem = new EmbeddedFile();
@@ -766,6 +780,21 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Seriali
         return $this;
     }
 
+    public function getSessionsRevokedAt(): ?DateTimeImmutable
+    {
+        return $this->sessionsRevokedAt;
+    }
+
+    /**
+     * Logs out every session opened before now, in any browser
+     */
+    public function revokeSessions(DateTimeImmutable $now): self
+    {
+        $this->sessionsRevokedAt = $now;
+
+        return $this;
+    }
+
     public function getPasswordRequestedAt(): ?DateTimeImmutable
     {
         return $this->passwordRequestedAt;
@@ -865,6 +894,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Seriali
     public function setGoogleAuthenticatorSecret(?string $googleAuthenticatorSecret): self
     {
         $this->googleAuthenticatorSecret = $googleAuthenticatorSecret;
+        if (null === $googleAuthenticatorSecret) {
+            $this->dropBackupCodesWithoutSecondFactor();
+        }
 
         return $this;
     }
@@ -892,20 +924,23 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Seriali
         return [] !== ($this->backupCodes ?? []);
     }
 
-    public function isBackupCode(string $code): bool
-    {
-        return \in_array($code, $this->backupCodes ?? [], true);
-    }
-
     /**
-     * Re-indexed: the codes must stay a JSON list, not become an object once one is gone
+     * Once the code of this hash was used (App\Security\TwoFactor\HashedBackupCodeManager). Re-indexed: the codes must
+     * stay a JSON list, not become an object once one is gone
      */
-    public function invalidateBackupCode(string $code): void
+    public function removeBackupCode(string $hash): self
     {
         $this->backupCodes = array_values(array_filter(
             $this->backupCodes ?? [],
-            static fn (string $backupCode): bool => $backupCode !== $code,
+            static fn (string $backupCode): bool => $backupCode !== $hash,
         ));
+
+        return $this;
+    }
+
+    public function countBackupCodes(): int
+    {
+        return \count($this->backupCodes ?? []);
     }
 
     /**
@@ -929,6 +964,23 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Seriali
     public function removeWebauthnKey(WebauthnKey $webauthnKey): self
     {
         $this->webauthnKeys->removeElement($webauthnKey);
+        // No passkey is left under the former handle
+        if ($this->webauthnKeys->isEmpty()) {
+            $this->renewWebauthnUserHandle();
+        }
+        $this->dropBackupCodesWithoutSecondFactor();
+
+        return $this;
+    }
+
+    public function getWebauthnUserHandle(): string
+    {
+        return $this->webauthnUserHandle;
+    }
+
+    public function renewWebauthnUserHandle(): self
+    {
+        $this->webauthnUserHandle = bin2hex(random_bytes(16));
 
         return $this;
     }
@@ -951,15 +1003,25 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Seriali
     }
 
     /**
-     * The account the passkeys are bound to: its handle is the id, never the e-mail, which can change
+     * The account the passkeys are bound to: its handle is random, never the e-mail, which can change
      */
     public function getWebAuthnUser(): PublicKeyCredentialUserEntity
     {
         return PublicKeyCredentialUserEntity::create(
             $this->getUserIdentifier(),
-            (string) $this->getId(),
+            $this->webauthnUserHandle,
             $this->getUsername(),
         );
+    }
+
+    /**
+     * The recovery codes stand in for a second factor: they go with the last one
+     */
+    private function dropBackupCodesWithoutSecondFactor(): void
+    {
+        if (!$this->hasSecondFactor()) {
+            $this->backupCodes = null;
+        }
     }
 
     public function hasSecondFactor(): bool

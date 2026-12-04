@@ -11,6 +11,11 @@ security:
             migrate_from:
                 - bcrypt
                 - legacy
+        # The recovery codes of the second factor (App\Security\TwoFactor\HashedBackupCodeManager): 50 random bits each,
+        # cheaper than the passwords, as a code typed is compared with each hash of the member, up to 10
+        backup_code:
+            algorithm: auto
+            cost: 10
 
     role_hierarchy:
         ROLE_ADMIN: ROLE_USER
@@ -40,6 +45,18 @@ security:
             custom_authenticators:
                 - App\Security\UserSocialAuthenticator
                 - App\Security\UserFormAuthenticator
+            # A passkey logs in without the password: its WebauthnToken is not one of scheb's security_tokens, so no second
+            # factor follows. passkeyLogin() of the login page posts to these paths
+            webauthn:
+                authentication:
+                    profile: passkey_login
+                    routes:
+                        options_path: /login/passkey/options
+                        result_path: /login/passkey
+                registration:
+                    enabled: false
+                success_handler: App\Security\Passkey\PasskeyLoginSuccessHandler
+                failure_handler: App\Security\Passkey\PasskeyLoginFailureHandler
             remember_me:
                 secret: '%kernel.secret%'
                 # A cookie no longer logs in once the password or a second factor changes (turned on or off, another
@@ -57,6 +74,9 @@ security:
             two_factor:
                 auth_form_path: 2fa_login
                 check_path: 2fa_login_check
+                # Like the login form: a stateless token (config/packages/csrf.yaml), checked on every code, passkey and
+                # recovery code
+                enable_csrf: true
                 # Lands like a login by the form: the page the member logged in from (LoginTargetPath)
                 success_handler: App\Security\TwoFactor\TwoFactorSuccessHandler
             # https://symfony.com/doc/current/security/impersonating_user.html
@@ -76,7 +96,7 @@ security:
         - { path: ^/social, roles: ROLE_USER }
         - { path: ^/espace-perso, roles: ROLE_USER }
         - { path: ^/profile, roles: ROLE_USER }
-        - { path: ^/login$, roles: PUBLIC_ACCESS }
+        - { path: ^/login(/passkey(/options)?)?$, roles: PUBLIC_ACCESS }
         - { path: ^/login-social, roles: PUBLIC_ACCESS }
         - { path: ^/inscription, roles: PUBLIC_ACCESS }
         - { path: ^/resetting, roles: PUBLIC_ACCESS }
@@ -92,3 +112,6 @@ when@test:
                 cost: 4 # Lowest possible value for bcrypt
                 time_cost: 3 # Lowest possible value for argon
                 memory_cost: 10 # Lowest possible value for argon
+            backup_code:
+                algorithm: auto
+                cost: 4

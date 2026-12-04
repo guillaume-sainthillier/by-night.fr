@@ -12,8 +12,12 @@ namespace App\Tests\Controller\Location;
 
 use App\Entity\City;
 use App\Entity\Event;
+use App\Entity\Place;
+use App\Entity\User;
 use App\SearchRepository\CityElasticaRepository;
 use App\SearchRepository\EventElasticaRepository;
+use App\SearchRepository\PlaceElasticaRepository;
+use App\SearchRepository\UserElasticaRepository;
 use FOS\ElasticaBundle\Finder\PaginatedFinderInterface;
 use FOS\ElasticaBundle\Manager\RepositoryManagerInterface;
 use FOS\ElasticaBundle\Paginator\PaginatorAdapterInterface;
@@ -34,15 +38,48 @@ trait StubsAgendaSearch
      * @param list<Event>          $events       the events found, a single page of them
      * @param int|null             $hits         how many events the search counts, when not the events given
      * @param list<City>           $cities       the cities a city search finds
+     * @param list<Place>          $places       the venues the search page finds (/recherche), which finds no member
      */
-    private function stubAgendaSearch(array $aggregations = [], array $events = [], ?int $hits = null, array $cities = []): void
+    private function stubAgendaSearch(array $aggregations = [], array $events = [], ?int $hits = null, array $cities = [], array $places = []): void
     {
-        $empty = new readonly class($aggregations, $events, $hits ?? \count($events)) implements PaginatorAdapterInterface, PartialResultsInterface {
+        $empty = self::hits($events, $hits ?? \count($events), $aggregations);
+
+        $finder = $this->createStub(PaginatedFinderInterface::class);
+        $finder->method('createPaginatorAdapter')->willReturn($empty);
+        $finder->method('createRawPaginatorAdapter')->willReturn($empty);
+
+        $cityFinder = $this->createStub(PaginatedFinderInterface::class);
+        $cityFinder->method('findPaginated')->willReturnCallback(static fn (): Pagerfanta => new Pagerfanta(new ArrayAdapter($cities)));
+
+        $placeFinder = $this->createStub(PaginatedFinderInterface::class);
+        $placeFinder->method('createPaginatorAdapter')->willReturn(self::hits($places, \count($places)));
+
+        $userFinder = $this->createStub(PaginatedFinderInterface::class);
+        $userFinder->method('createPaginatorAdapter')->willReturn(self::hits([], 0));
+
+        $manager = $this->createStub(RepositoryManagerInterface::class);
+        $manager->method('getRepository')->willReturnCallback(static fn (string $class): object => match ($class) {
+            City::class => new CityElasticaRepository($cityFinder),
+            Place::class => new PlaceElasticaRepository($placeFinder),
+            User::class => new UserElasticaRepository($userFinder),
+            default => new EventElasticaRepository($finder),
+        });
+
+        self::getContainer()->set('fos_elastica.manager.orm', $manager);
+    }
+
+    /**
+     * @param list<object>         $found        the hits, a single page of them
+     * @param array<string, mixed> $aggregations
+     */
+    private static function hits(array $found, int $hits, array $aggregations = []): PaginatorAdapterInterface
+    {
+        return new readonly class($aggregations, $found, $hits) implements PaginatorAdapterInterface, PartialResultsInterface {
             /**
              * @param array<string, mixed> $aggregations
-             * @param list<Event>          $events
+             * @param list<object>         $found
              */
-            public function __construct(private array $aggregations, private array $events, private int $hits)
+            public function __construct(private array $aggregations, private array $found, private int $hits)
             {
             }
 
@@ -58,7 +95,7 @@ trait StubsAgendaSearch
 
             public function toArray(): array
             {
-                return $this->events;
+                return $this->found;
             }
 
             public function getAggregations(): array
@@ -76,19 +113,5 @@ trait StubsAgendaSearch
                 return 0.0;
             }
         };
-
-        $finder = $this->createStub(PaginatedFinderInterface::class);
-        $finder->method('createPaginatorAdapter')->willReturn($empty);
-        $finder->method('createRawPaginatorAdapter')->willReturn($empty);
-
-        $cityFinder = $this->createStub(PaginatedFinderInterface::class);
-        $cityFinder->method('findPaginated')->willReturnCallback(static fn (): Pagerfanta => new Pagerfanta(new ArrayAdapter($cities)));
-
-        $manager = $this->createStub(RepositoryManagerInterface::class);
-        $manager->method('getRepository')->willReturnCallback(static fn (string $class): object => City::class === $class
-            ? new CityElasticaRepository($cityFinder)
-            : new EventElasticaRepository($finder));
-
-        self::getContainer()->set('fos_elastica.manager.orm', $manager);
     }
 }

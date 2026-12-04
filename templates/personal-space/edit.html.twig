@@ -28,6 +28,11 @@
             <twig:Tabler:Dropdown:Item icon="lucide:chart-column" href="{{ path('app_event_stats', {id: event.id}) }}">
                 Statistiques
             </twig:Tabler:Dropdown:Item>
+            {% if is_granted(constant('\\App\\Security\\Voter\\EventVoter::CREATE')) %}
+                <twig:Tabler:Dropdown:Item icon="lucide:copy" href="{{ path('app_event_new_from', {id: event.id}) }}">
+                    Dupliquer
+                </twig:Tabler:Dropdown:Item>
+            {% endif %}
             <twig:Tabler:Dropdown:Divider />
             {# Submits the delete form below, which cannot be nested in the event form #}
             <twig:Tabler:Dropdown:Item tag="button" icon="lucide:trash-2" type="submit" form="event-delete-form" class="text-danger">

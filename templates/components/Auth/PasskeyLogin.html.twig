@@ -1,0 +1,16 @@
+{#
+    The login by passkey, without password (the webauthn authenticator of the main firewall, config/packages/security.yaml):
+    passkeyLogin() of @silarhi/app-js offers the member's passkeys in the autofill of the e-mail field
+    (autocomplete="username webauthn") as soon as the page loads, and shows the button, hidden without WebAuthn, which asks
+    through the browser's own dialog (security keys, browsers without autofill). Once logged in, it follows the location
+    the firewall answers (App\Security\Passkey\PasskeyLoginSuccessHandler).
+
+    <twig:Auth:PasskeyLogin />
+#}
+<div {{ attributes }} data-passkey-login data-passkey-login-options="{{ path('webauthn.controller.security.main.request.options') }}" data-passkey-login-result="{{ path('webauthn.controller.security.main.request.result') }}">
+    <twig:Tabler:Alert variant="warning" data-webauthn-error hidden />
+    <button type="button" class="btn w-100" data-passkey-login-button hidden>
+        <twig:Tabler:Icon name="lucide:fingerprint" />
+        Se connecter avec une clé d’accès
+    </button>
+</div>

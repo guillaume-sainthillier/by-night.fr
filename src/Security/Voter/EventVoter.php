@@ -27,6 +27,9 @@ final class EventVoter extends AbstractRuleVoter
     /** A published event is public; a draft is only seen by those who can edit it */
     public const string VIEW = 'event.view';
 
+    /** Seen as one of its publisher's events, in the personal space (its copy, "Dupliquer"): by those who can edit it */
+    public const string SHOW = 'event.show';
+
     public const string EDIT = 'event.edit';
 
     public const string DELETE = 'event.delete';
@@ -57,6 +60,7 @@ final class EventVoter extends AbstractRuleVoter
         return $this->canEdit($subject, $token);
     }
 
+    #[Grants(self::SHOW)]
     #[Grants(self::EDIT)]
     #[Grants(self::DELETE)]
     private function canEdit(Event $subject, TokenInterface $token): bool

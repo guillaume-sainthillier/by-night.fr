@@ -27,8 +27,11 @@ final readonly class TwoFactorSetupManager
 
     public const int RECOVERY_CODE_COUNT = 10;
 
-    /** Without the look-alikes (0/O, 1/I/L): the codes are copied by hand from paper */
-    private const string RECOVERY_CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+    /**
+     * Crockford's base32 in upper case (without I, L, O nor U): each code is two groups of 5, 50 random bits, copied by
+     * hand from paper
+     */
+    private const string RECOVERY_CODE_ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 
     public function __construct(
         private RequestStack $requestStack,
@@ -95,7 +98,7 @@ final readonly class TwoFactorSetupManager
     private function randomChunk(): string
     {
         $chunk = '';
-        for ($i = 0; $i < 4; ++$i) {
+        for ($i = 0; $i < 5; ++$i) {
             $chunk .= self::RECOVERY_CODE_ALPHABET[random_int(0, \strlen(self::RECOVERY_CODE_ALPHABET) - 1)];
         }
 

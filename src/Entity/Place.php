@@ -44,7 +44,7 @@ class Place implements Stringable, ExternalIdentifiablesInterface, InternalIdent
     #[ORM\Column(type: Types::INTEGER)]
     #[ORM\Id]
     #[ORM\GeneratedValue]
-    #[Groups(['elasticsearch:event:details'])]
+    #[Groups(['elasticsearch:event:details', 'elasticsearch:place:details'])]
     private ?int $id = null;
 
     /**
@@ -63,11 +63,11 @@ class Place implements Stringable, ExternalIdentifiablesInterface, InternalIdent
     private ?string $externalId = null;
 
     #[ORM\Column(type: Types::STRING, length: 127, nullable: true)]
-    #[Groups(['elasticsearch:event:details'])]
+    #[Groups(['elasticsearch:event:details', 'elasticsearch:place:details'])]
     private ?string $cityName = null;
 
     #[ORM\Column(type: Types::STRING, length: 7, nullable: true)]
-    #[Groups(['elasticsearch:event:details'])]
+    #[Groups(['elasticsearch:event:details', 'elasticsearch:place:details'])]
     private ?string $cityPostalCode = null;
 
     #[ORM\Column(type: Types::STRING, length: 256, nullable: true)]
@@ -75,7 +75,7 @@ class Place implements Stringable, ExternalIdentifiablesInterface, InternalIdent
 
     #[ORM\ManyToOne(targetEntity: City::class)]
     #[ORM\JoinColumn]
-    #[Groups(['elasticsearch:event:details'])]
+    #[Groups(['elasticsearch:event:details', 'elasticsearch:place:details'])]
     private ?City $city = null;
 
     private ?ZipCity $zipCity = null;
@@ -90,6 +90,7 @@ class Place implements Stringable, ExternalIdentifiablesInterface, InternalIdent
 
     /** Published events to come, recounted nightly and after each change on the site (see UpcomingEventCounter) */
     #[ORM\Column(type: Types::INTEGER, options: ['default' => 0])]
+    #[Groups(['elasticsearch:place:details'])]
     private int $upcomingEvents = 0;
 
     private ?string $countryName = null;
@@ -99,7 +100,7 @@ class Place implements Stringable, ExternalIdentifiablesInterface, InternalIdent
     private ?Location $location = null;
 
     #[ORM\Column(type: Types::STRING, length: 127, nullable: true)]
-    #[Groups(['elasticsearch:event:details'])]
+    #[Groups(['elasticsearch:event:details', 'elasticsearch:place:details'])]
     private ?string $street = null;
 
     #[ORM\Column(type: Types::FLOAT, nullable: true)]
@@ -112,7 +113,7 @@ class Place implements Stringable, ExternalIdentifiablesInterface, InternalIdent
 
     #[Assert\NotBlank(message: 'Vous devez indiquer le lieu de votre événement')]
     #[ORM\Column(type: Types::STRING, length: 255)]
-    #[Groups(['elasticsearch:event:details'])]
+    #[Groups(['elasticsearch:event:details', 'elasticsearch:place:details'])]
     private ?string $name = null;
 
     #[ORM\Column(type: Types::STRING, length: 255)]
@@ -169,6 +170,14 @@ class Place implements Stringable, ExternalIdentifiablesInterface, InternalIdent
         }
 
         return false;
+    }
+
+    /**
+     * Whether the venue has a page, in its city or its country: the search lists those only (the place index).
+     */
+    public function isSearchable(): bool
+    {
+        return null !== $this->city || null !== $this->country;
     }
 
     public function getLocationSlug(): ?string

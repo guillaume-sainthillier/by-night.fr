@@ -67,7 +67,8 @@ final class EventBulkTest extends AppWebTestCase
 
         $client->request('POST', self::organizerPath($user, 'evenements/lot'), ['_token' => 'forged', 'action' => 'publish', 'ids' => [$event->getId()]]);
 
-        self::assertResponseStatusCodeSame(403);
+        // A token refused is an authentication failure (#[IsCsrfTokenValid]): back to the login
+        self::assertResponseRedirects('/login');
         self::assertTrue(EventFactory::find(['id' => $event->getId()])->isDraft());
     }
 

@@ -74,9 +74,10 @@ final class SitemapQueriesTest extends AppKernelTestCase
         $jazz = TagFactory::createOne(['name' => 'Jazz']);
         $rock = TagFactory::createOne(['name' => 'Rock']);
         $blues = TagFactory::createOne(['name' => 'Blues']);
-        EventFactory::createOne(['place' => $this->createPlace($toulouse, 'Le Bikini'), 'category' => $jazz, 'themes' => [$blues, $rock]] + $this->dates(10));
-        EventFactory::createOne(['place' => $this->createPlace($toulouse, 'Le Phare'), 'category' => $rock, 'themes' => []] + $this->dates(10));
-        EventFactory::createOne(['place' => $this->createPlace($bordeaux, 'Le Rocher'), 'category' => $jazz, 'themes' => [$blues]] + $this->dates(10));
+        // Four events each, the pages worth indexing (TagPageIndexingPolicy)
+        EventFactory::createMany(4, ['place' => $this->createPlace($toulouse, 'Le Bikini'), 'category' => $jazz, 'themes' => [$blues, $rock]] + $this->dates(10));
+        EventFactory::createMany(4, ['place' => $this->createPlace($toulouse, 'Le Phare'), 'category' => $rock, 'themes' => []] + $this->dates(10));
+        EventFactory::createMany(4, ['place' => $this->createPlace($bordeaux, 'Le Rocher'), 'category' => $jazz, 'themes' => [$blues]] + $this->dates(10));
 
         $rows = self::getContainer()->get(CityRepository::class)->findAllTagsSitemap(self::ONE_ROW_PER_PAGE);
 
@@ -90,6 +91,23 @@ final class SitemapQueriesTest extends AppKernelTestCase
             $expected,
             array_map(static fn (array $tag): array => [$tag['citySlug'], $tag['tagId']], iterator_to_array($rows, false)),
         );
+    }
+
+    /**
+     * A city's tag with fewer events to come than a page needs to be indexed is not submitted: 7,586 of the 11,308 tag
+     * pages of production listed a single event.
+     */
+    public function testTheTagsOfAFewEventsAreLeftOut(): void
+    {
+        $toulouse = CityFactory::toulouse()->create();
+        $jazz = TagFactory::createOne(['name' => 'Jazz']);
+        $rock = TagFactory::createOne(['name' => 'Rock']);
+        EventFactory::createMany(4, ['place' => $this->createPlace($toulouse, 'Le Bikini'), 'category' => $jazz, 'themes' => []] + $this->dates(10));
+        EventFactory::createMany(3, ['place' => $this->createPlace($toulouse, 'Le Phare'), 'category' => $rock, 'themes' => [$jazz]] + $this->dates(10));
+
+        $rows = self::getContainer()->get(CityRepository::class)->findAllTagsSitemap(self::ONE_ROW_PER_PAGE);
+
+        self::assertSame([['toulouse', $jazz->getId()]], array_map(static fn (array $tag): array => [$tag['citySlug'], $tag['tagId']], iterator_to_array($rows, false)));
     }
 
     public function testCitiesUsersAndPagesAreAllReadAcrossPages(): void

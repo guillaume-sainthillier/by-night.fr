@@ -21,14 +21,26 @@
                     {% if app.user.backupCodeEnabled %}
                         <twig:Tabler:Alert variant="warning" description="Une fois enregistrés, ces codes remplacent vos codes de secours actuels." />
                     {% endif %}
-                    <ol class="row row-cols-2 row-cols-md-5 g-2 list-unstyled font-monospace fs-3 my-4" aria-label="Vos codes de secours">
-                        {% for code in codes %}
-                            <li class="col text-center"><span class="d-block border rounded py-2">{{ code }}</span></li>
-                        {% endfor %}
-                    </ol>
-                    <a href="{{ path('app_user_security_recovery_codes_download') }}" class="btn mb-4">
-                        <twig:Tabler:Icon name="lucide:download" /> Télécharger les codes
-                    </a>
+                    {# Printed alone: the print stylesheet keeps this block only (components/_print.scss) #}
+                    <div class="print-area my-4">
+                        <p class="d-none d-print-block fw-bold">Codes de secours By Night · {{ app.user.email }}</p>
+                        <ol class="row row-cols-2 row-cols-md-5 g-2 list-unstyled font-monospace fs-3 mb-0" aria-label="Vos codes de secours">
+                            {% for code in codes %}
+                                <li class="col text-center"><span class="d-block border rounded py-2">{{ code }}</span></li>
+                            {% endfor %}
+                        </ol>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2 mb-4">
+                        <button type="button" class="btn" data-copy="{{ codes|join('\n') }}" data-copy-message="Codes copiés !">
+                            <twig:Tabler:Icon name="lucide:copy" /> Copier
+                        </button>
+                        <a href="{{ path('app_user_security_recovery_codes_download') }}" class="btn">
+                            <twig:Tabler:Icon name="lucide:download" /> Télécharger (.txt)
+                        </a>
+                        <button type="button" class="btn" data-print>
+                            <twig:Tabler:Icon name="lucide:printer" /> Imprimer
+                        </button>
+                    </div>
                     {{ form_widget(form) }}
                 </twig:Tabler:Card:Body>
                 <twig:Tabler:Card:Footer class="d-flex justify-content-between">

@@ -1,0 +1,4 @@
+# The options of the login by passkey, served by the webauthn authenticator of the main firewall
+# (config/packages/security.yaml)
+webauthn:
+    resource: '@WebauthnBundle/Resources/config/routing.php'

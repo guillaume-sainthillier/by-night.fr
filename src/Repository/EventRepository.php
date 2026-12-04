@@ -26,8 +26,10 @@ use App\Entity\User;
 use App\Entity\UserEvent;
 use App\Enum\DuplicateReason;
 use App\Enum\EventExportScope;
+use App\Enum\EventListSort;
 use App\Enum\EventStatus;
 use App\Enum\PersonalEventFilter;
+use App\Enum\SortOrder;
 use App\Manager\PreloadManager;
 use DateTimeImmutable;
 use DateTimeInterface;
@@ -681,13 +683,22 @@ final class EventRepository extends ServiceEntityRepository implements DtoFindab
     }
 
     /**
-     * The publisher's events, drafts included, the newest first: its list in the personal space.
+     * The publisher's events, drafts included, in the order asked (the newest first by default): its list in the
+     * personal space. The events alike on the column sorted on (a name, a day) keep the newest first.
      */
-    public function findAllByPublisherQueryBuilder(Publisher $publisher, ?string $q = null, ?PersonalEventFilter $filter = null): QueryBuilder
-    {
+    public function findAllByPublisherQueryBuilder(
+        Publisher $publisher,
+        ?string $q = null,
+        ?PersonalEventFilter $filter = null,
+        EventListSort $sort = EventListSort::DEFAULT,
+        ?SortOrder $order = null,
+    ): QueryBuilder {
         $qb = $this
             ->createPublisherQueryBuilder($publisher)
-            ->orderBy('e.id', SortDirection::Descending);
+            ->orderBy($sort->getExpression(), ($order ?? $sort->getFirstOrder())->toDirection());
+        if (EventListSort::CreatedAt !== $sort) {
+            $qb->addOrderBy('e.id', SortDirection::Descending);
+        }
 
         if ($q) {
             $qb->andWhere('e.name LIKE :q OR e.placeName LIKE :q OR e.placeCity LIKE :q OR e.description LIKE :q')

@@ -40,7 +40,7 @@ fos_elastica:
                         # The words a search never requires ("marché de noël" finds "Marché noël"), on the search side
                         # only (the *_search analyzers): the documents keep them, for the phrases of the agenda types.
                         # After icu_folding: "à" is "a"
-                        french_stop:
+                        french_stop: &french_stop_filter
                             type: stop
                             stopwords:
                                 [de, du, des, la, le, les, a, au, aux, en, et, un, une, pour, sur, par, avec, dans, ou]
@@ -331,6 +331,122 @@ fos_elastica:
                 repository: App\SearchRepository\CityElasticaRepository
                 provider:
                     batch_size: 5000
+        # The venues, for the search (/recherche, the header): every venue with a page, those without events to come
+        # too, as a venue is looked for by its name. Its count of events to come ranks it, kept up to date by the
+        # nightly count (UpcomingEventCounter); a venue deleted by SQL (app:places:remove-eventless) takes its document
+        # with it (EventlessPlaceRemover)
+        place:
+            # A venue has a page in its city or country only (Place::getLocationSlug())
+            indexable_callback: 'isSearchable'
+            settings:
+                index: *index_settings
+                analysis:
+                    char_filter:
+                        # "Rich'bar", "Block'Out", "L'espace": two words, as "Rich bar" is typed. The elision of the
+                        # other indexes would only take the articles off ("l'", "d'")
+                        apostrophe_space:
+                            type: pattern_replace
+                            pattern: "['’`]"
+                            replacement: ' '
+                        # The whole name, words only: "Gouville-Sur-Mer" is "gouville sur mer"
+                        punctuation_space:
+                            type: pattern_replace
+                            pattern: '[^\p{L}\p{N}]+'
+                            replacement: ' '
+                        # "Le Havre" is the venue looked for as "Havre"
+                        leading_article:
+                            type: pattern_replace
+                            pattern: '^\s*(?:le|la|les|l)\s+'
+                            replacement: ''
+                            flags: CASE_INSENSITIVE
+                    filter:
+                        french_stop: *french_stop_filter
+                        autocomplete_ngram: *autocomplete_ngram_filter
+                        # The single letters typed ("Église Saint-Louis-en-l'Île", "Les 2 Frères"): the beginnings of
+                        # the words start at 2 letters, a letter alone would match nothing
+                        no_single_letter:
+                            type: length
+                            min: 2
+                    # The names the index had at its creation (v6.48.0), redefined: production's index was given these
+                    # settings in place, its mapping unchanged
+                    analyzer:
+                        text_analyzer:
+                            tokenizer: icu_tokenizer
+                            char_filter: [apostrophe_space]
+                            filter: [icu_folding, lowercase]
+                        autocomplete_index:
+                            tokenizer: icu_tokenizer
+                            char_filter: [apostrophe_space]
+                            filter: [icu_folding, lowercase, autocomplete_ngram]
+                        # The words searched, without those a search never requires: "Bar à Ongles de Lattes" finds
+                        # "Le Bar À Ongles By V Lattes". After icu_folding: "à" is "a"
+                        text_search:
+                            tokenizer: icu_tokenizer
+                            char_filter: [apostrophe_space]
+                            filter: [icu_folding, lowercase, french_stop, no_single_letter]
+                        # The whole name as one term, for the venue named exactly as typed
+                        place_exact:
+                            tokenizer: keyword
+                            char_filter: [punctuation_space, leading_article]
+                            filter: [icu_folding, lowercase, trim]
+            dynamic: false
+            serializer:
+                groups:
+                    - 'elasticsearch:place:details'
+                # An update is merged into the stored document: a field that became null must be sent as
+                # null to clear it, or the document would keep the value it had
+                serialize_null: true
+            properties:
+                name:
+                    type: text
+                    analyzer: text_analyzer
+                    search_analyzer: text_search
+                    fields:
+                        autocomplete:
+                            type: text
+                            analyzer: autocomplete_index
+                            search_analyzer: text_search
+                        exact:
+                            type: text
+                            analyzer: place_exact
+                street:
+                    type: text
+                    analyzer: text_analyzer
+                    search_analyzer: text_search
+                # The town as the sources write it: the venue's city has the same name, but for a few hundred venues
+                cityName:
+                    type: text
+                    analyzer: text_analyzer
+                    search_analyzer: text_search
+                    fields:
+                        autocomplete:
+                            type: text
+                            analyzer: autocomplete_index
+                            search_analyzer: text_search
+                cityPostalCode:
+                    type: text
+                    analyzer: text_analyzer
+                    search_analyzer: text_search
+                upcomingEvents:
+                    type: integer
+                # The venues of the visitor's city and around first (PlaceElasticaRepository)
+                city:
+                    type: object
+                    properties:
+                        id:
+                            type: integer
+                        location:
+                            type: geo_point
+            persistence:
+                driver: orm
+                model: App\Entity\Place
+                repository: App\SearchRepository\PlaceElasticaRepository
+                # Pages by blocks of ids, newest first (App\Elasticsearch\Pager\PlacePagerProvider)
+                provider:
+                    service: App\Elasticsearch\Pager\PlacePagerProvider
+                elastica_to_model_transformer:
+                    # A venue deleted by SQL may still be in the index for a moment: left out of the hits, not an error
+                    ignore_missing: true
         # When changing properties below, update User::shouldBeUpdated() accordingly
         user:
             settings:
@@ -402,6 +518,12 @@ when@test:
                         update: false
                         delete: false
             city:
+                persistence:
+                    listener:
+                        insert: false
+                        update: false
+                        delete: false
+            place:
                 persistence:
                     listener:
                         insert: false

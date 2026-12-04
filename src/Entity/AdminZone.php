@@ -43,7 +43,7 @@ abstract class AdminZone implements Stringable
 {
     #[ORM\Column(type: Types::INTEGER)]
     #[ORM\Id]
-    #[Groups(['elasticsearch:event:details', 'elasticsearch:city:details', 'elasticsearch:user:details'])]
+    #[Groups(['elasticsearch:event:details', 'elasticsearch:city:details', 'elasticsearch:user:details', 'elasticsearch:place:details'])]
     protected ?int $id = null;
 
     #[ORM\Column(length: 200, unique: true)]
@@ -83,7 +83,7 @@ abstract class AdminZone implements Stringable
      *
      * @psalm-return array{lat: float, lon: float}
      */
-    #[Groups(['elasticsearch:city:details', 'elasticsearch:event:details'])]
+    #[Groups(['elasticsearch:city:details', 'elasticsearch:event:details', 'elasticsearch:place:details'])]
     #[SerializedName('location')]
     public function getLocation(): array
     {

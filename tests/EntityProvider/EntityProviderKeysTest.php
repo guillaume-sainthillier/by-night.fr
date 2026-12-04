@@ -70,6 +70,22 @@ final class EntityProviderKeysTest extends AppKernelTestCase
         self::assertNull($provider->getEntity(TagDto::fromString('Théâtre de rue')));
     }
 
+    /**
+     * An import naming "CONCERTS..." takes the tag "Concert" from the database (its stored key), instead of creating
+     * one more spelling of it.
+     */
+    public function testATagIsFoundInTheDatabaseUnderAnotherSpelling(): void
+    {
+        $tag = TagFactory::createOne(['name' => 'Concert']);
+        $provider = self::getContainer()->get(TagEntityProvider::class);
+        $provider->clear();
+        $dto = TagDto::fromString('CONCERTS...');
+
+        $provider->prefetchEntities([$dto], false);
+
+        self::assertSame($tag->getId(), $provider->getEntity($dto)?->getId());
+    }
+
     public function testANewEntityIsFoundByTheDtoItWasCreatedFrom(): void
     {
         $dto = new EventDto();

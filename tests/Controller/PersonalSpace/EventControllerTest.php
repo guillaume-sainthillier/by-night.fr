@@ -157,7 +157,8 @@ final class EventControllerTest extends AppWebTestCase
         // What a form posted from another site would send
         $client->request('POST', self::organizerPath($event->getUser(), 'evenements/' . $eventId), ['_method' => 'DELETE']);
 
-        self::assertResponseStatusCodeSame(Response::HTTP_FORBIDDEN);
+        // A token refused is an authentication failure (#[IsCsrfTokenValid]): back to the login
+        self::assertResponseRedirects('/login');
         self::assertSame(1, EventFactory::count(['id' => $eventId]));
     }
 

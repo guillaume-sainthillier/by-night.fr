@@ -13,6 +13,7 @@ namespace App;
 use App\DependencyInjection\Compiler\AsyncElasticaPersisterPass;
 use App\DependencyInjection\Compiler\BatchResetCompilerPass;
 use App\DependencyInjection\Compiler\TwoFactorAccessListenerPass;
+use App\Doctrine\EncryptedTextType;
 use Locale;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -32,6 +33,7 @@ final class Kernel extends BaseKernel
         parent::boot();
 
         Locale::setDefault($this->getContainer()->getParameter('kernel.default_locale'));
+        EncryptedTextType::setKey($this->getContainer()->getParameter('app.encryption_key'));
     }
 
     protected function build(ContainerBuilder $container): void

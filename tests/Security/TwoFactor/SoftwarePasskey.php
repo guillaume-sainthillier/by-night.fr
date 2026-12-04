@@ -69,13 +69,13 @@ final class SoftwarePasskey
     /**
      * The answer of navigator.credentials.get(), signed over the options' challenge
      */
-    public function authenticate(string $optionsJson, string $userHandle): string
+    public function authenticate(string $optionsJson, string $userHandle, bool $userVerified = true): string
     {
         $options = json_decode($optionsJson, true, flags: \JSON_THROW_ON_ERROR);
         $clientDataJson = $this->clientDataJson('webauthn.get', $options['challenge']);
 
-        // User present (0x01), verified (0x04)
-        $authData = $this->rpIdHash($options['rpId'] ?? null) . \chr(0x05) . pack('N', ++$this->counter);
+        // User present (0x01), verified (0x04) unless the device only asked for a touch
+        $authData = $this->rpIdHash($options['rpId'] ?? null) . \chr($userVerified ? 0x05 : 0x01) . pack('N', ++$this->counter);
         openssl_sign($authData . hash('sha256', $clientDataJson, true), $signature, $this->privateKey, \OPENSSL_ALGO_SHA256);
 
         return $this->credential([

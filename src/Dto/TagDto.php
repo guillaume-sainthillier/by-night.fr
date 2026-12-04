@@ -15,8 +15,8 @@ use App\Contracts\DtoEntityIdentifierResolvableInterface;
 use App\Contracts\InternalIdentifiableInterface;
 use App\Contracts\PrefixableObjectKeyInterface;
 use App\Entity\Tag;
-use App\Utils\CollationKey;
 use App\Utils\ObjectKey;
+use App\Utils\TagName;
 use Symfony\Component\Validator\Constraints as Assert;
 
 /**
@@ -42,7 +42,9 @@ final class TagDto implements DependencyObjectInterface, InternalIdentifiableInt
     public static function fromString(string $name): self
     {
         $dto = new self();
-        // Unicode spaces too: sources pad names with no-break spaces ("Humour\u{A0}")
+        // Unicode spaces too: sources pad names with no-break spaces ("Humour\u{A0}"). The name stays the source's
+        // otherwise: it is part of the event's stored fingerprint (EventContentHasher), and a new tag is named by
+        // TagEntityFactory
         $dto->name = (string) preg_replace('/^[\s\p{Zs}]+|[\s\p{Zs}]+$/u', '', $name);
 
         return $dto;
@@ -59,9 +61,9 @@ final class TagDto implements DependencyObjectInterface, InternalIdentifiableInt
             return ObjectKey::transient($this->getKeyPrefix(), $this);
         }
 
-        // The key of Tag::getUniqueKey(), which the provider files tags under: equal for the
-        // names the unique index on tag.name holds equal, see CollationKey
-        return ObjectKey::data($this->getKeyPrefix(), CollationKey::of(trim($this->name)));
+        // The key of Tag::getUniqueKey(), which the provider files tags under: "Concerts" finds
+        // the tag "Concert", see TagName::key()
+        return ObjectKey::data($this->getKeyPrefix(), TagName::key($this->name));
     }
 
     public function getInternalId(): ?string

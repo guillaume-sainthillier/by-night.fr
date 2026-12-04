@@ -34,6 +34,7 @@ use App\SearchRepository\AgendaFacetsLoader;
 use App\SearchRepository\EventElasticaRepository;
 use App\SearchRepository\ResultWindow;
 use App\SEO\DatePageIndexingPolicy;
+use App\SEO\TagPageIndexingPolicy;
 use App\Stats\LocationPortalProvider;
 use FOS\ElasticaBundle\Manager\RepositoryManagerInterface;
 use Symfony\Component\HttpFoundation\Request;
@@ -73,6 +74,7 @@ final class AgendaController extends BaseController
         AgendaFacetsLoader $agendaFacetsLoader,
         LocationPortalProvider $locationPortalProvider,
         DatePageIndexingPolicy $datePageIndexingPolicy,
+        TagPageIndexingPolicy $tagPageIndexingPolicy,
         PartnerOfferProvider $partnerOfferProvider,
         int $page = 1,
         ?string $typeSlug = null,
@@ -175,6 +177,8 @@ final class AgendaController extends BaseController
             'type' => $type,
             'datePage' => $datePage,
             'datePagesIndexable' => $datePageIndexingPolicy->isIndexable($location),
+            // A tag page listing a handful of events is thin content repeated by the thousand
+            'tagPageIndexable' => null === $tag || $tagPageIndexingPolicy->isIndexable($events->getNbResults()),
             'events' => $events,
             'sections' => $sections,
             'facets' => $facets,

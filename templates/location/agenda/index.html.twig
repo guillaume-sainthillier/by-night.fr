@@ -84,8 +84,9 @@
 {% endblock %}
 
 {% block meta_robots %}
-    {# A date page is only worth indexing in a busy location (DatePageIndexingPolicy) #}
-    {% if events.nbResults == 0 or (datePage and not datePagesIndexable) %}
+    {# A date page is only worth indexing in a busy location (DatePageIndexingPolicy), a tag page with a few events
+       to list (TagPageIndexingPolicy) #}
+    {% if events.nbResults == 0 or (datePage and not datePagesIndexable) or not tagPageIndexable %}
         <meta name="robots" content="noindex, follow">
     {% endif %}
 {% endblock %}

@@ -24,6 +24,8 @@ final class AgendaControllerTest extends AppWebTestCase
 {
     use CountsUpcomingEvents;
 
+    use StubsAgendaSearch;
+
     public function testALegacyPlaceUrlRedirectsToThePlaceInItsOwnCity(): void
     {
         $client = self::createClient();
@@ -109,6 +111,37 @@ final class AgendaControllerTest extends AppWebTestCase
 
         self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
         self::assertSelectorExists('meta[name="robots"][content="noindex, follow"]');
+    }
+
+    /**
+     * Two thirds of the tag pages listed a single event: thin content by the thousand, kept out of the index.
+     */
+    public function testATagPageOfAFewEventsIsNotIndexable(): void
+    {
+        $client = self::createClient();
+        $toulouse = CityFactory::toulouse()->create();
+        $jazz = TagFactory::createOne(['name' => 'Jazz']);
+        $events = EventFactory::createMany(3, ['place' => PlaceFactory::createOne(['city' => $toulouse, 'country' => $toulouse->getCountry()]), 'category' => $jazz]);
+        $this->stubAgendaSearch(events: $events);
+
+        $client->request('GET', \sprintf('/toulouse/agenda/tag/jazz--%d', $jazz->getId()));
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('meta[name="robots"][content="noindex, follow"]');
+    }
+
+    public function testATagPageOfEnoughEventsIsIndexable(): void
+    {
+        $client = self::createClient();
+        $toulouse = CityFactory::toulouse()->create();
+        $jazz = TagFactory::createOne(['name' => 'Jazz']);
+        $events = EventFactory::createMany(4, ['place' => PlaceFactory::createOne(['city' => $toulouse, 'country' => $toulouse->getCountry()]), 'category' => $jazz]);
+        $this->stubAgendaSearch(events: $events);
+
+        $client->request('GET', \sprintf('/toulouse/agenda/tag/jazz--%d', $jazz->getId()));
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorNotExists('meta[name="robots"]');
     }
 
     public function testAListingWithoutResultsLeadsToTheWholeAgendaAndToTheSearch(): void

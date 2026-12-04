@@ -64,6 +64,9 @@
                         <div class="text-secondary small">
                             Ajoutée le {{ key.createdAt|date('d/m/Y') }}
                             · {{ key.lastUsedAt ? 'utilisée le ' ~ key.lastUsedAt|date('d/m/Y') : 'jamais utilisée' }}
+                            {% if key.backupEligible is not null %}
+                                · {{ key.backupEligible ? 'synchronisée' : 'cet appareil uniquement' }}
+                            {% endif %}
                         </div>
                     </div>
                     <a href="{{ path('app_user_security_passkey_edit', {uuid: key.uuid}) }}" class="btn btn-sm btn-icon" title="Renommer">
