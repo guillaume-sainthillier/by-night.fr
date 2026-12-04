@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "a69c3fd26acbfdb08a17f0caf6315e55",
+    "content-hash": "d5298875cc1ec29eac45554edd25c182",
     "packages": [
         {
             "name": "api-platform/core",
@@ -3952,16 +3952,16 @@
         },
         {
             "name": "league/glide",
-            "version": "4.2.0",
+            "version": "4.2.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/thephpleague/glide.git",
-                "reference": "704e51e1bf4af99a9efd6d3083d7fab41718e8f1"
+                "reference": "1a30fd6d47e9987474d6f928102142c30737eb07"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/thephpleague/glide/zipball/704e51e1bf4af99a9efd6d3083d7fab41718e8f1",
-                "reference": "704e51e1bf4af99a9efd6d3083d7fab41718e8f1",
+                "url": "https://api.github.com/repos/thephpleague/glide/zipball/1a30fd6d47e9987474d6f928102142c30737eb07",
+                "reference": "1a30fd6d47e9987474d6f928102142c30737eb07",
                 "shasum": ""
             },
             "require": {
@@ -4012,10 +4012,10 @@
             ],
             "support": {
                 "issues": "https://github.com/thephpleague/glide/issues",
-                "source": "https://github.com/thephpleague/glide/tree/4.2.0"
+                "source": "https://github.com/thephpleague/glide/tree/4.2.1"
             },
-            "time": "2026-10-10T07:30:54+00:00",
-            "published-time": "2026-10-10T07:32:43+00:00"
+            "time": "2026-12-01T15:26:36+00:00",
+            "published-time": "2026-12-01T15:27:23+00:00"
         },
         {
             "name": "league/html-to-markdown",
