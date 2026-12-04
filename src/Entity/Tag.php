@@ -18,6 +18,7 @@ use App\Api\Provider\TagAutocompleteProvider;
 use App\Contracts\DependencyObjectInterface;
 use App\Contracts\InternalIdentifiableInterface;
 use App\Contracts\PrefixableObjectKeyInterface;
+use App\Enum\Category;
 use App\Repository\TagRepository;
 use App\Utils\ObjectKey;
 use App\Utils\TagName;
@@ -62,6 +63,7 @@ use Symfony\Component\Serializer\Attribute\Groups;
 #[ORM\UniqueConstraint(name: 'tag_name_unique', columns: ['name'])]
 #[ORM\Index(name: 'tag_match_key_idx', columns: ['match_key'])]
 #[ORM\Index(name: 'tag_upcoming_idx', columns: ['upcoming_events'])]
+#[ORM\Index(name: 'tag_category_idx', columns: ['category'])]
 #[UniqueEntity(fields: ['name'], message: 'Un tag existe déjà avec ce nom')]
 class Tag implements Stringable, InternalIdentifiableInterface, PrefixableObjectKeyInterface, DependencyObjectInterface, ConditionalUpdate
 {
@@ -96,8 +98,7 @@ class Tag implements Stringable, InternalIdentifiableInterface, PrefixableObject
      * The category of the events this tag names (Concerts → Concert), chosen in the back office: a tag mapped to none
      * stays a theme ("En ville", "Brunch").
      */
-    #[ORM\ManyToOne(targetEntity: Category::class, inversedBy: 'tags')]
-    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
+    #[ORM\Column(type: Types::STRING, length: 16, nullable: true, enumType: Category::class)]
     private ?Category $category = null;
 
     /** Published events to come with this tag, as category or theme, recounted nightly (UpcomingEventCounter) */

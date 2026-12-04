@@ -10,7 +10,7 @@
 
 namespace App\Tests\Controller\Admin;
 
-use App\Factory\CategoryFactory;
+use App\Enum\Category;
 use App\Factory\TagFactory;
 use App\Factory\UserFactory;
 use App\Tests\AppWebTestCase;
@@ -58,8 +58,7 @@ final class TagCrudControllerTest extends AppWebTestCase
     public function testTheIndexListsTheBusiestTagsFirstWithTheirCategory(): void
     {
         $client = $this->createAdminClient();
-        $concert = CategoryFactory::createOne(['name' => 'Concert', 'pluralName' => 'Concerts']);
-        TagFactory::createOne(['name' => 'Jazz', 'category' => $concert, 'upcomingEvents' => 12]);
+        TagFactory::createOne(['name' => 'Jazz', 'category' => Category::Concert, 'upcomingEvents' => 12]);
         TagFactory::createOne(['name' => 'En ville', 'upcomingEvents' => 40]);
 
         $crawler = $client->request('GET', '/_administration/tag');
@@ -71,6 +70,18 @@ final class TagCrudControllerTest extends AppWebTestCase
         $crawler = $client->request('GET', '/_administration/tag?filters[category]=null');
 
         self::assertSame(['En ville'], $crawler->filter('td[data-column="name"]')->each(static fn ($cell): string => trim($cell->text())));
+    }
+
+    public function testATagIsMappedToACategoryFromItsPage(): void
+    {
+        $client = $this->createAdminClient();
+        $tag = TagFactory::createOne(['name' => 'Marionnette']);
+
+        $client->request('GET', \sprintf('/_administration/tag/%d/edit', $tag->getId()));
+        $client->submitForm('Sauvegarder les modifications', ['Tag[category]' => 'theatre']);
+
+        self::assertResponseRedirects();
+        self::assertSame(Category::Theatre, TagFactory::find(['id' => $tag->getId()])->getCategory());
     }
 
     private function createAdminClient(): KernelBrowser
