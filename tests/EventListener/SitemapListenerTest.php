@@ -119,8 +119,8 @@ final class SitemapListenerTest extends AppKernelTestCase
     {
         $toulouse = CityFactory::toulouse()->create();
         $bordeaux = CityFactory::createOne(['name' => 'Bordeaux', 'country' => $toulouse->getCountry()]);
-        EventFactory::createMany(DatePageIndexingPolicy::MIN_UPCOMING_EVENTS, ['place' => $this->createPlace($toulouse, 'Le Bikini'), 'category' => null, 'themes' => []] + $this->dates(10));
-        EventFactory::createMany(DatePageIndexingPolicy::MIN_UPCOMING_EVENTS - 1, ['place' => $this->createPlace($bordeaux, 'Le Rocher'), 'category' => null, 'themes' => []] + $this->dates(10));
+        EventFactory::createMany(DatePageIndexingPolicy::MIN_UPCOMING_EVENTS, ['place' => $this->createPlace($toulouse, 'Le Bikini'), 'sourceCategory' => null, 'themes' => []] + $this->dates(10));
+        EventFactory::createMany(DatePageIndexingPolicy::MIN_UPCOMING_EVENTS - 1, ['place' => $this->createPlace($bordeaux, 'Le Rocher'), 'sourceCategory' => null, 'themes' => []] + $this->dates(10));
         self::counter()->refresh();
 
         $paths = $this->collectSection('agenda');
@@ -161,14 +161,14 @@ final class SitemapListenerTest extends AppKernelTestCase
         $place = $this->createPlace(CityFactory::toulouse()->create(), 'Le Bikini');
         $jazz = TagFactory::createOne(['name' => 'Jazz']);
         // Enough events each for a page worth indexing (TagPageIndexingPolicy): what leaves the others out is their state
-        $published = EventFactory::createMany(4, ['place' => $place, 'category' => $jazz, 'themes' => []] + $this->dates(10))[0];
+        $published = EventFactory::createMany(4, ['place' => $place, 'sourceCategory' => $jazz, 'themes' => []] + $this->dates(10))[0];
         // Each left-out event carries its tag both ways: as its category and as a theme
         $draft = TagFactory::createOne(['name' => 'Brouillon']);
-        EventFactory::createMany(4, ['place' => $place, 'category' => $draft, 'themes' => [$draft], 'draft' => true] + $this->dates(10));
+        EventFactory::createMany(4, ['place' => $place, 'sourceCategory' => $draft, 'themes' => [$draft], 'draft' => true] + $this->dates(10));
         $duplicate = TagFactory::createOne(['name' => 'Doublon']);
-        EventFactory::createMany(4, ['place' => $place, 'category' => $duplicate, 'themes' => [$duplicate], 'duplicateOf' => $published] + $this->dates(10));
+        EventFactory::createMany(4, ['place' => $place, 'sourceCategory' => $duplicate, 'themes' => [$duplicate], 'duplicateOf' => $published] + $this->dates(10));
         $past = TagFactory::createOne(['name' => 'Passé']);
-        EventFactory::createMany(4, ['place' => $place, 'category' => $past, 'themes' => [$past]] + $this->dates(-60));
+        EventFactory::createMany(4, ['place' => $place, 'sourceCategory' => $past, 'themes' => [$past]] + $this->dates(-60));
 
         self::assertSame([\sprintf('/toulouse/agenda/tag/jazz--%d', $jazz->getId())], $this->collectSection('tags'));
     }

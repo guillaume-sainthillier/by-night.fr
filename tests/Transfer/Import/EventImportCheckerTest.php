@@ -94,6 +94,21 @@ final class EventImportCheckerTest extends AppKernelTestCase
         self::assertSame([2, 'Référence externe', 'La référence ne peut pas dépasser 100 caractères.'], [$import->getErrors()[0]['row'], $import->getErrors()[0]['column'], $import->getErrors()[0]['message']]);
     }
 
+    /**
+     * "Catégorie" names one of the categories' list, however typed: anything else is refused with their names.
+     */
+    public function testTheCategoryIsOneOfTheList(): void
+    {
+        $date = new DateTimeImmutable('+1 month')->format('d/m/Y');
+        $import = $this->check("Référence externe;Nom;Description;Date de début;Heure de début;Lieu;Code postal;Ville;Catégorie\n"
+            . "JAZZ;Soirée jazz;Deux soirs de jazz en plein air.;{$date};20:30;La Guinguette;31000;Toulouse;concerts\n"
+            . "BRUNCH;Brunch musical;Un brunch en musique tout l’après-midi.;{$date};11:00;La Guinguette;31000;Toulouse;Brunch\n");
+
+        self::assertSame([1, 1], [$import->getValidCount(), $import->getInvalidCount()]);
+        self::assertSame([3, 'Catégorie'], [$import->getErrors()[0]['row'], $import->getErrors()[0]['column']]);
+        self::assertStringStartsWith('« Brunch » n’est pas une catégorie : choisissez parmi Concert, Spectacle,', $import->getErrors()[0]['message']);
+    }
+
     public function testAnEventLookingLikeOneOnlineIsKeptWithAWarning(): void
     {
         $date = new DateTimeImmutable('+1 month');

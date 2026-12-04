@@ -12,7 +12,6 @@ namespace App\Tests\Form\DataTransformer;
 
 use App\Dto\TagDto;
 use App\Form\DataTransformer\TagDtoArrayTransformer;
-use App\Form\DataTransformer\TagDtoTransformer;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -50,16 +49,6 @@ final class TagDtoArrayTransformerTest extends TestCase
 
         self::assertCount(2, explode(',', (string) $shown), 'The widget shows two themes');
         self::assertSame(['Peintures, arts graphiques', 'Jazz'], $this->names($transformer->reverseTransform($shown)));
-    }
-
-    public function testTheCategoryIsOneName(): void
-    {
-        $transformer = new TagDtoTransformer();
-
-        self::assertSame('Jazz', $transformer->transform(TagDto::fromString('Jazz')));
-        self::assertNull($transformer->transform(null));
-        self::assertSame('Jazz', $transformer->reverseTransform(' Jazz ')?->name);
-        self::assertNull($transformer->reverseTransform(' '));
     }
 
     /**

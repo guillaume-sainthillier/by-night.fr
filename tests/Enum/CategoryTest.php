@@ -72,6 +72,29 @@ final class CategoryTest extends TestCase
     }
 
     /**
+     * The spreadsheet's "Catégorie" cell: its name, its page's name or its slug, however typed.
+     */
+    #[DataProvider('names')]
+    public function testACategoryIsFoundByAnyOfItsNames(string $typed, ?Category $category): void
+    {
+        self::assertSame($category, Category::fromName($typed));
+    }
+
+    /**
+     * @return iterable<string, array{string, Category|null}>
+     */
+    public static function names(): iterable
+    {
+        yield 'its name' => ['Concert', Category::Concert];
+        yield 'its page name' => ['Concerts', Category::Concert];
+        yield 'its slug, no accent' => ['theatre', Category::Theatre];
+        yield 'capitals and accents' => ['THÉÂTRE', Category::Theatre];
+        yield 'a page name of several words' => ['sorties en famille', Category::Family];
+        yield 'a tag, not a category' => ['Brunch', null];
+        yield 'nothing' => ['', null];
+    }
+
+    /**
      * @return iterable<string, array{Category}>
      */
     public static function categories(): iterable

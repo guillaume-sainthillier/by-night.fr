@@ -236,7 +236,7 @@ final class EventPageCachePurgeListenerTest extends AppKernelTestCase
     {
         $place = PlaceFactory::createOne(['name' => 'Le Bikini']);
         // One category and no themes: 150 events would exhaust the unique tag names
-        $events = EventFactory::createMany(150, ['place' => $place, 'category' => TagFactory::createOne(), 'themes' => [], 'user' => UserFactory::createOne()]);
+        $events = EventFactory::createMany(150, ['place' => $place, 'sourceCategory' => TagFactory::createOne(), 'themes' => [], 'user' => UserFactory::createOne()]);
         $this->transport()->reset();
 
         flush_after(static function () use ($place, $events): void {

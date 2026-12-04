@@ -9,7 +9,6 @@ import initEventScheduler from '@/js/listeners/event-scheduler'
 import initTimesheetHoursSync from '@/js/listeners/timesheet-hours-sync'
 import initTimesheetRows from '@/js/listeners/timesheet-rows'
 import { path } from '@/js/router'
-import { create as createAutocomplete } from '@/js/services/ui/AutocompleteService'
 import { create as createDatepicker } from '@/js/services/ui/DatepickerService'
 import { create as createTags } from '@/js/services/ui/TagsService'
 import { create as createTimepicker } from '@/js/services/ui/TimepickerService'
@@ -49,18 +48,6 @@ function initThemes(element: HTMLInputElement | null) {
     })
 }
 
-function initCategory(element: HTMLInputElement | null) {
-    if (!element) return
-
-    createAutocomplete({
-        element,
-        url: (q) => path('api_tags', { _query: { q } }),
-        valueField: 'name',
-        labelField: 'name',
-        placeholder: element.getAttribute('placeholder') || '',
-    })
-}
-
 // The status message only details a status: hidden while the event is "Programmé" (the empty choice), and disabled so
 // that it is not sent, since the event page would still show a message saved without a status
 function initStatusMessage(form: FormView<EventForm>) {
@@ -96,7 +83,6 @@ export default definePage<{ form: string }>(({ app, container, form: id }) => {
     initTimepicker(form.field('startTime').element)
     initTimepicker(form.field('endTime').element)
     initThemes(form.field('themes').element)
-    initCategory(form.field('category').element)
     const description = form.field('description').element
     if (description) createWysiwyg({ element: description })
     const stopStatusMessage = initStatusMessage(form)

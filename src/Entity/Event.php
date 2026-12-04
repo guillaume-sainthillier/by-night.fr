@@ -13,6 +13,7 @@ namespace App\Entity;
 use App\Contracts\ExternalIdentifiableInterface;
 use App\Contracts\InternalIdentifiableInterface;
 use App\Contracts\PrefixableObjectKeyInterface;
+use App\Enum\Category;
 use App\Enum\DuplicateReason;
 use App\Enum\EventStatus;
 use App\Parser\AffiliateParsers;
@@ -38,6 +39,7 @@ use Symfony\Component\HttpFoundation\File\File;
 use Symfony\Component\Serializer\Attribute\Context;
 use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Serializer\Attribute\Ignore;
+use Symfony\Component\Serializer\Attribute\SerializedName;
 use Symfony\Component\Serializer\Normalizer\DateTimeNormalizer;
 use Symfony\Component\Validator\Constraints as Assert;
 use Vich\UploaderBundle\Entity\File as EmbeddedFile;
@@ -165,7 +167,7 @@ class Event implements Stringable, ExternalIdentifiableInterface, InternalIdenti
     #[Groups(['elasticsearch:event:details'])]
     private array $agendaTypes = [];
 
-    /** @deprecated Use $category (Tag) instead */
+    /** @deprecated Use $sourceCategory (Tag) instead */
     #[ORM\Column(name: 'category', type: Types::STRING, length: 128, nullable: true)]
     #[Ignore]
     private ?string $categoryLegacy = null;
@@ -175,10 +177,22 @@ class Event implements Stringable, ExternalIdentifiableInterface, InternalIdenti
     #[Ignore]
     private ?string $themeLegacy = null;
 
+    /**
+     * The category as its source names it ("Concerts live", "En ville"), a tag: what its tag pages, its category
+     * counts and its search document (as "category") read. What the event is, is $category.
+     */
     #[ORM\ManyToOne(targetEntity: Tag::class)]
     #[ORM\JoinColumn(name: 'category_id', nullable: true, onDelete: 'SET NULL')]
     #[Groups(['elasticsearch:event:details'])]
-    private ?Tag $category = null;
+    #[SerializedName('category')]
+    private ?Tag $sourceCategory = null;
+
+    /**
+     * What the event is (Concert, Théâtre…): chosen by its member, else given by its tags' categories
+     * (EventCategoryResolver). Not shown yet: the pages still read $sourceCategory and the agenda types.
+     */
+    #[ORM\Column(name: 'category_slug', type: Types::STRING, length: 16, nullable: true, enumType: Category::class)]
+    private ?Category $category = null;
 
     /**
      * @var Collection<int, Tag>
@@ -545,6 +559,14 @@ class Event implements Stringable, ExternalIdentifiableInterface, InternalIdenti
             && null === $this->duplicateOf;
     }
 
+    /**
+     * Published by a member on the site, not imported from a source.
+     */
+    public function isMemberEvent(): bool
+    {
+        return null === $this->fromData;
+    }
+
     public function isAffiliate(): bool
     {
         return AffiliateParsers::isAffiliate($this->fromData);
@@ -875,13 +897,13 @@ class Event implements Stringable, ExternalIdentifiableInterface, InternalIdenti
         return $this;
     }
 
-    #[Deprecated(message: 'Use getCategory() instead')]
+    #[Deprecated(message: 'Use getSourceCategory() instead')]
     public function getCategoryLegacy(): ?string
     {
         return $this->categoryLegacy;
     }
 
-    #[Deprecated(message: 'Use setCategory() instead')]
+    #[Deprecated(message: 'Use setSourceCategory() instead')]
     public function setCategoryLegacy(?string $category): self
     {
         $this->categoryLegacy = $category;
@@ -903,12 +925,24 @@ class Event implements Stringable, ExternalIdentifiableInterface, InternalIdenti
         return $this;
     }
 
-    public function getCategory(): ?Tag
+    public function getSourceCategory(): ?Tag
+    {
+        return $this->sourceCategory;
+    }
+
+    public function setSourceCategory(?Tag $sourceCategory): self
+    {
+        $this->sourceCategory = $sourceCategory;
+
+        return $this;
+    }
+
+    public function getCategory(): ?Category
     {
         return $this->category;
     }
 
-    public function setCategory(?Tag $category): self
+    public function setCategory(?Category $category): self
     {
         $this->category = $category;
 

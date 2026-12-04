@@ -12,9 +12,9 @@ namespace App\Form\Type;
 
 use App\Dto\EventDto;
 use App\Dto\EventTimesheetDto;
+use App\Enum\Category;
 use App\Enum\EventStatus;
 use App\Form\DataTransformer\TagDtoArrayTransformer;
-use App\Form\DataTransformer\TagDtoTransformer;
 use App\Handler\DoctrineEventHandler;
 use App\Picture\ImageFormats;
 use App\Utils\HoursLabel;
@@ -129,13 +129,14 @@ final class EventType extends AbstractType
                 ],
                 'help' => 'Message personnalisé affiché aux visiteurs',
             ])
-            ->add('category', TextType::class, [
+            // What the event is, from the categories' list; left empty, its themes say it (EventCategoryResolver)
+            ->add('category', EnumType::class, [
                 'label' => 'Catégorie',
                 'required' => false,
-                'attr' => [
-                    'placeholder' => 'Concert, Spectacle…',
-                    'class' => 'js-category-input',
-                ],
+                'class' => Category::class,
+                'property_path' => 'chosenCategory',
+                'choice_label' => static fn (Category $category): string => $category->getName(),
+                'placeholder' => 'Choisir une catégorie',
             ])
             ->add('themes', TextType::class, [
                 'label' => 'Thèmes',
@@ -206,7 +207,6 @@ final class EventType extends AbstractType
             ->addEventListener(FormEvents::PRE_SET_DATA, $this->onPreSetData(...))
             ->addEventListener(FormEvents::SUBMIT, $this->onSubmit(...));
 
-        $builder->get('category')->addModelTransformer(new TagDtoTransformer());
         $builder->get('themes')->addModelTransformer(new TagDtoArrayTransformer());
 
         if (null !== $options['data'] && null === $options['data']->entityId) {

@@ -10,6 +10,7 @@
 
 namespace App\Transfer\Import;
 
+use App\Enum\Category;
 use App\Transfer\Sheet\EventColumn;
 use DateTimeImmutable;
 
@@ -93,6 +94,14 @@ final class CellParser
         }
 
         return $value;
+    }
+
+    /**
+     * One of the categories (Category::fromName()), else the cell is refused with their names.
+     */
+    public static function category(string $value, EventColumn $column): Category
+    {
+        return Category::fromName($value) ?? throw new InvalidCellException($column, \sprintf('« %s » n’est pas une catégorie : choisissez parmi %s.', $value, implode(', ', array_map(static fn (Category $category): string => $category->getName(), Category::cases()))));
     }
 
     /**

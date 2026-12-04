@@ -10,6 +10,8 @@
 
 namespace App\Enum;
 
+use App\Utils\TagName;
+
 /**
  * What an event is: a short list, where the tags were a category per source spelling (1,235 of them in production on
  * 2026-12-04, "En ville" and "66" among them, while 229 had events to come and 30 covered 85% of those). Drawn from
@@ -47,6 +49,24 @@ enum Category: string
     case Fair = 'salon';
     case Celebration = 'fete';
     case Food = 'gastronomie';
+
+    /**
+     * The category a member names: its name, its page's name or its slug, whatever the case, accents, plural or small
+     * words ("theatre", "Concerts", "sorties en famille").
+     */
+    public static function fromName(string $name): ?self
+    {
+        $key = TagName::key($name);
+        foreach (self::cases() as $category) {
+            foreach ([$category->getName(), $category->getLabel(), $category->getSlug()] as $spelling) {
+                if (TagName::key($spelling) === $key) {
+                    return $category;
+                }
+            }
+        }
+
+        return null;
+    }
 
     /**
      * The name of one event of the category: "Concert".

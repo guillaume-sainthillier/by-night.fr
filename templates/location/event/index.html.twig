@@ -13,8 +13,8 @@
 {% set goingAfterLogin = path('app_event_details', eventRoute|merge({_fragment: 'participer'})) %}
 {# Collect all tags (category + themes) for meta tags #}
 {% set allTags = [] %}
-{% if event.category %}
-    {% set allTags = allTags|merge([event.category]) %}
+{% if event.sourceCategory %}
+    {% set allTags = allTags|merge([event.sourceCategory]) %}
 {% endif %}
 {% for tag in event.themes %}
     {% set allTags = allTags|merge([tag]) %}
@@ -125,9 +125,9 @@
         <div class="container-lg py-4" id="event">
             <header class="event-header mb-4">
                 <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
-                    {% if event.category %}
-                        <twig:Tabler:Badge variant="primary" light href="{{ path('app_agenda_by_tag', {tagSlug: event.category.slug, tagId: event.category.id, location: place.locationSlug}) }}" title="{{ event.category.name }} {{ place.location.atName }}">
-                            {{ event.category.name }}
+                    {% if event.sourceCategory %}
+                        <twig:Tabler:Badge variant="primary" light href="{{ path('app_agenda_by_tag', {tagSlug: event.sourceCategory.slug, tagId: event.sourceCategory.id, location: place.locationSlug}) }}" title="{{ event.sourceCategory.name }} {{ place.location.atName }}">
+                            {{ event.sourceCategory.name }}
                         </twig:Tabler:Badge>
                     {% endif %}
                     {% if price and price.free %}
