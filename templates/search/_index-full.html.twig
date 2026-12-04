@@ -4,7 +4,7 @@
     {% set pageTitle = 'Rechercher des événements, lieux et membres' %}
     {% set title = 'Recherche' %}
     {% set description = 'Trouvez des événements, concerts, spectacles et sorties parmi des milliers de références.' %}
-    {% set result = {count: (events.nbResults + users.nbResults), message: '{count, plural, =0 {Aucun résultat trouvé} one {# résultat trouvé} other {# résultats trouvés}}'} %}
+    {% set result = {count: (events.nbResults + places.nbResults + users.nbResults), message: '{count, plural, =0 {Aucun résultat trouvé} one {# résultat trouvé} other {# résultats trouvés}}'} %}
     {% set name = 'Tout' %}
 {% elseif type == 'evenements' %}
     {% set pageTitle = 'Rechercher des événements' %}
@@ -12,6 +12,12 @@
     {% set description = 'Trouvez des concerts, spectacles, expos et sorties près de chez vous.' %}
     {% set result = {count: events.nbResults, message: '{count, plural, =0 {Aucune sortie trouvée} one {# sortie trouvée} other {# sorties trouvées}}'} %}
     {% set name = 'Événements' %}
+{% elseif type == 'lieux' %}
+    {% set pageTitle = 'Rechercher des lieux' %}
+    {% set title = 'Rechercher des lieux' %}
+    {% set description = 'Trouvez une salle, un bar ou un lieu de sortie et son agenda.' %}
+    {% set result = {count: places.nbResults, message: '{count, plural, =0 {Aucun lieu trouvé} one {# lieu trouvé} other {# lieux trouvés}}'} %}
+    {% set name = 'Lieux' %}
 {% elseif type == 'membres' %}
     {% set pageTitle = 'Rechercher des membres' %}
     {% set title = 'Rechercher des membres' %}

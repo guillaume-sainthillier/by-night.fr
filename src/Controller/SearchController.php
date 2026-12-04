@@ -13,11 +13,14 @@ namespace App\Controller;
 use App\App\LazyLocationFactory;
 use App\Entity\City;
 use App\Entity\Event;
+use App\Entity\Place;
 use App\Entity\User;
 use App\Repository\EventRepository;
+use App\Repository\PlaceRepository;
 use App\Repository\UserRepository;
 use App\Search\SearchEvent;
 use App\SearchRepository\EventElasticaRepository;
+use App\SearchRepository\PlaceElasticaRepository;
 use App\SearchRepository\ResultWindow;
 use App\SearchRepository\UserElasticaRepository;
 use FOS\ElasticaBundle\Manager\RepositoryManagerInterface;
@@ -33,7 +36,7 @@ final class SearchController extends AbstractController
     private const int ITEMS_PER_PAGE = 20;
 
     #[Route(path: '/', name: 'app_search_index', options: ['expose' => true, 'llms_txt' => new LlmsTxtEntry(title: 'Recherche', description: 'Trouvez des événements, concerts, spectacles et sorties parmi des milliers de références.')], methods: ['GET'])]
-    public function index(Request $request, RepositoryManagerInterface $rm, EventRepository $eventRepository, UserRepository $userRepository, LazyLocationFactory $lazyLocationFactory): Response
+    public function index(Request $request, RepositoryManagerInterface $rm, EventRepository $eventRepository, PlaceRepository $placeRepository, UserRepository $userRepository, LazyLocationFactory $lazyLocationFactory): Response
     {
         // Scanners send bytes that are not UTF-8 ("q=e%C0%A7"): they would break the JSON-LD of the page
         $q = trim(mb_scrub($request->query->getString('q'), 'UTF-8'));
@@ -43,7 +46,7 @@ final class SearchController extends AbstractController
             throw $this->createNotFoundException();
         }
 
-        if (!\in_array($type, ['evenements', 'membres'], true)) {
+        if (!\in_array($type, ['evenements', 'lieux', 'membres'], true)) {
             $type = null;
         }
 
@@ -53,6 +56,7 @@ final class SearchController extends AbstractController
         $near = '' !== $citySlug ? $lazyLocationFactory->createWithCity($citySlug)?->getCity() : null;
 
         $events = $this->createEmptyPaginator($page, self::ITEMS_PER_PAGE);
+        $places = $this->createEmptyPaginator($page, self::ITEMS_PER_PAGE);
         $users = $this->createEmptyPaginator($page, self::ITEMS_PER_PAGE);
         if ('' !== $q) {
             if (!$type || 'evenements' === $type) { // Search for events
@@ -65,6 +69,21 @@ final class SearchController extends AbstractController
                         'near' => $near,
                         'page' => $page,
                         'events' => $events,
+                    ]);
+                }
+            }
+
+            // The venues, those without events to come too: the events' search lists only what is still to come
+            if (!$type || 'lieux' === $type) {
+                $places = $this->searchPlaces($rm, $placeRepository, $q, $near, $page, self::ITEMS_PER_PAGE);
+
+                if ($request->isXmlHttpRequest()) {
+                    return $this->render('search/content-places.html.twig', [
+                        'type' => $type,
+                        'term' => $q,
+                        'near' => $near,
+                        'page' => $page,
+                        'places' => $places,
                     ]);
                 }
             }
@@ -90,6 +109,7 @@ final class SearchController extends AbstractController
             'type' => $type,
             'page' => $page,
             'events' => $events,
+            'places' => $places,
             'users' => $users,
         ]);
     }
@@ -111,6 +131,23 @@ final class SearchController extends AbstractController
             $page,
             $limit,
             ['view' => 'events:search:list'],
+        );
+    }
+
+    /**
+     * @return PagerfantaInterface<Place>
+     */
+    private function searchPlaces(RepositoryManagerInterface $rm, PlaceRepository $placeRepository, string $query, ?City $near, int $page, int $limit): PagerfantaInterface
+    {
+        /** @var PlaceElasticaRepository $repo */
+        $repo = $rm->getRepository(Place::class);
+
+        return $this->createMultipleEagerLoadingPaginatorFromAdapter(
+            $repo->findWithSearch($query, $near),
+            $placeRepository,
+            $page,
+            $limit,
+            ['view' => 'places:search:list'],
         );
     }
 

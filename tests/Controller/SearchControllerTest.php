@@ -10,7 +10,9 @@
 
 namespace App\Tests\Controller;
 
+use App\Entity\Place;
 use App\Factory\CityFactory;
+use App\Factory\PlaceFactory;
 use App\Tests\AppWebTestCase;
 use App\Tests\Controller\Location\StubsAgendaSearch;
 use Symfony\Component\HttpFoundation\Response;
@@ -67,6 +69,43 @@ final class SearchControllerTest extends AppWebTestCase
         self::assertSelectorExists('.empty-action a[href="/recherche/?q=jazz"]');
     }
 
+    /**
+     * "Bar à Ongles de Lattes" found nothing: the venue's only events were years old, and the search listed only the
+     * events to come. A venue is found by its name, and its page says it has nothing to come.
+     */
+    public function testAVenueWithoutEventsToComeIsFound(): void
+    {
+        $client = self::createClient();
+        $place = $this->barAOngles();
+        $this->stubAgendaSearch(places: [$place]);
+
+        $client->request('GET', '/recherche/?q=Bar+%C3%A0+Ongles+de+Lattes&type=lieux');
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextSame('h2', '1 lieu trouvé');
+        self::assertSelectorExists('.list-group-item a[href="/lattes/agenda/sortir-a/le-bar-a-ongles-by-v-lattes"]');
+        self::assertSelectorTextContains('.list-group-item', 'Cc Grand Sud, Route De Carnon, 34970 Lattes');
+        self::assertSelectorTextContains('.list-group-item', 'Aucune sortie à venir');
+        self::assertSelectorExists('select#type option[value="lieux"][selected]');
+    }
+
+    /**
+     * Searching the whole site lists the venues found after the events.
+     */
+    public function testTheWholeSiteSearchListsTheVenues(): void
+    {
+        $client = self::createClient();
+        $place = $this->barAOngles();
+        $this->stubAgendaSearch(places: [$place]);
+
+        $client->request('GET', '/recherche/?q=Bar+Ongles+Lattes');
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextSame('h2', '1 résultat trouvé');
+        self::assertSelectorTextContains('h3', 'Lieu');
+        self::assertSelectorExists('.list-group-item a[href="/lattes/agenda/sortir-a/le-bar-a-ongles-by-v-lattes"]');
+    }
+
     public function testASearchPagePastTheResultWindowIsNotFound(): void
     {
         $client = self::createClient();
@@ -94,5 +133,20 @@ final class SearchControllerTest extends AppWebTestCase
 
         self::assertResponseIsSuccessful();
         self::assertSame([], json_decode((string) $client->getResponse()->getContent(), true, 512, \JSON_THROW_ON_ERROR));
+    }
+
+    private function barAOngles(): Place
+    {
+        $lattes = CityFactory::createOne(['name' => 'Lattes', 'slug' => 'lattes']);
+
+        return PlaceFactory::createOne([
+            'name' => 'Le Bar À Ongles By V Lattes',
+            'slug' => 'le-bar-a-ongles-by-v-lattes',
+            'street' => 'Cc Grand Sud, Route De Carnon',
+            'cityName' => 'Lattes',
+            'cityPostalCode' => '34970',
+            'city' => $lattes,
+            'country' => $lattes->getCountry(),
+        ]);
     }
 }
