@@ -13,6 +13,7 @@ namespace App\Tests\Manager;
 use App\Entity\Tag;
 use App\Exception\RedirectException;
 use App\Manager\TagRedirectManager;
+use App\Repository\MergedTagRepository;
 use App\Repository\TagRepository;
 use Override;
 use PHPUnit\Framework\MockObject\Stub;
@@ -27,6 +28,8 @@ final class TagRedirectManagerTest extends KernelTestCase
 {
     private TagRepository&Stub $tagRepository;
 
+    private MergedTagRepository&Stub $mergedTagRepository;
+
     private RequestStack&Stub $requestStack;
 
     private UrlGeneratorInterface&Stub $urlGenerator;
@@ -37,13 +40,15 @@ final class TagRedirectManagerTest extends KernelTestCase
     protected function setUp(): void
     {
         $this->tagRepository = $this->createStub(TagRepository::class);
+        $this->mergedTagRepository = $this->createStub(MergedTagRepository::class);
         $this->requestStack = $this->createStub(RequestStack::class);
         $this->urlGenerator = $this->createStub(UrlGeneratorInterface::class);
 
         $this->manager = new TagRedirectManager(
             $this->requestStack,
             $this->urlGenerator,
-            $this->tagRepository
+            $this->tagRepository,
+            $this->mergedTagRepository,
         );
     }
 
@@ -95,6 +100,39 @@ final class TagRedirectManagerTest extends KernelTestCase
         $this->expectException(RedirectException::class);
 
         $this->manager->getTag(123, 'wrong-slug', 'toulouse', 'app_agenda_by_tag');
+    }
+
+    /**
+     * "Concerts" (840) was merged into "Concert" (5): its pages lead to those of "Concert".
+     */
+    public function testTheIdOfAMergedTagRedirectsToTheTagThatTookItsEvents(): void
+    {
+        $concert = $this->createTag(5, 'concert', 'Concert');
+        $this->tagRepository->method('find')->willReturn(null);
+        $this->mergedTagRepository->method('findTagByFormerId')->willReturnMap([[840, $concert]]);
+        $this->requestStack->method('getParentRequest')->willReturn(null);
+        $this->urlGenerator->method('generate')->willReturnCallback(static fn (string $route, array $parameters): string => \sprintf('/%s/agenda/tag/%s--%d', $parameters['location'], $parameters['tagSlug'], $parameters['tagId']));
+
+        try {
+            $this->manager->getTag(840, 'concerts', 'toulouse', 'app_agenda_by_tag');
+            self::fail('A merged tag redirects');
+        } catch (RedirectException $redirect) {
+            self::assertSame('/toulouse/agenda/tag/concert--5', $redirect->getUrl());
+        }
+    }
+
+    public function testTheSlugOfAMergedTagRedirectsToTheTagThatTookItsEvents(): void
+    {
+        $concert = $this->createTag(5, 'concert', 'Concert');
+        $this->tagRepository->method('findOneBySlug')->willReturn(null);
+        $this->tagRepository->method('findOneByName')->willReturn(null);
+        $this->mergedTagRepository->method('findTagByFormerSlug')->willReturnMap([['concerts', $concert]]);
+        $this->requestStack->method('getParentRequest')->willReturn(null);
+        $this->urlGenerator->method('generate')->willReturn('/toulouse/agenda/tag/concert--5');
+
+        $this->expectException(RedirectException::class);
+
+        $this->manager->getTag(null, 'concerts', 'toulouse', 'app_agenda_by_tag');
     }
 
     public function testGetTagByLegacySlugFindsExactSlug(): void
