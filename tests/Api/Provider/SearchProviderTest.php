@@ -18,6 +18,7 @@ use App\Api\Provider\SearchProvider;
 use App\App\LazyLocationFactory;
 use App\Entity\City;
 use App\Entity\Event;
+use App\Entity\Place;
 use App\Entity\Tag;
 use App\Entity\User;
 use App\Factory\CityFactory;
@@ -26,8 +27,10 @@ use App\Factory\EventTimesheetFactory;
 use App\Factory\PlaceFactory;
 use App\Factory\UserFactory;
 use App\Repository\EventRepository;
+use App\Repository\PlaceRepository;
 use App\SearchRepository\CityElasticaRepository;
 use App\SearchRepository\EventElasticaRepository;
+use App\SearchRepository\PlaceElasticaRepository;
 use App\SearchRepository\TagElasticaRepository;
 use App\SearchRepository\UserElasticaRepository;
 use App\Tests\AppKernelTestCase;
@@ -45,12 +48,12 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 /**
  * GET /api/search lists, on each page, the next few hits of each type: events, cities,
- * members and tags. The types run out at different pages.
+ * venues, members and tags. The types run out at different pages.
  */
 final class SearchProviderTest extends AppKernelTestCase
 {
     /**
-     * 16 per page: 4 hits of each type.
+     * 16 per page: 4 hits of each of the 5 types (rounded up).
      */
     private const int ITEMS_PER_PAGE = 16;
 
@@ -140,6 +143,34 @@ final class SearchProviderTest extends AppKernelTestCase
         self::assertCount(3, $queries->getData()['default'] ?? [], 'the sessions, the venues, the cities');
     }
 
+    /**
+     * A venue is found without events to come, and leads to its page, which says so.
+     */
+    public function testAVenueLeadsToItsPage(): void
+    {
+        $lattes = CityFactory::createOne(['name' => 'Lattes', 'slug' => 'lattes']);
+        $place = PlaceFactory::createOne([
+            'name' => 'Le Bar À Ongles By V Lattes',
+            'slug' => 'le-bar-a-ongles-by-v-lattes',
+            'cityName' => 'Lattes',
+            'city' => $lattes,
+            'country' => $lattes->getCountry(),
+        ]);
+
+        $results = iterator_to_array($this->createProvider([Place::class => [self::hit($place)]])->provide(
+            new GetCollection(paginationItemsPerPage: self::ITEMS_PER_PAGE),
+            context: ['filters' => ['q' => 'bar ongl']],
+        ));
+
+        self::assertCount(1, $results);
+        self::assertSame('places', $results[0]->type);
+        self::assertSame('Lieux', $results[0]->category);
+        self::assertSame('Le Bar À Ongles By V Lattes', $results[0]->label);
+        self::assertSame('Lattes', $results[0]->shortDescription);
+        self::assertSame('Aucune sortie à venir', $results[0]->description);
+        self::assertSame('/lattes/agenda/sortir-a/le-bar-a-ongles-by-v-lattes', $results[0]->url);
+    }
+
     public function testAnEmptyQueryFindsNothing(): void
     {
         $provider = $this->createProvider([]);
@@ -177,6 +208,7 @@ final class SearchProviderTest extends AppKernelTestCase
         $repositories = [
             Event::class => new EventElasticaRepository($this->finder($hits[Event::class] ?? [])),
             City::class => new CityElasticaRepository($this->finder($hits[City::class] ?? [])),
+            Place::class => new PlaceElasticaRepository($this->finder($hits[Place::class] ?? [])),
             User::class => new UserElasticaRepository($this->finder($hits[User::class] ?? [])),
             Tag::class => new TagElasticaRepository($this->finder($hits[Tag::class] ?? [])),
         ];
@@ -184,7 +216,7 @@ final class SearchProviderTest extends AppKernelTestCase
         $repositoryManager = $this->createStub(RepositoryManagerInterface::class);
         $repositoryManager->method('getRepository')->willReturnCallback(static fn (string $indexName): Repository => $repositories[$indexName]);
 
-        return new SearchProvider($repositoryManager, self::getContainer()->get(LazyLocationFactory::class), self::getContainer()->get(UrlGeneratorInterface::class), new Pagination(), self::getContainer()->get(EventRepository::class));
+        return new SearchProvider($repositoryManager, self::getContainer()->get(LazyLocationFactory::class), self::getContainer()->get(UrlGeneratorInterface::class), new Pagination(), self::getContainer()->get(EventRepository::class), self::getContainer()->get(PlaceRepository::class));
     }
 
     /**

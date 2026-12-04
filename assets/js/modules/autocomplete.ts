@@ -15,7 +15,7 @@ export default defineModule(function autocomplete() {
         autocompleteSelector: '#autocomplete',
         city: autocompleteEl.dataset.city ?? null,
         searchPlaceholder: 'Recherche',
-        inputPlaceholder: 'Rechercher des événements, villes, membres…',
+        inputPlaceholder: 'Rechercher des événements, villes, lieux, membres…',
         enableHotkeys: !isTouchDevice(),
     })
 
