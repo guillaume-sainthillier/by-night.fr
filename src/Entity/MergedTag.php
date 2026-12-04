@@ -15,9 +15,9 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 /**
- * A tag merged into another spelling of it ("Concerts" into "Concert", app:tags:merge-duplicates): its pages
- * (/{location}/agenda/tag/{slug}--{id}, and the older /agenda/tag/{slug}) redirect to those of the tag that took its
- * events (TagRedirectManager).
+ * A tag merged into another spelling of it ("Concerts" into "Concert", 259 of them in v6.49.0, by a one-shot command
+ * since removed): its pages (/{location}/agenda/tag/{slug}--{id}, and the older /agenda/tag/{slug}) redirect to those of
+ * the tag that took its events (TagRedirectManager).
  */
 #[ORM\Entity(repositoryClass: MergedTagRepository::class)]
 #[ORM\UniqueConstraint(name: 'merged_tag_former_id_unique', columns: ['former_id'])]
