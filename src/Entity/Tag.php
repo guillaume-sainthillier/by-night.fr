@@ -61,6 +61,7 @@ use Symfony\Component\Serializer\Attribute\Groups;
 #[ORM\Table(name: 'tag')]
 #[ORM\UniqueConstraint(name: 'tag_name_unique', columns: ['name'])]
 #[ORM\Index(name: 'tag_match_key_idx', columns: ['match_key'])]
+#[ORM\Index(name: 'tag_upcoming_idx', columns: ['upcoming_events'])]
 #[UniqueEntity(fields: ['name'], message: 'Un tag existe déjà avec ce nom')]
 class Tag implements Stringable, InternalIdentifiableInterface, PrefixableObjectKeyInterface, DependencyObjectInterface, ConditionalUpdate
 {
@@ -90,6 +91,18 @@ class Tag implements Stringable, InternalIdentifiableInterface, PrefixableObject
      */
     #[ORM\Column(type: Types::STRING, length: 128, nullable: true)]
     private ?string $matchKey = null;
+
+    /**
+     * The category of the events this tag names (Concerts → Concert), chosen in the back office: a tag mapped to none
+     * stays a theme ("En ville", "Brunch").
+     */
+    #[ORM\ManyToOne(targetEntity: Category::class, inversedBy: 'tags')]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
+    private ?Category $category = null;
+
+    /** Published events to come with this tag, as category or theme, recounted nightly (UpcomingEventCounter) */
+    #[ORM\Column(type: Types::INTEGER, options: ['default' => 0])]
+    private int $upcomingEvents = 0;
 
     public bool $batchUpdate = false;
 
@@ -124,6 +137,23 @@ class Tag implements Stringable, InternalIdentifiableInterface, PrefixableObject
     public function getMatchKey(): ?string
     {
         return $this->matchKey;
+    }
+
+    public function getCategory(): ?Category
+    {
+        return $this->category;
+    }
+
+    public function setCategory(?Category $category): self
+    {
+        $this->category = $category;
+
+        return $this;
+    }
+
+    public function getUpcomingEvents(): int
+    {
+        return $this->upcomingEvents;
     }
 
     public function getSlug(): ?string

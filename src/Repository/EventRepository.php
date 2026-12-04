@@ -35,6 +35,7 @@ use DateTimeImmutable;
 use DateTimeInterface;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\DBAL\ArrayParameterType;
+use Doctrine\DBAL\ParameterType;
 use Doctrine\ORM\Query\Expr\Join;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
@@ -1760,6 +1761,26 @@ final class EventRepository extends ServiceEntityRepository implements DtoFindab
         $rows = $this->whereUpcoming($qb)->getQuery()->getScalarResult();
 
         return array_map(intval(...), array_column($rows, 'events', 'place'));
+    }
+
+    /**
+     * The published events to come of each tag, as category or theme, once each (an event naming the tag both ways
+     * counts once): what the back office sorts the tags by (Tag::$upcomingEvents).
+     *
+     * @return array<int, int> number of events, by tag id (the tags without any left out)
+     */
+    public function countUpcomingByTag(): array
+    {
+        $connection = $this->getEntityManager()->getConnection();
+        $event = $connection->quoteSingleIdentifier('event');
+        $upcoming = 'e.end_date >= :from AND e.duplicate_of_id IS NULL AND e.draft = :draft';
+        $rows = $connection->fetchAllAssociative(
+            \sprintf('SELECT x.tag_id AS tag, COUNT(DISTINCT x.event_id) AS events FROM (SELECT e.id AS event_id, e.category_id AS tag_id FROM %1$s e WHERE e.category_id IS NOT NULL AND %2$s UNION SELECT et.event_id, et.tag_id FROM event_tag et INNER JOIN %1$s e ON e.id = et.event_id WHERE %2$s) x GROUP BY x.tag_id', $event, $upcoming),
+            ['from' => new DateTimeImmutable()->format('Y-m-d'), 'draft' => false],
+            ['draft' => ParameterType::BOOLEAN],
+        );
+
+        return array_map(intval(...), array_column($rows, 'events', 'tag'));
     }
 
     /**

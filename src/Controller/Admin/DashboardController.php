@@ -92,6 +92,7 @@ final class DashboardController extends AbstractDashboardController
         yield MenuItem::linkTo(PlaceCrudController::class, 'Lieux', 'lucide:map-pin');
         yield MenuItem::linkTo(CommentCrudController::class, 'Commentaires', 'lucide:message-square');
         yield MenuItem::linkTo(UserEventCrudController::class, 'Agendas', 'lucide:heart');
+        yield MenuItem::linkTo(CategoryCrudController::class, 'Catégories', 'lucide:shapes');
         yield MenuItem::linkTo(TagCrudController::class, 'Tags', 'lucide:tags');
 
         yield MenuItem::section('Membres', 'lucide:folder-open');

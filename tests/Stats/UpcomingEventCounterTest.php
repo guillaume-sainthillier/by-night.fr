@@ -90,16 +90,16 @@ final class UpcomingEventCounterTest extends AppKernelTestCase
         $inToulouse = PlaceFactory::createOne(['city' => $toulouse, 'country' => $toulouse->getCountry()]);
         $inLyon = PlaceFactory::createOne(['city' => $lyon, 'country' => $toulouse->getCountry()]);
         $concert = TagFactory::createOne(['name' => 'Concert']);
-        EventFactory::new()->withDates($tomorrow)->create(['place' => $inToulouse, 'category' => $concert]);
-        EventFactory::new()->withDates($tomorrow)->create(['place' => $inLyon, 'category' => $concert]);
+        EventFactory::new()->withDates($tomorrow)->create(['place' => $inToulouse, 'category' => $concert, 'themes' => []]);
+        EventFactory::new()->withDates($tomorrow)->create(['place' => $inLyon, 'category' => $concert, 'themes' => []]);
 
         // The category counts are rewritten each time: Toulouse, Lyon and France
-        self::assertSame(['countries' => 1, 'cities' => 2, 'places' => 2, 'categories' => 3], $this->counter->refresh());
-        self::assertSame(['countries' => 0, 'cities' => 0, 'places' => 0, 'categories' => 3], $this->counter->refresh());
+        self::assertSame(['countries' => 1, 'cities' => 2, 'places' => 2, 'categories' => 3, 'tags' => 1], $this->counter->refresh());
+        self::assertSame(['countries' => 0, 'cities' => 0, 'places' => 0, 'categories' => 3, 'tags' => 0], $this->counter->refresh());
 
-        EventFactory::new()->withDates($tomorrow)->create(['place' => $inLyon, 'category' => $concert]);
+        EventFactory::new()->withDates($tomorrow)->create(['place' => $inLyon, 'category' => $concert, 'themes' => []]);
 
-        self::assertSame(['countries' => 1, 'cities' => 1, 'places' => 1, 'categories' => 3], $this->counter->refresh());
+        self::assertSame(['countries' => 1, 'cities' => 1, 'places' => 1, 'categories' => 3, 'tags' => 1], $this->counter->refresh());
         self::assertSame(2, refresh($inLyon)->getUpcomingEvents());
         self::assertSame(1, refresh($inToulouse)->getUpcomingEvents());
     }
@@ -179,5 +179,28 @@ final class UpcomingEventCounterTest extends AppKernelTestCase
         self::assertInstanceOf(ReplaceManyDocuments::class, $replaced[0]);
         self::assertSame(Place::class, $replaced[0]->getEntityClass());
         self::assertSame([$opening->getId()], $replaced[0]->getEntityIds());
+    }
+
+    /**
+     * What the back office sorts the tags by: the published events to come naming the tag, as category or theme, once
+     * each.
+     */
+    public function testTheEventsToComeOfEachTagAreCounted(): void
+    {
+        $toulouse = CityFactory::toulouse()->create();
+        $place = PlaceFactory::createOne(['city' => $toulouse, 'country' => $toulouse->getCountry()]);
+        $tomorrow = new DateTimeImmutable('tomorrow');
+        $jazz = TagFactory::createOne(['name' => 'Jazz']);
+        $concert = TagFactory::createOne(['name' => 'Concert']);
+        $unused = TagFactory::createOne(['name' => 'Opéra']);
+        // Both ways at once: counted once
+        EventFactory::new()->withDates($tomorrow)->create(['place' => $place, 'category' => $jazz, 'themes' => [$jazz, $concert]]);
+        EventFactory::new()->withDates($tomorrow)->create(['place' => $place, 'category' => $concert, 'themes' => []]);
+        EventFactory::new()->withDates($tomorrow)->create(['place' => $place, 'category' => $jazz, 'themes' => [], 'draft' => true]);
+        EventFactory::new()->withDates(new DateTimeImmutable('-10 days'))->create(['place' => $place, 'category' => $jazz, 'themes' => []]);
+
+        $this->counter->refresh();
+
+        self::assertSame([1, 2, 0], array_map(static fn ($tag): int => refresh($tag)->getUpcomingEvents(), [$jazz, $concert, $unused]));
     }
 }

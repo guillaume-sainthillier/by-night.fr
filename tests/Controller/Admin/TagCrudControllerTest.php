@@ -10,6 +10,7 @@
 
 namespace App\Tests\Controller\Admin;
 
+use App\Factory\CategoryFactory;
 use App\Factory\TagFactory;
 use App\Factory\UserFactory;
 use App\Tests\AppWebTestCase;
@@ -49,6 +50,27 @@ final class TagCrudControllerTest extends AppWebTestCase
         self::assertResponseRedirects();
         $tag = TagFactory::find(['name' => 'Musique Électronique']);
         self::assertSame('electro', $tag->getSlug());
+    }
+
+    /**
+     * The busiest first, with their category; those still to map are one filter away.
+     */
+    public function testTheIndexListsTheBusiestTagsFirstWithTheirCategory(): void
+    {
+        $client = $this->createAdminClient();
+        $concert = CategoryFactory::createOne(['name' => 'Concert', 'pluralName' => 'Concerts']);
+        TagFactory::createOne(['name' => 'Jazz', 'category' => $concert, 'upcomingEvents' => 12]);
+        TagFactory::createOne(['name' => 'En ville', 'upcomingEvents' => 40]);
+
+        $crawler = $client->request('GET', '/_administration/tag');
+
+        self::assertResponseIsSuccessful();
+        self::assertSame(['En ville', 'Jazz'], $crawler->filter('td[data-column="name"]')->each(static fn ($cell): string => trim($cell->text())));
+        self::assertSame('Concert', trim($crawler->filter('td[data-column="category"]')->last()->text()));
+
+        $crawler = $client->request('GET', '/_administration/tag?filters[category]=null');
+
+        self::assertSame(['En ville'], $crawler->filter('td[data-column="name"]')->each(static fn ($cell): string => trim($cell->text())));
     }
 
     private function createAdminClient(): KernelBrowser
