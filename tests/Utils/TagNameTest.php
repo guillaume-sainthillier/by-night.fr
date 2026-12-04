@@ -110,6 +110,31 @@ final class TagNameTest extends TestCase
         yield 'trailing no-break space' => ["Humour\u{A0}", 'Humour'];
     }
 
+    #[DataProvider('meaningless')]
+    public function testANameWithoutALetterNamesNothing(string $name): void
+    {
+        self::assertFalse(TagName::isMeaningful($name));
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function meaningless(): iterable
+    {
+        yield 'a department' => ['66'];
+        yield 'a year' => ['2018'];
+        yield 'a phone number' => ['0696733948'];
+        yield 'decades alone' => ['80 90 2000'];
+        yield 'a dash' => ['-'];
+    }
+
+    public function testANameWithALetterNamesSomething(): void
+    {
+        self::assertTrue(TagName::isMeaningful('Années 80'));
+        self::assertTrue(TagName::isMeaningful('Hip-hop 80-90\'s'));
+        self::assertTrue(TagName::isMeaningful('Été'));
+    }
+
     public function testANameOfSignsOnlyKeepsAKeyOfItsOwn(): void
     {
         self::assertNotSame('', TagName::key('!!!'));

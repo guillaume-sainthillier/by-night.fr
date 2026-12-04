@@ -20,11 +20,11 @@ use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
 /**
- * Merges the spellings of each tag into the most used one and names the tags as the imports now do (TagMerger). One
- * shot, before the key of every tag is stored: to remove once run in production. Previews by default, writes with
- * --apply.
+ * Merges the spellings of each tag into the most used one, names the tags as the imports now do and removes those
+ * without a letter, which the imports now refuse (TagMerger). One shot: to remove once run in production. Previews by
+ * default, writes with --apply; a run again only does what is left.
  */
-#[AsCommand('app:tags:merge-duplicates', 'Merge the spellings of each tag and normalize the tag names (preview by default, --apply to write)')]
+#[AsCommand('app:tags:merge-duplicates', 'Merge the spellings of each tag, normalize the names, remove those without a letter (preview by default, --apply to write)')]
 final class TagsMergeDuplicatesCommand extends Command
 {
     private const int PREVIEW_RENAMES = 30;
@@ -56,6 +56,9 @@ final class TagsMergeDuplicatesCommand extends Command
         $io->section(\sprintf('%d tag name(s) to normalize', \count($plan->renames)));
         $io->table(['Name', 'Becomes'], array_map(static fn (array $rename): array => [$rename['from'], $rename['to']], \array_slice($plan->renames, 0, self::PREVIEW_RENAMES, true)));
 
+        $io->section(\sprintf('%d tag(s) without a letter to remove from their events', \count($plan->removals)));
+        $io->table(['Name', 'Events'], array_map(static fn (array $tag): array => [\sprintf('%s #%d', $tag['name'], $tag['id']), $tag['uses']], $plan->removals));
+
         if (!$input->getOption('apply')) {
             $io->note('Preview only: run again with --apply to write.');
 
@@ -63,7 +66,7 @@ final class TagsMergeDuplicatesCommand extends Command
         }
 
         $this->tagMerger->apply($plan);
-        $io->success(\sprintf('%d tag(s) merged, %d renamed. The events that changed tag are re-indexed by the workers; the counts of events to come follow at the next app:events:count-upcoming.', \count($plan->mergedIds()), \count($plan->renames)));
+        $io->success(\sprintf('%d tag(s) merged, %d renamed, %d removed. The events that changed tag are re-indexed by the workers; the counts of events to come follow at the next app:events:count-upcoming.', \count($plan->mergedIds()), \count($plan->renames), \count($plan->removals)));
 
         return Command::SUCCESS;
     }

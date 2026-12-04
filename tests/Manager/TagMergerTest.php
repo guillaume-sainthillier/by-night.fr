@@ -105,6 +105,28 @@ final class TagMergerTest extends AppKernelTestCase
         self::assertSame(0, UpcomingCategoryFactory::count());
     }
 
+    /**
+     * "66" (a department, on 48 events in production), "-": the events lose them, as category or theme, and they go.
+     */
+    public function testTheTagsWithoutALetterAreRemovedFromTheirEvents(): void
+    {
+        $department = TagFactory::createOne(['name' => '66']);
+        $dash = TagFactory::createOne(['name' => '-']);
+        $asCategory = EventFactory::createOne(['category' => $department, 'themes' => [$this->concert]]);
+        $asTheme = EventFactory::createOne(['category' => $this->concert, 'themes' => [$dash, $department]]);
+        UpcomingCategoryFactory::createOne(['tag' => $department]);
+
+        $plan = $this->merger()->plan();
+        self::assertSame(['66', '-'], array_column($plan->removals, 'name'));
+        $this->merger()->apply($plan);
+
+        self::assertSame(0, TagFactory::count(['name' => ['66', '-']]));
+        self::assertNull(EventFactory::find(['id' => $asCategory->getId()])->getCategory());
+        self::assertSame(['Concert'], $this->themeNames($asCategory));
+        self::assertSame([], $this->themeNames($asTheme));
+        self::assertSame(0, UpcomingCategoryFactory::count());
+    }
+
     public function testThePlanWritesNothing(): void
     {
         $plan = $this->merger()->plan();

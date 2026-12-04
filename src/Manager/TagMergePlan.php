@@ -11,19 +11,21 @@
 namespace App\Manager;
 
 /**
- * What TagMerger writes: the tags merged, the names changed, and the key of every tag kept.
+ * What TagMerger writes: the tags merged, the names changed, the key of every tag kept, and the tags removed.
  */
 final readonly class TagMergePlan
 {
     /**
-     * @param list<TagMergeGroup>                         $merges
-     * @param array<int, array{from: string, to: string}> $renames the tags kept whose name changes, by id
-     * @param array<int, string>                          $keys    the key of every tag kept, by id
+     * @param list<TagMergeGroup>                                         $merges
+     * @param array<int, array{from: string, to: string}>                 $renames  the tags kept whose name changes, by id
+     * @param array<int, string>                                          $keys     the key of every tag kept, by id
+     * @param list<array{id: int, name: string, slug: string, uses: int}> $removals the tags without a letter ("66", "-")
      */
     public function __construct(
         public array $merges,
         public array $renames,
         public array $keys,
+        public array $removals = [],
     ) {
     }
 
