@@ -155,7 +155,7 @@
         "symfony/maker-bundle": "^1.68.0",
         "symfony/web-profiler-bundle": "~8.1.12",
         "vincentlanglet/twig-cs-fixer": "^4.2.0",
-        "zenstruck/foundry": "^2.17.0"
+        "zenstruck/foundry": "^2.17.1"
     },
     "replace": {
         "symfony/polyfill-php85": "*",
