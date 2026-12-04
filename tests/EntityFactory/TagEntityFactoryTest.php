@@ -13,6 +13,7 @@ namespace App\Tests\EntityFactory;
 use App\Dto\TagDto;
 use App\Entity\Tag;
 use App\EntityFactory\TagEntityFactory;
+use App\Exception\UncreatableEntityException;
 use PHPUnit\Framework\TestCase;
 
 final class TagEntityFactoryTest extends TestCase
@@ -26,6 +27,16 @@ final class TagEntityFactoryTest extends TestCase
 
         self::assertSame('Hip hop', $tag->getName());
         self::assertSame('hip hop', $tag->getMatchKey());
+    }
+
+    /**
+     * "66" (a department), "2018", a phone number: the event is imported without it.
+     */
+    public function testATagWithoutALetterIsNotCreated(): void
+    {
+        $this->expectException(UncreatableEntityException::class);
+
+        new TagEntityFactory()->create(null, TagDto::fromString('66'));
     }
 
     /**

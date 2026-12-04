@@ -64,9 +64,18 @@ final readonly class TagMerger
 
         /** @var array<string, list<array{id: int, name: string, slug: string, uses: int}>> $groups */
         $groups = [];
+        $removals = [];
         foreach ($connection->fetchAllAssociative('SELECT id, name, slug FROM tag ORDER BY id') as $row) {
             $id = (int) $row['id'];
-            $groups[TagName::key((string) $row['name'])][] = ['id' => $id, 'name' => (string) $row['name'], 'slug' => (string) $row['slug'], 'uses' => $uses[$id] ?? 0];
+            $tag = ['id' => $id, 'name' => (string) $row['name'], 'slug' => (string) $row['slug'], 'uses' => $uses[$id] ?? 0];
+            // "66", "2018", "-": no tag the imports would make now, and none to merge another into
+            if (!TagName::isMeaningful($tag['name'])) {
+                $removals[] = $tag;
+
+                continue;
+            }
+
+            $groups[TagName::key($tag['name'])][] = $tag;
         }
 
         $merges = [];
@@ -88,7 +97,7 @@ final readonly class TagMerger
             $keys[$kept['id']] = mb_substr((string) $key, 0, 128);
         }
 
-        return new TagMergePlan($merges, $renames, $keys);
+        return new TagMergePlan($merges, $renames, $keys, $removals);
     }
 
     /**
@@ -97,11 +106,17 @@ final readonly class TagMerger
     public function apply(TagMergePlan $plan): void
     {
         $mergedIds = $plan->mergedIds();
-        $eventIds = [] === $mergedIds ? [] : $this->eventIdsOf($mergedIds);
+        $removedIds = array_column($plan->removals, 'id');
+        $goneIds = [...$mergedIds, ...$removedIds];
+        $eventIds = [] === $goneIds ? [] : $this->eventIdsOf($goneIds);
 
-        $this->entityManager->getConnection()->transactional(function (Connection $connection) use ($plan): void {
+        $this->entityManager->getConnection()->transactional(function (Connection $connection) use ($plan, $removedIds): void {
             foreach ($plan->merges as $group) {
                 $this->merge($connection, $group);
+            }
+
+            if ([] !== $removedIds) {
+                $this->remove($connection, $removedIds);
             }
 
             $now = new DateTimeImmutable()->format('Y-m-d H:i:s');
@@ -114,12 +129,12 @@ final readonly class TagMerger
             }
         });
 
-        // The documents now read: the events that changed tag, the tags gone and renamed
+        // The documents now read: the events that changed or lost a tag, the tags gone and renamed
         foreach (array_chunk($eventIds, self::CHUNK_SIZE) as $chunk) {
             $this->messageBus->dispatch(new RefreshEventDocuments(eventIds: $chunk));
         }
 
-        foreach (array_chunk($mergedIds, self::CHUNK_SIZE) as $chunk) {
+        foreach (array_chunk($goneIds, self::CHUNK_SIZE) as $chunk) {
             $this->messageBus->dispatch(new DeleteManyDocumentsByIdentifiers($this->tagIndex->getName(), $chunk, false));
         }
 
@@ -129,6 +144,29 @@ final readonly class TagMerger
 
         // The rows were written behind Doctrine's back
         $this->entityManager->clear();
+    }
+
+    /**
+     * The events lose these tags, as category or theme, and the tags go. Their pages answer 404: nothing leads there.
+     *
+     * @param list<int> $tagIds
+     */
+    private function remove(Connection $connection, array $tagIds): void
+    {
+        $types = ['tags' => ArrayParameterType::INTEGER];
+
+        $this->entityManager->createQueryBuilder()
+            ->update(Event::class, 'e')
+            ->set('e.category', ':none')
+            ->where('e.category IN (:tags)')
+            ->setParameter('none', null)
+            ->setParameter('tags', $tagIds)
+            ->getQuery()
+            ->execute();
+        $connection->executeStatement('DELETE FROM event_tag WHERE tag_id IN (:tags)', ['tags' => $tagIds], $types);
+        $connection->executeStatement('DELETE FROM merged_tag WHERE tag_id IN (:tags)', ['tags' => $tagIds], $types);
+        $connection->executeStatement('DELETE FROM upcoming_category WHERE tag_id IN (:tags)', ['tags' => $tagIds], $types);
+        $connection->executeStatement('DELETE FROM tag WHERE id IN (:tags)', ['tags' => $tagIds], $types);
     }
 
     private function merge(Connection $connection, TagMergeGroup $group): void

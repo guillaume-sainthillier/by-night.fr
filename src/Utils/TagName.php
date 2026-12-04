@@ -61,6 +61,15 @@ final class TagName
     }
 
     /**
+     * Whether the name names something: a department ("66"), a year, a phone number or a dash does not, nor do the
+     * decades a source listed alone ("80 90 2000"). In December 2026, 14 such tags of production were on 70 events.
+     */
+    public static function isMeaningful(string $name): bool
+    {
+        return 1 === preg_match('/\p{L}/u', $name);
+    }
+
+    /**
      * The key the spellings of a tag share: no accents, case, punctuation, small words nor plural ("Concerts",
      * "concert", "CONCERT..." and "Concert" are "concert"; "Arts de la rue" and "Arts de rue" are "art rue"). Two names
      * MySQL's collation holds equal (CollationKey) always share it, so the unique index on tag.name never sees two of
