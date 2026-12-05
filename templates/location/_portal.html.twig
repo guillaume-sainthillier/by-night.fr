@@ -30,6 +30,10 @@
         </div>
     </twig:Section>
 
+    {% if partnerOffers %}
+        {{ include('location/_partner-offers.html.twig', {partnerOffers: partnerOffers, atName: location.atName}) }}
+    {% endif %}
+
     {% if portal.cities %}
         <twig:Section id="cities" eyebrow="Où sortir" icon="lucide:building-2" title="Les villes les plus animées" description="Les villes {{ location.name|of_place }} qui comptent le plus de sorties à venir.">
             <div class="row row-cards row-cols-2 row-cols-md-3 row-cols-lg-5">

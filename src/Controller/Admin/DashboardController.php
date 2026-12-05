@@ -102,6 +102,9 @@ final class DashboardController extends AbstractDashboardController
         yield MenuItem::section('Contenu', 'lucide:folder-open');
         yield MenuItem::linkTo(PageCrudController::class, 'Pages', 'lucide:file-text');
 
+        yield MenuItem::section('Monétisation', 'lucide:folder-open');
+        yield MenuItem::linkTo(PartnerOfferCrudController::class, 'Offres partenaires', 'lucide:handshake');
+
         yield MenuItem::section('Administration', 'lucide:folder-open');
         yield MenuItem::linkTo(ContentRemovalRequestCrudController::class, 'Demandes de suppression', 'lucide:trash-2');
         yield MenuItem::linkTo(CountryCrudController::class, 'Pays', 'lucide:globe');

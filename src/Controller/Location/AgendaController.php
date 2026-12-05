@@ -14,6 +14,7 @@ use App\App\AppContext;
 use App\App\Location;
 use App\Controller\AbstractController as BaseController;
 use App\Entity\Event;
+use App\Entity\PartnerOffer;
 use App\Entity\Place;
 use App\Entity\Tag;
 use App\Enum\AgendaType;
@@ -21,6 +22,7 @@ use App\Enum\DateRangePreset;
 use App\Form\Type\SearchType;
 use App\Manager\PlaceRedirectManager;
 use App\Manager\TagRedirectManager;
+use App\Partner\PartnerOfferProvider;
 use App\Repository\EventRepository;
 use App\Routing\AgendaTypeSlugRequirement;
 use App\Routing\AgendaUrlGenerator;
@@ -73,6 +75,7 @@ final class AgendaController extends BaseController
         LocationPortalProvider $locationPortalProvider,
         DatePageIndexingPolicy $datePageIndexingPolicy,
         TagPageIndexingPolicy $tagPageIndexingPolicy,
+        PartnerOfferProvider $partnerOfferProvider,
         int $page = 1,
         ?string $typeSlug = null,
         ?string $placeSlug = null,
@@ -192,6 +195,7 @@ final class AgendaController extends BaseController
             'form' => $form,
             // The first page of the location also introduces it: its busiest cities, and its neighbours
             'portal' => $isLocationPage && 1 === $page ? $locationPortalProvider->getPortal($location) : null,
+            'partnerOffers' => $this->getPartnerOffers($partnerOfferProvider, $location, $place, $isLocationPage && 1 === $page),
         ]);
     }
 
@@ -215,6 +219,23 @@ final class AgendaController extends BaseController
      *
      * @return array<string, mixed>
      */
+    /**
+     * What else to do there, from the affiliate partners that sell no dated event: on a venue's agenda, and in the
+     * introduction of a city (the first page of its agenda); a country page shows none.
+     *
+     * @return list<PartnerOffer>
+     */
+    private function getPartnerOffers(PartnerOfferProvider $partnerOfferProvider, Location $location, ?Place $place, bool $isIntroduced): array
+    {
+        if (null !== $place) {
+            return $partnerOfferProvider->getForPlace($place);
+        }
+
+        $city = $location->getCity();
+
+        return $isIntroduced && null !== $city ? $partnerOfferProvider->getForCity($city) : [];
+    }
+
     private function buildFilters(Request $request, SearchEvent $search): array
     {
         $filters = $request->query->all();

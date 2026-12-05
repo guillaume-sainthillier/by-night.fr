@@ -1,0 +1,5 @@
+{# The partner offers of a city or of an event's venue, as a portal section; "atName" is where: « à Paris » #}
+{# @var partnerOffers \App\Entity\PartnerOffer[] #}
+<twig:Section id="la-selection" eyebrow="La sélection" icon="lucide:sparkles" title="À faire aussi {{ atName }}" description="Visites, croisières et attractions à réserver.">
+    <twig:PartnerOffers offers="{{ partnerOffers }}" columnClass="col-12 col-md-4" />
+</twig:Section>
