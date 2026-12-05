@@ -14,6 +14,7 @@ use App\Elasticsearch\PlaceDocuments;
 use App\Entity\City;
 use App\Entity\Country;
 use App\Entity\Place;
+use App\Entity\Tag;
 use App\Repository\EventRepository;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
@@ -47,8 +48,9 @@ final readonly class UpcomingEventCounter
     }
 
     /**
-     * @return array{countries: int, cities: int, places: int, categories: int} the number of rows whose count changed,
-     *                                                                          and of category counts stored
+     * @return array{countries: int, cities: int, places: int, categories: int, tags: int} the number of rows whose count
+     *                                                                                     changed, and of category counts
+     *                                                                                     stored
      */
     public function refresh(): array
     {
@@ -60,6 +62,8 @@ final readonly class UpcomingEventCounter
             'cities' => \count($this->store(City::class, $this->sumPlacesBy('city'))),
             'places' => $places,
             'categories' => $this->storeCategories(),
+            // What the back office sorts the tags by; recounted nightly only, a change on the site waits for the night
+            'tags' => \count($this->store(Tag::class, $this->eventRepository->countUpcomingByTag())),
         ];
     }
 
@@ -213,9 +217,9 @@ final readonly class UpcomingEventCounter
     }
 
     /**
-     * @param class-string<Country|City|Place> $class
-     * @param array<int|string, int>           $counts the counts just computed, by id (the ones without events left out)
-     * @param list<int|string>|null            $ids    the rows these counts cover, null for all of them
+     * @param class-string<Country|City|Place|Tag> $class
+     * @param array<int|string, int>               $counts the counts just computed, by id (the ones without events left out)
+     * @param list<int|string>|null                $ids    the rows these counts cover, null for all of them
      *
      * @return list<int|string> the ids of the rows whose count changed
      */

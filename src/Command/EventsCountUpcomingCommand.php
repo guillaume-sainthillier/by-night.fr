@@ -37,7 +37,7 @@ final class EventsCountUpcomingCommand extends Command
 
         $written = $this->counter->refresh();
 
-        $io->table(['Countries', 'Cities', 'Places', 'Category counts'], [[$written['countries'], $written['cities'], $written['places'], $written['categories']]]);
+        $io->table(['Countries', 'Cities', 'Places', 'Category counts', 'Tags'], [[$written['countries'], $written['cities'], $written['places'], $written['categories'], $written['tags']]]);
         $io->success('Counts of events to come updated.');
 
         return Command::SUCCESS;
