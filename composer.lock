@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "5df54140c44fa40626c5a20d2039d743",
+    "content-hash": "1978dab9f37324c239b9f01d1191ba63",
     "packages": [
         {
             "name": "api-platform/core",
@@ -7807,16 +7807,16 @@
         },
         {
             "name": "silarhi/tabler-ux-components",
-            "version": "v0.14.0",
+            "version": "v0.15.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/silarhi/tabler-ux-components.git",
-                "reference": "08c45b7d56845a842728578f9b1f598e67d8e1b8"
+                "reference": "717680e1bb24e696819c5c40d2a66e5257001b3d"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/silarhi/tabler-ux-components/zipball/08c45b7d56845a842728578f9b1f598e67d8e1b8",
-                "reference": "08c45b7d56845a842728578f9b1f598e67d8e1b8",
+                "url": "https://api.github.com/repos/silarhi/tabler-ux-components/zipball/717680e1bb24e696819c5c40d2a66e5257001b3d",
+                "reference": "717680e1bb24e696819c5c40d2a66e5257001b3d",
                 "shasum": ""
             },
             "require": {
@@ -7832,14 +7832,14 @@
                 "symfony/http-kernel": "<6.4"
             },
             "require-dev": {
-                "ergebnis/composer-normalize": "^2.58.0",
+                "ergebnis/composer-normalize": "^2.59.0",
                 "ext-dom": "*",
                 "ext-libxml": "*",
                 "friendsofphp/php-cs-fixer": "^3.95.32",
                 "phpstan/extension-installer": "^1.4.3",
                 "phpstan/phpstan": "^2.3.7",
                 "phpstan/phpstan-strict-rules": "^2.1.2",
-                "phpstan/phpstan-symfony": "^2.1.1",
+                "phpstan/phpstan-symfony": "^2.1.3",
                 "phpunit/phpunit": "^11.5.58 || ^12.5.38 || ^13.4.1",
                 "psr/container": "^1.1 || ^2.0",
                 "rector/rector": "^2.9.2",
@@ -7855,7 +7855,7 @@
                 "symfony/twig-bundle": "^6.4 || ^7.0 || ^8.0",
                 "symfony/ux-icons": "^2.36.1 || ^3.0",
                 "twig/extra-bundle": "^3.12 || ^4.0",
-                "vincentlanglet/twig-cs-fixer": "^4.1.2"
+                "vincentlanglet/twig-cs-fixer": "^4.2.0"
             },
             "suggest": {
                 "symfony/form": "To use the Tabler form themes and their options (icon, stepper, choice_style, switch)",
@@ -7895,8 +7895,8 @@
                 "issues": "https://github.com/silarhi/tabler-ux-components/issues",
                 "source": "https://github.com/silarhi/tabler-ux-components"
             },
-            "time": "2026-11-27T15:53:03+00:00",
-            "published-time": "2026-11-27T15:53:13+00:00"
+            "time": "2026-12-02T09:09:25+00:00",
+            "published-time": "2026-12-02T09:11:25+00:00"
         },
         {
             "name": "silarhi/ux-icons-js-bundle",
