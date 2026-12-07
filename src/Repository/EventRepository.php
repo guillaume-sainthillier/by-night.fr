@@ -1765,34 +1765,94 @@ final class EventRepository extends ServiceEntityRepository implements DtoFindab
     }
 
     /**
-     * Gives the events of these ids the category their tags are mapped to, as EventCategoryResolver does: the source
-     * category's tag's, else the category most of their themes are mapped to, the first in the enum's order between
-     * equals. An imported event follows its tags; a member's keeps what it has and is only given one when it has none.
-     * Set by SQL, a block of ids at a time: no listener, no re-index (the search does not read it).
+     * The events of these ids whose category is the nightly pass's to set (EventCategorizer): the imported ones, and the
+     * members' that have none (a member's keeps what it has). With each, the category its tags are mapped to, as
+     * EventCategoryResolver::resolve() finds it: the source category's tag's, else the one most of its themes are
+     * mapped to, the first in the enum's order between equals. And what its words are guessed from, when none is.
      *
-     * @return int the events whose category changed
+     * @return list<array{id: int, stored: string|null, tags: string|null, name: string|null, type: string|null, venue: string|null, source: string|null}>
      */
-    public function categorize(int $afterId, int $upToId, bool $upcomingOnly): int
+    public function findCategoryCandidates(int $afterId, int $upToId, bool $upcomingOnly): array
     {
         $connection = $this->getEntityManager()->getConnection();
         $event = $connection->quoteSingleIdentifier('event');
         $order = implode(' ', array_map(static fn (Category $category, int $i): string => \sprintf("WHEN '%s' THEN %d", $category->value, $i), Category::cases(), array_keys(Category::cases())));
 
         $sql = \sprintf(
-            'UPDATE %1$s SET category_slug = COALESCE('
-            . '(SELECT t.category FROM tag t WHERE t.id = %1$s.category_id), '
-            . '(SELECT t.category FROM event_tag et INNER JOIN tag t ON t.id = et.tag_id WHERE et.event_id = %1$s.id AND t.category IS NOT NULL GROUP BY t.category ORDER BY COUNT(*) DESC, CASE t.category %2$s END LIMIT 1)'
-            . ') WHERE %1$s.id > :after AND %1$s.id <= :upTo AND (%1$s.from_data IS NOT NULL OR %1$s.category_slug IS NULL)%3$s',
+            'SELECT e.id, e.category_slug AS stored, COALESCE('
+            . 's.category, '
+            . '(SELECT t.category FROM event_tag et INNER JOIN tag t ON t.id = et.tag_id WHERE et.event_id = e.id AND t.category IS NOT NULL GROUP BY t.category ORDER BY COUNT(*) DESC, CASE t.category %2$s END LIMIT 1)'
+            . ') AS tags, e.name, e.type, COALESCE(p.name, e.place_name) AS venue, s.name AS source'
+            . ' FROM %1$s e LEFT JOIN tag s ON s.id = e.category_id LEFT JOIN place p ON p.id = e.place_id'
+            . ' WHERE e.id > :after AND e.id <= :upTo AND (e.from_data IS NOT NULL OR e.category_slug IS NULL)%3$s',
             $event,
             $order,
-            $upcomingOnly ? \sprintf(' AND %s.end_date >= :today', $event) : '',
+            $upcomingOnly ? ' AND e.end_date >= :today' : '',
         );
         $parameters = ['after' => $afterId, 'upTo' => $upToId];
         if ($upcomingOnly) {
             $parameters['today'] = new DateTimeImmutable()->format('Y-m-d');
         }
 
-        return (int) $connection->executeStatement($sql, $parameters);
+        return array_map(static fn (array $row): array => [
+            'id' => (int) $row['id'],
+            'stored' => null === $row['stored'] ? null : (string) $row['stored'],
+            'tags' => null === $row['tags'] ? null : (string) $row['tags'],
+            'name' => null === $row['name'] ? null : (string) $row['name'],
+            'type' => null === $row['type'] ? null : (string) $row['type'],
+            'venue' => null === $row['venue'] ? null : (string) $row['venue'],
+            'source' => null === $row['source'] ? null : (string) $row['source'],
+        ], $connection->fetchAllAssociative($sql, $parameters));
+    }
+
+    /**
+     * @param list<int> $ids
+     *
+     * @return array<int, list<string>> the names of the themes of these events, by id (the events without any left out)
+     */
+    public function findThemeNamesOf(array $ids): array
+    {
+        $names = [];
+        foreach (array_chunk($ids, 10_000) as $chunk) {
+            $rows = $this->getEntityManager()->getConnection()->fetchAllAssociative(
+                'SELECT et.event_id, t.name FROM event_tag et INNER JOIN tag t ON t.id = et.tag_id WHERE et.event_id IN (:ids)',
+                ['ids' => $chunk],
+                ['ids' => ArrayParameterType::INTEGER],
+            );
+            foreach ($rows as $row) {
+                $names[(int) $row['event_id']][] = (string) $row['name'];
+            }
+        }
+
+        return $names;
+    }
+
+    /**
+     * Sets these events' category by SQL: no listener, no re-index (EventCategorizer asks for it).
+     *
+     * @param list<int> $ids
+     */
+    public function setCategory(array $ids, ?Category $category): void
+    {
+        $connection = $this->getEntityManager()->getConnection();
+        foreach (array_chunk($ids, 10_000) as $chunk) {
+            $connection->executeStatement(
+                \sprintf('UPDATE %s SET category_slug = :category WHERE id IN (:ids)', $connection->quoteSingleIdentifier('event')),
+                ['category' => $category?->value, 'ids' => $chunk],
+                ['ids' => ArrayParameterType::INTEGER],
+            );
+        }
+    }
+
+    /**
+     * @return list<int> the events of these ids with a category
+     */
+    public function findCategorizedIds(int $afterId, int $upToId): array
+    {
+        return array_map(intval(...), $this->getEntityManager()->getConnection()->fetchFirstColumn(
+            \sprintf('SELECT id FROM %s WHERE id > :after AND id <= :upTo AND category_slug IS NOT NULL', $this->getEntityManager()->getConnection()->quoteSingleIdentifier('event')),
+            ['after' => $afterId, 'upTo' => $upToId],
+        ));
     }
 
     /**

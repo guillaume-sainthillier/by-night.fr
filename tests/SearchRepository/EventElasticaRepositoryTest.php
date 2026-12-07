@@ -14,6 +14,7 @@ use App\App\Location;
 use App\Entity\City;
 use App\Entity\Country;
 use App\Enum\AgendaType;
+use App\Enum\Category;
 use App\Enum\PricePreset;
 use App\Search\DateRange;
 use App\Search\DuplicateSearch;
@@ -113,6 +114,17 @@ final class EventElasticaRepositoryTest extends TestCase
     public function testATypePageListsTheEventsStoredInItsType(): void
     {
         self::assertEquals(['term' => ['agendaTypes' => 'concert']], $this->typeFilterOf(AgendaType::Concert));
+    }
+
+    /**
+     * The API's category: a term on the category stored on the event, a filter that scores nothing.
+     */
+    public function testACategoryListsTheEventsOfThatCategory(): void
+    {
+        $bool = $this->repository->createSearchQuery(new SearchEvent()->setCategory(Category::Market))->toArray()['query']['bool'];
+
+        self::assertContainsEquals(['term' => ['categorySlug' => 'marche']], $bool['filter']);
+        self::assertArrayNotHasKey('must', $bool);
     }
 
     /**

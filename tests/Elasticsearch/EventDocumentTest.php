@@ -14,6 +14,7 @@ use App\Entity\Country;
 use App\Entity\Event;
 use App\Entity\EventTimesheet;
 use App\Entity\Place;
+use App\Enum\Category;
 use App\Tests\AppKernelTestCase;
 use DateTimeImmutable;
 use FOS\ElasticaBundle\Serializer\Callback;
@@ -93,6 +94,17 @@ final class EventDocumentTest extends AppKernelTestCase
         self::assertSame(new DateTimeImmutable('-1 day')->format('Y-m-d'), $sessions[$limit - 1]['startAt'], 'The last ones once all are over');
     }
 
+    public function testTheCategoryIsIndexedByItsSlug(): void
+    {
+        $event = new Event();
+        $event->setCategory(Category::Market);
+
+        $document = $this->normalizer()->normalize($event, null, self::GROUPS);
+
+        self::assertIsArray($document);
+        self::assertSame('marche', $document['categorySlug']);
+    }
+
     /**
      * The agenda filters on the lowest price, read from the prices when they are set: an import, a member's form and the
      * admin all set them.
@@ -128,7 +140,7 @@ final class EventDocumentTest extends AppKernelTestCase
         $document = json_decode($callback->serialize($event), true);
 
         self::assertIsArray($document);
-        foreach (['description', 'category', 'place', 'placeName', 'placeCity', 'type'] as $field) {
+        foreach (['description', 'category', 'categorySlug', 'place', 'placeName', 'placeCity', 'type'] as $field) {
             self::assertArrayHasKey($field, $document, \sprintf('"%s" must be sent so the update clears it', $field));
             self::assertNull($document[$field]);
         }

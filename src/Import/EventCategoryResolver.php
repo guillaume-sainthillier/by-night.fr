@@ -17,13 +17,19 @@ use App\Enum\Category;
 /**
  * What an event is, from its tags as the back office maps them (Tag::$category): its source's category when that tag
  * is mapped ("Concerts live" → Concert), else the category most of its themes are mapped to, the first in the enum's
- * order between equals. None when no tag is mapped ("En ville", "Brunch").
+ * order between equals. When no tag is mapped ("En ville", "Brunch"), the category its words name (CategoryGuesser),
+ * if any.
  *
- * EventRepository::categorize() writes the same rule by SQL, for the nightly pass that follows the back office's
- * mapping changes: the two must agree (EventCategoryResolverTest).
+ * EventCategorizer applies the same rule each night, for the back office's mapping changes: EventRepository's SQL for
+ * the tags, then the guess. The two must agree (EventCategoryResolverTest).
  */
 final readonly class EventCategoryResolver
 {
+    public function __construct(
+        private CategoryGuesser $guesser,
+    ) {
+    }
+
     /**
      * @param iterable<Tag> $themes
      */
@@ -55,7 +61,8 @@ final readonly class EventCategoryResolver
     }
 
     /**
-     * Its member's choice when it is a member's event and they chose one (or kept the one given), else its tags'.
+     * Its member's choice when it is a member's event and they chose one (or kept the one given), else its tags', else
+     * its words'.
      */
     public function categoryOf(Event $event, ?Category $chosen): ?Category
     {
@@ -63,6 +70,18 @@ final readonly class EventCategoryResolver
             return $chosen;
         }
 
-        return $this->resolve($event->getSourceCategory(), $event->getThemes());
+        $category = $this->resolve($event->getSourceCategory(), $event->getThemes());
+        if (null !== $category) {
+            return $category;
+        }
+
+        $tagNames = [];
+        foreach ([$event->getSourceCategory(), ...$event->getThemes()] as $tag) {
+            if (null !== $tag?->getName()) {
+                $tagNames[] = $tag->getName();
+            }
+        }
+
+        return $this->guesser->guess($event->getName(), $event->getType(), $tagNames, $event->getPlace()?->getName() ?? $event->getPlaceName());
     }
 }

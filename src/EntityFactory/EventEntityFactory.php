@@ -116,9 +116,6 @@ final readonly class EventEntityFactory implements EntityFactoryInterface
         // Smart sync for themes
         $this->syncThemes($entity, $dto);
 
-        // What the event is: its member's choice, else what its tags are mapped to
-        $entity->setCategory($this->categoryResolver->categoryOf($entity, $dto->chosenCategory));
-
         $entity->setName($dto->name);
         $entity->setType($dto->type);
         $entity->setDescription($dto->description);
@@ -159,6 +156,10 @@ final readonly class EventEntityFactory implements EntityFactoryInterface
             $entity->setPlace($placeEntity);
             $entity->setPlaceCountry($placeEntity?->getCountry());
         }
+
+        // What the event is: its member's choice, else what its tags are mapped to, else what its words name (its name,
+        // its type, its venue left out): once they are all set
+        $entity->setCategory($this->categoryResolver->categoryOf($entity, $dto->chosenCategory));
 
         return $entity;
     }
