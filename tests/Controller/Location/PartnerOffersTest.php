@@ -117,6 +117,29 @@ final class PartnerOffersTest extends AppWebTestCase
         self::assertStringContainsString(EventPageCache::PARTNER_OFFERS_TAG, (string) $client->getResponse()->headers->get('Cache-Tag'));
     }
 
+    public function testAnEventBookedOnAPartnersSiteGoesThroughItsTrackedLinkAndShowsTheOtherOffers(): void
+    {
+        $client = self::createClient();
+        $venue = $this->createVenue();
+        PartnerOfferFactory::createOne([
+            'name' => "Cité de l'espace",
+            'url' => 'https://action.metaffiliation.com/trk.php?mclic=P7',
+            'hosts' => ['cite-espace.com'],
+            'places' => [$venue],
+        ]);
+        PartnerOfferFactory::createOne(['name' => 'Toulouse Croisières', 'cities' => [$venue->getCity()]]);
+        $event = $this->createEvent($venue, ['ticketUrl' => 'https://billetterie.cite-espace.com/nuit']);
+
+        $client->request('GET', $this->getEventUrl($event));
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('#event-tickets a[href="https://action.metaffiliation.com/trk.php?mclic=P7&redir=https%3A%2F%2Fbilletterie.cite-espace.com%2Fnuit"][rel="sponsored"][data-analytics-seller="Cité de l\'espace"]');
+        self::assertSelectorTextContains('#event-tickets', 'Lien affilié');
+        // Its booking button already leads there
+        self::assertSelectorTextSame('#la-selection .card-title', 'Toulouse Croisières');
+        self::assertStringContainsString(EventPageCache::PARTNER_OFFERS_TAG, (string) $client->getResponse()->headers->get('Cache-Tag'));
+    }
+
     public function testAnEventPageWithoutOffersIsNotPurgedWithThem(): void
     {
         $client = self::createClient();
@@ -136,9 +159,12 @@ final class PartnerOffersTest extends AppWebTestCase
         return PlaceFactory::createOne(['name' => "Cité de l'espace", 'city' => $toulouse, 'country' => $toulouse->getCountry()]);
     }
 
-    private function createEvent(Place $venue): Event
+    /**
+     * @param array<string, mixed> $attributes
+     */
+    private function createEvent(Place $venue, array $attributes = []): Event
     {
-        return EventFactory::new()->withDates(new DateTimeImmutable('tomorrow'))->create(['name' => 'Nuit des étoiles', 'place' => $venue]);
+        return EventFactory::new()->withDates(new DateTimeImmutable('tomorrow'))->create(['name' => 'Nuit des étoiles', 'place' => $venue, ...$attributes]);
     }
 
     private function getEventUrl(Event $event): string

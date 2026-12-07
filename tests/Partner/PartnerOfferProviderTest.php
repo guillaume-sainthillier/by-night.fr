@@ -92,6 +92,28 @@ final class PartnerOfferProviderTest extends AppKernelTestCase
         self::assertSame(['Nausicaá'], $this->getNames($this->getProvider()->getForEvent($event)));
     }
 
+    public function testAnEventBookedThroughAPartnerShowsTheOthers(): void
+    {
+        $boulogne = $this->createBoulogne();
+        $nausicaa = PlaceFactory::createOne(['name' => 'Nausicaá', 'city' => $boulogne, 'country' => $boulogne->getCountry()]);
+        PartnerOfferFactory::createOne(['name' => 'Nausicaá', 'places' => [$nausicaa], 'hosts' => ['nausicaa.fr']]);
+        PartnerOfferFactory::createOne(['name' => "Côte d'Opale Tours", 'cities' => [$boulogne]]);
+        $event = EventFactory::createOne(['place' => $nausicaa]);
+
+        self::assertSame(["Côte d'Opale Tours"], $this->getNames($this->getProvider()->getForEvent($event, ['https://www.nausicaa.fr/fr'])));
+    }
+
+    public function testALinkBelongsToThePartnerOfItsSiteTheHigherPriorityFirst(): void
+    {
+        PartnerOfferFactory::createOne(['name' => 'Nausicaá', 'hosts' => ['nausicaa.fr']]);
+        PartnerOfferFactory::createOne(['name' => 'Nausicaá, Noël', 'hosts' => ['nausicaa.fr'], 'priority' => 5]);
+        PartnerOfferFactory::createOne(['name' => 'Paused', 'hosts' => ['tootbus.com'], 'enabled' => false]);
+
+        self::assertSame('Nausicaá, Noël', $this->getProvider()->getOwner('https://billetterie.nausicaa.fr/')?->getName());
+        self::assertNull($this->getProvider()->getOwner('https://www.tootbus.com/fr/paris'));
+        self::assertNull($this->getProvider()->getOwner('https://www.example.org/'));
+    }
+
     public function testAnOfferSwitchedOffOrOutOfItsDatesIsShownNowhere(): void
     {
         PartnerOfferFactory::createOne(['name' => 'Paused', 'cities' => [$this->paris], 'enabled' => false]);

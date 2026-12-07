@@ -21,7 +21,8 @@ use Symfony\Contracts\Service\ResetInterface;
 
 /**
  * The partner offers a page shows: those of its venue first, then those of its city, of the cities around within their
- * radius, and of its country; the higher priority first among the same rank.
+ * radius, and of its country; the higher priority first among the same rank. An event booked through a partner
+ * (getOwner(), EventTicketOffers) leaves that partner out: its booking button already leads there.
  *
  * The offers are a few dozen rows, loaded once per request and matched here rather than in SQL.
  */
@@ -70,24 +71,48 @@ final class PartnerOfferProvider implements ResetInterface
     }
 
     /**
-     * Those of its venue: an event without one has no city to match either.
+     * Those of its venue, but the partners it is booked through: an event without a venue has no city to match either.
+     *
+     * @param list<string> $bookingUrls the links its booking buttons lead to, before the partners' tracking
      *
      * @return list<PartnerOffer>
      */
-    public function getForEvent(Event $event, int $limit = self::DEFAULT_LIMIT): array
+    public function getForEvent(Event $event, array $bookingUrls = [], int $limit = self::DEFAULT_LIMIT): array
     {
         $place = $event->getPlace();
+        if (null === $place) {
+            return [];
+        }
 
-        return null === $place ? [] : $this->getForPlace($place, $limit);
+        $excluded = array_values(array_filter(array_map($this->getOwner(...), $bookingUrls)));
+
+        return $this->match($place->getCity(), $place->getCountry() ?? $place->getCity()?->getCountry(), $place, $limit, $excluded);
     }
 
     /**
+     * The partner whose own site the link is on, if one shown today has it among its hosts; the higher priority first.
+     */
+    public function getOwner(string $url): ?PartnerOffer
+    {
+        $owners = array_filter($this->getShownOffers(), static fn (PartnerOffer $offer): bool => $offer->owns($url));
+        usort($owners, static fn (PartnerOffer $a, PartnerOffer $b): int => [-$a->getPriority(), (string) $a->getName()] <=> [-$b->getPriority(), (string) $b->getName()]);
+
+        return $owners[0] ?? null;
+    }
+
+    /**
+     * @param list<PartnerOffer> $excluded
+     *
      * @return list<PartnerOffer>
      */
-    private function match(?City $city, ?Country $country, ?Place $place, int $limit): array
+    private function match(?City $city, ?Country $country, ?Place $place, int $limit, array $excluded = []): array
     {
         $ranked = [];
         foreach ($this->getShownOffers() as $offer) {
+            if (\in_array($offer, $excluded, true)) {
+                continue;
+            }
+
             $rank = $this->getRank($offer, $city, $country, $place);
             if (null !== $rank) {
                 $ranked[] = ['offer' => $offer, 'rank' => $rank];

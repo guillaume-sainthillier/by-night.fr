@@ -24,6 +24,7 @@ use App\Repository\CommentRepository;
 use App\Repository\UserRepository;
 use App\Security\Voter\EventVoter;
 use App\Ticketing\EventTicketOffers;
+use App\Ticketing\TicketOffer;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\Cache;
 use Symfony\Component\Routing\Attribute\Route;
@@ -82,7 +83,9 @@ final class EventController extends BaseController
             ]);
         }
 
-        $partnerOffers = $partnerOfferProvider->getForEvent($event);
+        $ticketOffers = $eventTicketOffers->forEvent($event);
+        $partnerPages = array_values(array_filter(array_map(static fn (TicketOffer $offer): ?string => $offer->partnerPage, $ticketOffers)));
+        $partnerOffers = $partnerOfferProvider->getForEvent($event, $partnerPages);
         $renderData = [
             'location' => $location,
             'event' => $event,
@@ -99,11 +102,12 @@ final class EventController extends BaseController
             'commentForm' => $commentForm,
             'nextEventsData' => $nextEventsData,
             // Where to book, cheapest first
-            'ticketOffers' => $eventTicketOffers->forEvent($event),
+            'ticketOffers' => $ticketOffers,
             // What else to do around, from the affiliate partners that sell no dated event
             'partnerOffers' => $partnerOffers,
         ];
 
-        return $eventPageCache->applyTo($this->render('location/event/index.html.twig', $renderData), $event, [] !== $partnerOffers);
+        // A partner's offer shown, or booked through: purged when an offer changes
+        return $eventPageCache->applyTo($this->render('location/event/index.html.twig', $renderData), $event, [] !== $partnerOffers || [] !== $partnerPages);
     }
 }

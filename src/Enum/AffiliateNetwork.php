@@ -27,4 +27,17 @@ enum AffiliateNetwork: string
             self::Impact => 'Impact',
         };
     }
+
+    /**
+     * The query parameter of its tracked links naming the page to land on (its deeplinks): Kwanko's trk.php
+     * "redir", Awin's cread.php "ued", Impact's "u".
+     */
+    public function getDeeplinkParameter(): string
+    {
+        return match ($this) {
+            self::Awin => 'ued',
+            self::Kwanko => 'redir',
+            self::Impact => 'u',
+        };
+    }
 }

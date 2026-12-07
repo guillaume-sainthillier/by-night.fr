@@ -18,6 +18,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminRoute;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Filters;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
+use EasyCorp\Bundle\EasyAdminBundle\Field\ArrayField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\AssociationField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\BooleanField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\ChoiceField;
@@ -81,9 +82,11 @@ final class PartnerOfferCrudController extends AbstractCrudController
             ->setHelp("L'identifiant du programme chez le réseau (Kwanko « P80209 »), pour s'y retrouver.");
         $url = UrlField::new('url', 'Lien')
             ->setHelp('Le lien tracké ou le deeplink, tel que le réseau le donne (Kwanko : Supports › Lien texte ou Deeplink).');
+        $hosts = ArrayField::new('hosts', 'Domaines du partenaire')
+            ->setHelp("Facultatif : « nausicaa.fr ». Un événement dont la billetterie ou le site est sur l'un d'eux se réserve par le lien tracké, vers la même page (le paramètre de redirection du réseau), signalé « Lien affilié ».");
 
         $reachPanel = FormField::addFieldset('Où la montrer')
-            ->setHelp("D'abord sur les pages des lieux qu'elle est, puis dans ses villes, dans les villes à moins du rayon de l'une d'elles, enfin dans tout le pays.");
+            ->setHelp("D'abord sur les pages des lieux qu'elle est, puis dans ses villes, dans les villes à moins du rayon de l'une d'elles, enfin dans tout le pays. Jamais sur un événement qui se réserve déjà chez elle.");
         $places = AssociationField::new('places', 'Lieux')
             ->setCrudController(PlaceCrudController::class)
             ->autocomplete()
@@ -121,6 +124,7 @@ final class PartnerOfferCrudController extends AbstractCrudController
             $network,
             $programId,
             $url,
+            $hosts,
             $reachPanel,
             $places,
             $cities,
