@@ -18,7 +18,7 @@ use Symfony\Component\Serializer\Attribute\Groups;
 
 #[ORM\Index(name: 'zip_city_postal_code_name_idx', columns: ['country_id', 'postal_code', 'name'])]
 #[ORM\Entity(repositoryClass: ZipCityRepository::class)]
-class ZipCity
+final class ZipCity
 {
     #[ORM\Column(type: Types::INTEGER)]
     #[ORM\Id]
@@ -108,7 +108,7 @@ class ZipCity
         return $this;
     }
 
-    public function getLatitude(): ?float
+    public function getLatitude(): float
     {
         return $this->latitude;
     }
@@ -120,7 +120,7 @@ class ZipCity
         return $this;
     }
 
-    public function getLongitude(): ?float
+    public function getLongitude(): float
     {
         return $this->longitude;
     }

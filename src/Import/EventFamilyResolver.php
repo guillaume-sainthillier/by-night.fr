@@ -598,7 +598,7 @@ final readonly class EventFamilyResolver
             }
         }
 
-        if (null === $start || null === $end) {
+        if (null === $start) {
             return;
         }
 

@@ -26,7 +26,7 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Entity(repositoryClass: CrossSourceLinkRepository::class)]
 #[ORM\UniqueConstraint(name: 'cross_source_link_pair_unique', columns: ['event_id', 'linked_event_id'])]
 #[ORM\Index(name: 'cross_source_link_linked_event_idx', columns: ['linked_event_id'])]
-class CrossSourceLink
+final class CrossSourceLink
 {
     use EntityIdentityTrait;
 

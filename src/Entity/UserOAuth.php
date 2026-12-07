@@ -13,6 +13,6 @@ namespace App\Entity;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity]
-class UserOAuth extends OAuth
+final class UserOAuth extends OAuth
 {
 }

@@ -20,7 +20,7 @@ use Doctrine\ORM\Mapping as ORM;
  */
 #[ORM\Entity]
 #[ORM\Index(name: 'place_legacy_slug_slug_idx', columns: ['slug'])]
-class PlaceLegacySlug
+final class PlaceLegacySlug
 {
     use EntityIdentityTrait;
 

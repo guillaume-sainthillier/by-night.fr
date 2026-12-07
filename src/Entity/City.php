@@ -36,10 +36,10 @@ use Vich\UploaderBundle\Mapping\Attribute as Vich;
  */
 #[Vich\Uploadable]
 #[ORM\Entity(repositoryClass: CityRepository::class)]
-class City extends AdminZone implements InternalIdentifiableInterface, PrefixableObjectKeyInterface
+final class City extends AdminZone implements InternalIdentifiableInterface, PrefixableObjectKeyInterface
 {
     /** The prefix of this entity's keys and of its DTO's, see ObjectKey */
-    final public const string KEY_PREFIX = 'city';
+    public const string KEY_PREFIX = 'city';
 
     #[ORM\ManyToOne(targetEntity: AdminZone::class)]
     #[Groups(['elasticsearch:city:details'])]

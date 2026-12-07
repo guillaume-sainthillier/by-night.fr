@@ -25,7 +25,7 @@ use Stringable;
 #[ORM\Entity(repositoryClass: PlaceNameSlugRepository::class)]
 #[ORM\Index(name: 'place_name_slug_city_idx', columns: ['city_id', 'slug'])]
 #[ORM\Index(name: 'place_name_slug_country_idx', columns: ['country_id', 'slug'])]
-class PlaceNameSlug implements Stringable
+final class PlaceNameSlug implements Stringable
 {
     use EntityIdentityTrait;
 

@@ -76,7 +76,28 @@ final readonly class Cleaner
             $this->cleanEventTimesheet($timesheet);
         }
 
+        $this->dropFarSessions($dto);
         $this->cleanEventTimes($dto);
+    }
+
+    /**
+     * The sessions starting past the horizon (SessionHorizon) go, and the event ends with the last one kept.
+     */
+    private function dropFarSessions(EventDto $dto): void
+    {
+        $days = array_filter(array_map(static fn (EventTimesheetDto $timesheet): ?string => $timesheet->startAt?->format('Y-m-d'), $dto->timesheets));
+        if ([] === $days) {
+            return;
+        }
+
+        $horizon = SessionHorizon::of(new DateTimeImmutable(min($days)));
+        $kept = array_values(array_filter($dto->timesheets, static fn (EventTimesheetDto $timesheet): bool => null === $timesheet->startAt || $timesheet->startAt->format('Y-m-d') <= $horizon));
+        if (\count($kept) === \count($dto->timesheets)) {
+            return;
+        }
+
+        $dto->timesheets = $kept;
+        $dto->endDate = max(array_filter(array_map(static fn (EventTimesheetDto $timesheet): ?DateTimeImmutable => $timesheet->endAt ?? $timesheet->startAt, $kept)));
     }
 
     /**

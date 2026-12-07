@@ -28,7 +28,7 @@ use Vich\UploaderBundle\Mapping\Attribute as Vich;
 #[ORM\Entity(repositoryClass: PageRepository::class)]
 #[ORM\Table(name: 'page')]
 #[ORM\UniqueConstraint(name: 'page_slug_unique', columns: ['slug'])]
-class Page implements Stringable
+final class Page implements Stringable
 {
     use EntityIdentityTrait;
     use EntityTimestampableTrait;

@@ -24,7 +24,7 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Entity(repositoryClass: EventVisitStatRepository::class)]
 #[ORM\UniqueConstraint(name: 'event_visit_stat_unique', columns: ['event_id', 'day'])]
 #[ORM\Index(name: 'event_visit_stat_day_idx', columns: ['day'])]
-class EventVisitStat
+final class EventVisitStat
 {
     use EntityIdentityTrait;
 
