@@ -12,6 +12,7 @@ namespace App\Controller\Location;
 
 use App\App\AppContext;
 use App\App\Location;
+use App\Cdn\AgendaPageCache;
 use App\Controller\AbstractController as BaseController;
 use App\Entity\Event;
 use App\Entity\Place;
@@ -53,7 +54,8 @@ final class AgendaController extends BaseController
     /** The busiest categories of the filters under each type */
     private const int TYPE_CATEGORIES = 4;
 
-    // Shared by the CDN for visitors only (SharedCacheListener); never by a browser, which would keep it after a login
+    // Shared by the CDN for visitors only (SharedCacheListener); never by a browser, which would keep it after a login.
+    // The redirects for 10 minutes; the page until midnight, purged by tag (AgendaPageCache)
     #[Cache(maxage: 0, smaxage: 600, public: true, staleWhileRevalidate: 600, staleIfError: 86400)]
     #[Route(path: '/{page<%patterns.page%>}', name: 'app_location_index', options: ['expose' => true], methods: ['GET'])]
     #[Route(path: '/{dateSlug}/{page<%patterns.page%>}', name: 'app_agenda_by_date', requirements: ['dateSlug' => new DatePageSlugRequirement()], methods: ['GET'])]
@@ -73,6 +75,7 @@ final class AgendaController extends BaseController
         LocationPortalProvider $locationPortalProvider,
         DatePageIndexingPolicy $datePageIndexingPolicy,
         TagPageIndexingPolicy $tagPageIndexingPolicy,
+        AgendaPageCache $agendaPageCache,
         int $page = 1,
         ?string $typeSlug = null,
         ?string $placeSlug = null,
@@ -164,7 +167,7 @@ final class AgendaController extends BaseController
 
         $facets = $isValid ? $agendaFacetsLoader->load($search, $sections, self::PLACES, self::TYPE_CATEGORIES) : new AgendaFacets();
 
-        return $this->render('location/agenda/index.html.twig', [
+        return $agendaPageCache->applyTo($this->render('location/agenda/index.html.twig', [
             'location' => $location,
             'placeName' => $place?->getName(),
             'placeSlug' => $place?->getSlug(),
@@ -192,7 +195,7 @@ final class AgendaController extends BaseController
             'form' => $form,
             // The first page of the location also introduces it: its busiest cities, and its neighbours
             'portal' => $isLocationPage && 1 === $page ? $locationPortalProvider->getPortal($location) : null,
-        ]);
+        ]), $location, $search->getRange() ?? SearchEvent::DEFAULT_RANGE);
     }
 
     /**

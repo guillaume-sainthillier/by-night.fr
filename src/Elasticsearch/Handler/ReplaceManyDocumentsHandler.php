@@ -24,6 +24,14 @@ final class ReplaceManyDocumentsHandler extends AbstractActionHandler
             return;
         }
 
+        // Where the agenda listed the event before: it may have moved to another venue
+        $purgesAgenda = $this->agendaPagePurger->handles($action->getIndexName());
+        $storedTags = $purgesAgenda ? $this->agendaPagePurger->storedTags($action->getEntityIds()) : [];
+
         $this->getPersister($action)->doReplaceMany($entities);
+
+        if ($purgesAgenda) {
+            $this->agendaPagePurger->purge($storedTags, $entities);
+        }
     }
 }

@@ -25,5 +25,9 @@ final class InsertManyDocumentsHandler extends AbstractActionHandler
         }
 
         $this->getPersister($action)->doInsertMany($entities);
+
+        if ($this->agendaPagePurger->handles($action->getIndexName())) {
+            $this->agendaPagePurger->purge([], $entities);
+        }
     }
 }

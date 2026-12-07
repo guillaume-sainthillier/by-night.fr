@@ -10,6 +10,7 @@
 
 namespace App\Tests\Controller\Location;
 
+use App\Cdn\AgendaPageCache;
 use App\Factory\CityFactory;
 use App\Factory\CountryFactory;
 use App\Factory\EventFactory;
@@ -239,6 +240,46 @@ final class LocationPageTest extends AppWebTestCase
 
         $client->request('GET', $agenda . '/3?term=jazz&when=this_weekend');
         self::assertResponseRedirects($url . '/3?term=jazz&when=this_weekend', Response::HTTP_MOVED_PERMANENTLY);
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function provideLocationTags(): iterable
+    {
+        yield 'country' => ['/france', 'agenda,agenda-country-fr'];
+        // Toulouse is (43.60, 1.44): the cells around it, 25 km away
+        yield 'city' => ['/toulouse', 'agenda,agenda-city-1,agenda-area-173_4,agenda-area-173_5,agenda-area-173_6,agenda-area-173_7,agenda-area-174_4,agenda-area-174_5,agenda-area-174_6,agenda-area-174_7,agenda-area-175_4,agenda-area-175_5,agenda-area-175_6,agenda-area-175_7'];
+    }
+
+    #[DataProvider('provideLocationTags')]
+    public function testTheAgendaStaysCachedUntilMidnightAndIsPurgedByTheEventsItMayList(string $url, string $tags): void
+    {
+        $client = self::createClient();
+        $this->stubAgendaSearch();
+        CityFactory::toulouse()->create();
+
+        $client->request('GET', $url);
+
+        self::assertResponseIsSuccessful();
+        self::assertResponseHeaderSame('Cache-Tag', $tags);
+        $agendaPageCache = self::getContainer()->get(AgendaPageCache::class);
+        self::assertInstanceOf(AgendaPageCache::class, $agendaPageCache);
+        self::assertEqualsWithDelta($agendaPageCache->sharedMaxAge(), $client->getResponse()->getMaxAge(), 2);
+    }
+
+    public function testARedirectOfTheAgendaStaysCachedTenMinutesWithoutTags(): void
+    {
+        $client = self::createClient();
+        $this->stubAgendaSearch();
+        CityFactory::toulouse()->create();
+
+        // A period has a single URL: its page
+        $client->request('GET', '/toulouse?when=this_weekend');
+
+        self::assertResponseRedirects('/toulouse/ce-week-end', Response::HTTP_MOVED_PERMANENTLY);
+        self::assertSame(600, $client->getResponse()->getMaxAge());
+        self::assertResponseNotHasHeader('Cache-Tag');
     }
 
     /**

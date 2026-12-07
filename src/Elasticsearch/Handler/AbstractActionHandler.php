@@ -10,6 +10,7 @@
 
 namespace App\Elasticsearch\Handler;
 
+use App\Elasticsearch\AgendaPagePurger;
 use App\Elasticsearch\AsyncObjectPersister;
 use App\Elasticsearch\Message\DocumentsAction;
 use Doctrine\ORM\EntityManagerInterface;
@@ -21,6 +22,7 @@ abstract class AbstractActionHandler
     public function __construct(
         protected PersisterRegistry $registry,
         protected EntityManagerInterface $entityManager,
+        protected AgendaPagePurger $agendaPagePurger,
     ) {
     }
 

@@ -18,7 +18,15 @@ final class DeleteManyDocumentsByIdentifiersHandler extends AbstractActionHandle
 {
     public function __invoke(DeleteManyDocumentsByIdentifiers $action): void
     {
+        // Where the agenda listed the events, read before their documents go
+        $purgesAgenda = $this->agendaPagePurger->handles($action->getIndexName());
+        $storedTags = $purgesAgenda ? $this->agendaPagePurger->storedTags($action->getDocumentIds()) : [];
+
         $persister = $this->getPersister($action);
         $persister->doDeleteManyByIdentifiers($action->getDocumentIds(), $action->getRouting());
+
+        if ($purgesAgenda) {
+            $this->agendaPagePurger->purge($storedTags, []);
+        }
     }
 }
