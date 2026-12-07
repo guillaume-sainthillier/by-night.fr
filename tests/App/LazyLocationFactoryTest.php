@@ -47,7 +47,7 @@ final class LazyLocationFactoryTest extends AppKernelTestCase
         self::assertInstanceOf(City::class, $city);
 
         $this->expectException(NotFoundHttpException::class);
-        $city->getName();
+        new ReflectionClass(City::class)->initializeLazyObject($city);
     }
 
     public function testACityIsResolvedRightAway(): void

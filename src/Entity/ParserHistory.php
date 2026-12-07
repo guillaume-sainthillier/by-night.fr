@@ -18,7 +18,7 @@ use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: ParserHistoryRepository::class)]
 #[ORM\HasLifecycleCallbacks]
-class ParserHistory
+final class ParserHistory
 {
     use EntityIdentityTrait;
 
@@ -66,7 +66,7 @@ class ParserHistory
         return $this->endDate->getTimestamp() - $this->startDate->getTimestamp();
     }
 
-    public function getStartDate(): ?DateTimeImmutable
+    public function getStartDate(): DateTimeImmutable
     {
         return $this->startDate;
     }
@@ -96,7 +96,7 @@ class ParserHistory
         return $this;
     }
 
-    public function getEndDate(): ?DateTimeImmutable
+    public function getEndDate(): DateTimeImmutable
     {
         return $this->endDate;
     }
@@ -108,7 +108,7 @@ class ParserHistory
         return $this;
     }
 
-    public function getNewEvents(): ?int
+    public function getNewEvents(): int
     {
         return $this->newEvents;
     }
@@ -120,7 +120,7 @@ class ParserHistory
         return $this;
     }
 
-    public function getUpdatedEvents(): ?int
+    public function getUpdatedEvents(): int
     {
         return $this->updatedEvents;
     }
@@ -132,7 +132,7 @@ class ParserHistory
         return $this;
     }
 
-    public function getExplorations(): ?int
+    public function getExplorations(): int
     {
         return $this->explorations;
     }

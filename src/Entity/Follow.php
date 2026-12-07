@@ -21,7 +21,7 @@ use LogicException;
 #[ORM\Entity(repositoryClass: FollowRepository::class)]
 #[ORM\UniqueConstraint(name: 'follow_publisher_unique', columns: ['user_id', 'publisher_id'])]
 #[ORM\UniqueConstraint(name: 'follow_place_unique', columns: ['user_id', 'place_id'])]
-class Follow
+final class Follow
 {
     use EntityIdentityTrait;
     use EntityTimestampableTrait;

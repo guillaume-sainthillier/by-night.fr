@@ -24,7 +24,7 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Entity(repositoryClass: CityAliasRepository::class)]
 #[ORM\Index(name: 'city_alias_name_key_idx', columns: ['name_key'])]
 #[ORM\UniqueConstraint(name: 'city_alias_city_name_key_unique', columns: ['city_id', 'name_key'])]
-class CityAlias
+final class CityAlias
 {
     use EntityIdentityTrait;
 

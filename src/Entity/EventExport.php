@@ -24,7 +24,7 @@ use Doctrine\ORM\Mapping as ORM;
  */
 #[ORM\Entity(repositoryClass: EventExportRepository::class)]
 #[ORM\Index(name: 'event_export_status_idx', columns: ['status', 'updated_at'])]
-class EventExport
+final class EventExport
 {
     use EntityIdentityTrait;
     use EntityTimestampableTrait;

@@ -21,7 +21,7 @@ use Doctrine\ORM\Mapping as ORM;
 use Stringable;
 
 #[ORM\Entity(repositoryClass: ContentRemovalRequestRepository::class)]
-class ContentRemovalRequest implements Stringable
+final class ContentRemovalRequest implements Stringable
 {
     use EntityIdentityTrait;
     use EntityTimestampableTrait;

@@ -34,12 +34,12 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[ORM\Index(name: 'place_city_upcoming_idx', columns: ['city_id', 'upcoming_events'])]
 #[ORM\Entity(repositoryClass: PlaceRepository::class)]
 #[ORM\HasLifecycleCallbacks]
-class Place implements Stringable, ExternalIdentifiablesInterface, InternalIdentifiableInterface, PrefixableObjectKeyInterface
+final class Place implements Stringable, ExternalIdentifiablesInterface, InternalIdentifiableInterface, PrefixableObjectKeyInterface
 {
     use EntityTimestampableTrait;
 
     /** The prefix of this entity's keys and of its DTO's, see ObjectKey */
-    final public const string KEY_PREFIX = 'place';
+    public const string KEY_PREFIX = 'place';
 
     #[ORM\Column(type: Types::INTEGER)]
     #[ORM\Id]

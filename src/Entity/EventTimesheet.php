@@ -25,7 +25,7 @@ use Symfony\Component\Serializer\Normalizer\DateTimeNormalizer;
 #[ORM\Index(name: 'event_timesheet_start_idx', columns: ['start_at'])]
 #[ORM\Index(name: 'event_timesheet_end_idx', columns: ['end_at'])]
 #[ORM\Index(name: 'event_timesheet_source_event_idx', columns: ['source_event_id'])]
-class EventTimesheet implements Stringable
+final class EventTimesheet implements Stringable
 {
     use EntityIdentityTrait;
     use EntityTimestampableTrait;

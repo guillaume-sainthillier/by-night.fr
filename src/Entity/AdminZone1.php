@@ -14,6 +14,6 @@ use App\Repository\AdminZone1Repository;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: AdminZone1Repository::class)]
-class AdminZone1 extends AdminZone
+final class AdminZone1 extends AdminZone
 {
 }

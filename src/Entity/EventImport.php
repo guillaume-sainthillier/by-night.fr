@@ -26,7 +26,7 @@ use Doctrine\ORM\Mapping as ORM;
  */
 #[ORM\Entity(repositoryClass: EventImportRepository::class)]
 #[ORM\Index(name: 'event_import_status_idx', columns: ['status', 'updated_at'])]
-class EventImport
+final class EventImport
 {
     use EntityIdentityTrait;
     use EntityTimestampableTrait;

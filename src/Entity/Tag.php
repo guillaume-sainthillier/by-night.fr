@@ -62,12 +62,12 @@ use Symfony\Component\Serializer\Attribute\Groups;
 #[ORM\UniqueConstraint(name: 'tag_name_unique', columns: ['name'])]
 #[ORM\Index(name: 'tag_match_key_idx', columns: ['match_key'])]
 #[UniqueEntity(fields: ['name'], message: 'Un tag existe déjà avec ce nom')]
-class Tag implements Stringable, InternalIdentifiableInterface, PrefixableObjectKeyInterface, DependencyObjectInterface, ConditionalUpdate
+final class Tag implements Stringable, InternalIdentifiableInterface, PrefixableObjectKeyInterface, DependencyObjectInterface, ConditionalUpdate
 {
     use EntityTimestampableTrait;
 
     /** The prefix of this entity's keys and of its DTO's, see ObjectKey */
-    final public const string KEY_PREFIX = 'tag';
+    public const string KEY_PREFIX = 'tag';
 
     #[ORM\Id]
     #[ORM\GeneratedValue]
