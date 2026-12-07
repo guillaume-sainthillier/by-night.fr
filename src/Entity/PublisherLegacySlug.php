@@ -19,7 +19,7 @@ use Doctrine\ORM\Mapping as ORM;
  * one's (see PublisherRemover). Gone with that publisher.
  */
 #[ORM\Entity(repositoryClass: PublisherLegacySlugRepository::class)]
-class PublisherLegacySlug
+final class PublisherLegacySlug
 {
     use EntityIdentityTrait;
 

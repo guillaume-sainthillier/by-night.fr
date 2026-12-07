@@ -22,7 +22,7 @@ use Doctrine\ORM\Mapping as ORM;
  */
 #[ORM\Entity(repositoryClass: DeletedPageRepository::class)]
 #[ORM\UniqueConstraint(name: 'deleted_page_unique', columns: ['kind', 'identifier'])]
-class DeletedPage
+final class DeletedPage
 {
     use EntityIdentityTrait;
 

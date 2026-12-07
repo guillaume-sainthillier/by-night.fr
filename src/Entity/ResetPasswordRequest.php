@@ -19,7 +19,7 @@ use SymfonyCasts\Bundle\ResetPassword\Model\ResetPasswordRequestInterface;
 use SymfonyCasts\Bundle\ResetPassword\Model\ResetPasswordRequestTrait;
 
 #[ORM\Entity(repositoryClass: ResetPasswordRequestRepository::class)]
-class ResetPasswordRequest implements ResetPasswordRequestInterface
+final class ResetPasswordRequest implements ResetPasswordRequestInterface
 {
     use EntityIdentityTrait;
     use ResetPasswordRequestTrait;

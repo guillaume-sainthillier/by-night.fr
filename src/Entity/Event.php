@@ -63,15 +63,15 @@ use Vich\UploaderBundle\Mapping\Attribute as Vich;
 #[ORM\Entity(repositoryClass: EventRepository::class)]
 #[ORM\Table(name: '`event`')]
 #[ORM\HasLifecycleCallbacks]
-class Event implements Stringable, ExternalIdentifiableInterface, InternalIdentifiableInterface, PrefixableObjectKeyInterface, ConditionalUpdate
+final class Event implements Stringable, ExternalIdentifiableInterface, InternalIdentifiableInterface, PrefixableObjectKeyInterface, ConditionalUpdate
 {
     use EntityTimestampableTrait;
 
     /** The prefix of this entity's keys and of its DTO's, see ObjectKey */
-    final public const string KEY_PREFIX = 'event';
+    public const string KEY_PREFIX = 'event';
 
     /** The characters an external reference holds */
-    final public const int EXTERNAL_REFERENCE_LENGTH = 100;
+    public const int EXTERNAL_REFERENCE_LENGTH = 100;
 
     /** The sessions its search document holds at most: Elasticsearch refuses a document of more than 10,000 nested objects */
     final public const int INDEXED_SESSIONS = 1000;
@@ -1420,7 +1420,7 @@ class Event implements Stringable, ExternalIdentifiableInterface, InternalIdenti
         return $this;
     }
 
-    public function getDraft(): ?bool
+    public function getDraft(): bool
     {
         return $this->draft;
     }
@@ -1432,7 +1432,7 @@ class Event implements Stringable, ExternalIdentifiableInterface, InternalIdenti
         return $this;
     }
 
-    public function getArchive(): ?bool
+    public function getArchive(): bool
     {
         return $this->archive;
     }
@@ -1642,12 +1642,12 @@ class Event implements Stringable, ExternalIdentifiableInterface, InternalIdenti
         return $this;
     }
 
-    public function isDraft(): ?bool
+    public function isDraft(): bool
     {
         return $this->draft;
     }
 
-    public function isArchive(): ?bool
+    public function isArchive(): bool
     {
         return $this->archive;
     }

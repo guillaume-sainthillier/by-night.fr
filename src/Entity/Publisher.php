@@ -31,7 +31,7 @@ use Vich\UploaderBundle\Mapping\Attribute as Vich;
  */
 #[ORM\Entity(repositoryClass: PublisherRepository::class)]
 #[Vich\Uploadable]
-class Publisher implements Stringable
+final class Publisher implements Stringable
 {
     use EntityIdentityTrait;
     use EntityTimestampableTrait;

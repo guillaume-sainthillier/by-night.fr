@@ -22,7 +22,7 @@ use Doctrine\ORM\Mapping as ORM;
  */
 #[ORM\Entity(repositoryClass: PublisherNewsDeliveryRepository::class)]
 #[ORM\UniqueConstraint(name: 'publisher_news_delivery_unique', columns: ['user_id', 'edition'])]
-class PublisherNewsDelivery
+final class PublisherNewsDelivery
 {
     use EntityIdentityTrait;
 
