@@ -11,6 +11,7 @@
 namespace App\Factory;
 
 use App\Entity\Tag;
+use Zenstruck\Foundry\Object\Instantiator;
 use Zenstruck\Foundry\Persistence\PersistentObjectFactory;
 
 /**
@@ -28,5 +29,11 @@ final class TagFactory extends PersistentObjectFactory
         return [
             'name' => self::faker()->unique()->word(),
         ];
+    }
+
+    protected function initialize(): static
+    {
+        // Counted nightly (UpcomingEventCounter), without a setter: a test sets it as the count would
+        return $this->instantiateWith(Instantiator::withConstructor()->alwaysForce('upcomingEvents'));
     }
 }
