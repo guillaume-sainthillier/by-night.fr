@@ -63,6 +63,37 @@ final class EventDocumentTest extends AppKernelTestCase
     }
 
     /**
+     * Elasticsearch refuses a document of more than 10,000 nested objects: past INDEXED_SESSIONS, the document holds the
+     * first ones still to come, or the last ones once fewer are left.
+     */
+    public function testTheSessionsIndexedAreCappedFromTheFirstToCome(): void
+    {
+        $limit = Event::INDEXED_SESSIONS;
+        $event = new Event();
+        $event->setName('Visite guidée');
+        for ($day = -10; $day < $limit + 5; ++$day) {
+            $event->addTimesheet($this->sessionOn(\sprintf('%+d days', $day)));
+        }
+
+        $sessions = $this->normalizer()->normalize($event, null, self::GROUPS)['sessions'] ?? null;
+
+        self::assertIsArray($sessions);
+        self::assertCount($limit, $sessions);
+        self::assertSame(new DateTimeImmutable('today')->format('Y-m-d'), $sessions[0]['startAt']);
+
+        $over = new Event();
+        $over->setName('Visite guidée');
+        for ($day = 1; $day <= $limit + 5; ++$day) {
+            $over->addTimesheet($this->sessionOn(\sprintf('-%d days', $day)));
+        }
+
+        $sessions = $this->normalizer()->normalize($over, null, self::GROUPS)['sessions'] ?? null;
+        self::assertIsArray($sessions);
+        self::assertCount($limit, $sessions);
+        self::assertSame(new DateTimeImmutable('-1 day')->format('Y-m-d'), $sessions[$limit - 1]['startAt'], 'The last ones once all are over');
+    }
+
+    /**
      * The agenda filters on the lowest price, read from the prices when they are set: an import, a member's form and the
      * admin all set them.
      */

@@ -17,6 +17,7 @@ use App\Dto\PlaceDto;
 use App\Dto\TagDto;
 use App\Import\Cleaner;
 use App\Import\EventContentHasher;
+use App\Import\SessionHorizon;
 use App\Tests\AppKernelTestCase;
 use DateTimeImmutable;
 use Override;
@@ -537,6 +538,61 @@ final class CleanerTest extends AppKernelTestCase
 
         self::assertEquals(255, \strlen((string) $dto->timesheets[0]->hours));
         self::assertNull($dto->timesheets[1]->hours);
+    }
+
+    /**
+     * A producer repeating its schedule until 2100: the sessions past the 31st of December three years from now go, and
+     * the event ends with the last one kept.
+     */
+    public function testTheSessionsPastTheHorizonGo(): void
+    {
+        $horizon = (int) date('Y') + SessionHorizon::YEARS;
+        $dto = new EventDto();
+        $dto->startDate = new DateTimeImmutable('today');
+        $dto->endDate = new DateTimeImmutable('2100-12-31');
+        $dto->timesheets = [
+            $this->session('2100-12-30', '20:00', null),
+            $this->session(date('Y-m-d'), '20:00', null),
+            $this->session($horizon . '-12-31', '20:00', null),
+            $this->session(($horizon + 1) . '-01-01', '20:00', null),
+        ];
+
+        $this->cleaner->cleanEvent($dto);
+
+        self::assertSame([date('Y-m-d'), $horizon . '-12-31'], array_map(static fn (EventTimesheetDto $timesheet): ?string => $timesheet->startAt?->format('Y-m-d'), $dto->timesheets));
+        self::assertSame($horizon . '-12-31', $dto->endDate?->format('Y-m-d'));
+        self::assertSame(date('Y-m-d'), $dto->startDate->format('Y-m-d'));
+    }
+
+    /**
+     * An event announced years ahead keeps three years from its first session; a single period running until 2100 (a
+     * permanent exhibition) starts before the horizon and stays whole.
+     */
+    public function testTheHorizonFollowsALaterFirstSessionAndKeepsALongPeriod(): void
+    {
+        $first = (int) date('Y') + 5;
+        $later = new EventDto();
+        $later->timesheets = [$this->session($first . '-06-01', null, null), $this->session(($first + 3) . '-12-31', null, null), $this->session(($first + 4) . '-01-01', null, null)];
+        $permanent = new EventDto();
+        $permanent->timesheets = [$this->session(date('Y-m-d'), null, null)];
+        $permanent->timesheets[0]->endAt = new DateTimeImmutable('2100-12-31');
+        $permanent->endDate = new DateTimeImmutable('2100-12-31');
+
+        $this->cleaner->cleanEvent($later);
+        $this->cleaner->cleanEvent($permanent);
+
+        self::assertCount(2, $later->timesheets);
+        self::assertSame(($first + 3) . '-12-31', $later->endDate?->format('Y-m-d'));
+        self::assertCount(1, $permanent->timesheets);
+        self::assertSame('2100-12-31', $permanent->endDate->format('Y-m-d'));
+    }
+
+    public function testTheHorizonMovesOnceAYear(): void
+    {
+        self::assertSame('2029-12-31', SessionHorizon::of(new DateTimeImmutable('2020-03-01'), new DateTimeImmutable('2026-01-01')));
+        self::assertSame('2029-12-31', SessionHorizon::of(new DateTimeImmutable('2026-03-01'), new DateTimeImmutable('2026-12-31')));
+        self::assertSame('2030-12-31', SessionHorizon::of(new DateTimeImmutable('2026-03-01'), new DateTimeImmutable('2027-01-01')));
+        self::assertSame('2034-12-31', SessionHorizon::of(new DateTimeImmutable('2031-01-28'), new DateTimeImmutable('2026-12-07')));
     }
 
     private function session(string $day, ?string $start, ?string $end): EventTimesheetDto
