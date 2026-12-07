@@ -1779,7 +1779,7 @@ final class EventRepository extends ServiceEntityRepository implements DtoFindab
         $order = implode(' ', array_map(static fn (Category $category, int $i): string => \sprintf("WHEN '%s' THEN %d", $category->value, $i), Category::cases(), array_keys(Category::cases())));
 
         $sql = \sprintf(
-            'SELECT e.id, e.category_slug AS stored, COALESCE('
+            'SELECT e.id, e.category_slug AS current_category, COALESCE('
             . 's.category, '
             . '(SELECT t.category FROM event_tag et INNER JOIN tag t ON t.id = et.tag_id WHERE et.event_id = e.id AND t.category IS NOT NULL GROUP BY t.category ORDER BY COUNT(*) DESC, CASE t.category %2$s END LIMIT 1)'
             . ') AS tags, e.name, e.type, COALESCE(p.name, e.place_name) AS venue, s.name AS source'
@@ -1796,7 +1796,7 @@ final class EventRepository extends ServiceEntityRepository implements DtoFindab
 
         return array_map(static fn (array $row): array => [
             'id' => (int) $row['id'],
-            'stored' => null === $row['stored'] ? null : (string) $row['stored'],
+            'stored' => null === $row['current_category'] ? null : (string) $row['current_category'],
             'tags' => null === $row['tags'] ? null : (string) $row['tags'],
             'name' => null === $row['name'] ? null : (string) $row['name'],
             'type' => null === $row['type'] ? null : (string) $row['type'],
