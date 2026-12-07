@@ -348,7 +348,7 @@ final class CityRepository extends ServiceEntityRepository implements DtoFindabl
             ->select('c.slug AS citySlug, cat.id AS tagId, cat.slug AS tagSlug')
             ->join(Place::class, 'p', Join::ON, 'p.city = c')
             ->join(Event::class, 'e', Join::ON, 'e.place = p')
-            ->join('e.category', 'cat')
+            ->join('e.sourceCategory', 'cat')
             ->where('e.endDate >= :from')
             ->andWhere('e.duplicateOf IS NULL')
             ->andWhere('e.draft = false')

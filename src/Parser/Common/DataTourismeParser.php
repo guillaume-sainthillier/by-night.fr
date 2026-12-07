@@ -91,6 +91,28 @@ final class DataTourismeParser extends AbstractParser
     ];
 
     /**
+     * DATAtourisme's "spatial environment" themes: where the event takes place, not what it is. Listed first, the
+     * first theme of an event, its category, was "En ville" for 10,611 events of the last year and "Dans le village"
+     * for 7,881, the site's first categories ahead of "Musique". They stay themes. The labels of the thesaurus, as the
+     * API gives them in French (their keys: InTown, InTheVillage, InTheCountryside, CityOutskirts, Downtown…).
+     */
+    private const array SPATIAL_THEMES = [
+        'En ville',
+        'En centre ville',
+        'Périphérie de la ville',
+        'Dans le village',
+        'A la campagne',
+        'A la montagne',
+        'Au bord de la mer',
+        'En bord de fleuve ou rivière',
+        "Bord de lac ou de plan d'eau",
+        'En forêt',
+        'Dans le vignoble',
+        'Sur une exploitation agricole',
+        'Dans une zone piétonne',
+    ];
+
+    /**
      * An address line that names a way or an area rather than a venue: it starts with a
      * number, a way word ("rue", "av.", "allée"…) or a road number, or is just the town
      * centre. (*UCP) makes the word boundary Unicode-aware, so "Château" is not "ch.".
@@ -237,12 +259,24 @@ final class DataTourismeParser extends AbstractParser
             ?? $event->name;
         $event->type = implode(', ', $types);
 
-        // First theme becomes the main category, the rest become themes
-        if ([] !== $themes) {
-            $event->category = TagDto::fromString(array_shift($themes));
-            foreach ($themes as $theme) {
-                $event->themes[] = TagDto::fromString($theme);
+        // The first theme that says what the event is becomes its category, the others its themes: a place ("En
+        // ville", "Au bord de la mer") is never a category
+        $category = null;
+        foreach ($themes as $i => $theme) {
+            if (!\in_array($theme, self::SPATIAL_THEMES, true)) {
+                $category = $theme;
+                unset($themes[$i]);
+
+                break;
             }
+        }
+
+        if (null !== $category) {
+            $event->category = TagDto::fromString($category);
+        }
+
+        foreach ($themes as $theme) {
+            $event->themes[] = TagDto::fromString($theme);
         }
 
         $event->source = $this->string($data['uri'] ?? null);

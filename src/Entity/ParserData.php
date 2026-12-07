@@ -19,7 +19,7 @@ use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: ParserDataRepository::class)]
 #[ORM\UniqueConstraint(name: 'parser_data_external_id_unique', columns: ['external_id', 'external_origin'])]
-class ParserData
+final class ParserData
 {
     use EntityIdentityTrait;
 
@@ -87,7 +87,7 @@ class ParserData
         return $this;
     }
 
-    public function getReason(): ?int
+    public function getReason(): int
     {
         return $this->reason;
     }
@@ -99,7 +99,7 @@ class ParserData
         return $this;
     }
 
-    public function getFirewallVersion(): ?string
+    public function getFirewallVersion(): string
     {
         return $this->firewallVersion;
     }

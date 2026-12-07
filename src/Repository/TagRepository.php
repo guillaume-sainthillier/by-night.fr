@@ -100,7 +100,7 @@ class TagRepository extends ServiceEntityRepository implements DtoFindableReposi
      * The slug Gedmo gives a tag of this name (SluggableListener's default transliterator
      * and urlizer).
      */
-    public function slugify(string $name): string
+    private function slugify(string $name): string
     {
         return new AsciiSlugger()->slug(u($name)->ascii()->toString(), '-')->lower()->toString();
     }

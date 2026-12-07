@@ -27,5 +27,26 @@ Disallow: /*&dateRange
 Allow: /api/*when=
 Allow: /api/*price=
 
+# Meta's AI search indexer and OpenAI's training crawler fetch every size of every event picture back to 2017, most of
+# them never asked for before and so rendered for them: on 2026-12-06, 100k thumbnails a day, more than half of the
+# thumbnails Cloudflare did not have and a tenth of the server's time. Their pages stay open. A crawler reads only the
+# group naming it, so this one repeats the rules above: keep both in step
+User-agent: meta-webindexer
+User-agent: GPTBot
+Disallow: /p/image/
+Disallow: /*/tweeter-feed/*
+Disallow: /login-social/*
+Disallow: /login
+Disallow: /inscription
+Disallow: /espace-perso/*
+Disallow: /*?when=
+Disallow: /*&when=
+Disallow: /*?price=
+Disallow: /*&price=
+Disallow: /*?dateRange
+Disallow: /*&dateRange
+Allow: /api/*when=
+Allow: /api/*price=
+
 # Sitemap files
 Sitemap: https://by-night.fr/sitemap/sitemap.xml

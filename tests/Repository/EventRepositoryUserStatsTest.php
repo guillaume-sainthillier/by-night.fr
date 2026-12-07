@@ -143,7 +143,7 @@ final class EventRepositoryUserStatsTest extends AppKernelTestCase
     {
         $event = EventFactory::new()
             ->withDates(new DateTimeImmutable($startDate), null === $endDate ? null : new DateTimeImmutable($endDate))
-            ->create(['draft' => $draft, 'category' => $category, 'themes' => $themes] + (null === $place ? [] : ['place' => $place]));
+            ->create(['draft' => $draft, 'sourceCategory' => $category, 'themes' => $themes] + (null === $place ? [] : ['place' => $place]));
 
         UserEventFactory::createOne(['user' => $member, 'event' => $event]);
     }

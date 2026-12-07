@@ -31,7 +31,33 @@ export interface EventForm {
         'postponed' | 'cancelled' | 'sold_out' | 'rescheduled' | 'moved_online' | '' | null
     >
     statusMessage: FormField<HTMLInputElement, string>
-    category: FormField<HTMLInputElement, string>
+    category: FormField<
+        HTMLSelectElement,
+        | 'concert'
+        | 'spectacle'
+        | 'exposition'
+        | 'famille'
+        | 'etudiant'
+        | 'theatre'
+        | 'humour'
+        | 'danse'
+        | 'cirque'
+        | 'cinema'
+        | 'soiree'
+        | 'festival'
+        | 'conference'
+        | 'litterature'
+        | 'atelier'
+        | 'visite'
+        | 'nature'
+        | 'sport'
+        | 'marche'
+        | 'salon'
+        | 'fete'
+        | 'gastronomie'
+        | ''
+        | null
+    >
     themes: FormField<HTMLInputElement, string>
     address: FormField<HTMLInputElement, string>
     place: {

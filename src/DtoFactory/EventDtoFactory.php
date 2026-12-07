@@ -49,13 +49,22 @@ final class EventDtoFactory
         // unchanged, which the content hash alone would do for a new picture. The next import
         // of the event puts the version back.
         $event->address = $entity->getAddress();
-        if (null !== $entity->getCategory()) {
-            $event->category = TagDto::fromEntity($entity->getCategory());
-        }
-
         foreach ($entity->getThemes() as $theme) {
             $event->themes[] = TagDto::fromEntity($theme);
         }
+
+        // A member names what their event is from the categories' list now: the category they typed before, a tag,
+        // becomes one of its themes. A source keeps its own
+        $sourceCategory = $entity->getSourceCategory();
+        if (null !== $sourceCategory && $entity->isMemberEvent()) {
+            if (!$entity->getThemes()->contains($sourceCategory)) {
+                $event->themes[] = TagDto::fromEntity($sourceCategory);
+            }
+        } elseif (null !== $sourceCategory) {
+            $event->category = TagDto::fromEntity($sourceCategory);
+        }
+
+        $event->chosenCategory = $entity->getCategory();
 
         $event->name = $entity->getName();
         $event->type = $entity->getType();

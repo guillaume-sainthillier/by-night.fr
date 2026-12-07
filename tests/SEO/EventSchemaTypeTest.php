@@ -11,6 +11,7 @@
 namespace App\Tests\SEO;
 
 use App\Entity\Event;
+use App\Enum\Category;
 use App\SEO\EventSchemaType;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -88,6 +89,26 @@ final class EventSchemaTypeTest extends TestCase
     public function testTwoKindsLeaveItToTheAgendaTypes(): void
     {
         self::assertSame('ExhibitionEvent', $this->resolve('Théâtre, Exposition', ['exhibition']));
+    }
+
+    /**
+     * What the event is, when its member or its tags say it, names the subtype before the source's kinds.
+     */
+    public function testTheCategoryNamesTheSubtype(): void
+    {
+        $event = new Event()->setType('Concert')->setAgendaTypes(['concert'])->setCategory(Category::Comedy);
+
+        self::assertSame('ComedyEvent', new EventSchemaType()->resolve($event));
+    }
+
+    /**
+     * "Atelier, théâtre" is a class, not a play: the workshop guard stands, whatever the category.
+     */
+    public function testAWorkshopStaysAnEventWhateverItsCategory(): void
+    {
+        $event = new Event()->setType('Atelier, Théâtre')->setCategory(Category::Theatre);
+
+        self::assertSame('Event', new EventSchemaType()->resolve($event));
     }
 
     /**

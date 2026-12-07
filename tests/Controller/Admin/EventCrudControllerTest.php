@@ -34,6 +34,21 @@ final class EventCrudControllerTest extends AppWebTestCase
         self::assertSelectorNotExists('input[name="Event[imageSystemFile][delete]"]');
     }
 
+    /**
+     * The category is picked from the list and posted as its value; the source's own name stays apart.
+     */
+    public function testTheCategoryIsPickedFromTheListBesideTheSourcesName(): void
+    {
+        $client = $this->createAdminClient();
+        $event = EventFactory::createOne();
+
+        $client->request('GET', \sprintf('/_administration/event/%d/edit', $event->getId()));
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('select[name="Event[category]"] option[value="theatre"]');
+        self::assertSelectorExists('[name^="Event[sourceCategory]"]');
+    }
+
     public function testEditFormSplitsSystemAndUserImagesInTwoFieldsets(): void
     {
         $client = $this->createAdminClient();

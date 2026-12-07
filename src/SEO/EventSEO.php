@@ -133,8 +133,8 @@ final readonly class EventSEO
     {
         $tagNames = [];
 
-        if (null !== $event->getCategory()) {
-            $tagNames[] = $event->getCategory()->getName();
+        if (null !== $event->getSourceCategory()) {
+            $tagNames[] = $event->getSourceCategory()->getName();
         }
 
         foreach ($event->getThemes() as $tag) {

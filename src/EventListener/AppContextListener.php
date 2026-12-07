@@ -16,6 +16,7 @@ use App\App\LazyLocationFactory;
 use App\App\Location;
 use App\Entity\Country;
 use App\Exception\CityMovedException;
+use ReflectionClass;
 use RuntimeException;
 use Symfony\Bundle\FrameworkBundle\Controller\RedirectController;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
@@ -107,7 +108,7 @@ final readonly class AppContextListener
                 // A redirect that would not read the city (the former agenda, the router's trailing slash) reads it
                 // now: a city named by a former slug then takes a single redirect, to its current page
                 if ($this->onlyRedirects($request)) {
-                    $location->getCity()?->getId();
+                    $this->load($location->getCity());
                 }
             }
 
@@ -161,9 +162,20 @@ final readonly class AppContextListener
 
         try {
             // Loads the city or the country of the URL, which were only lazy so far
-            $this->appContext->getLocation()?->getName();
+            $location = $this->appContext->getLocation();
+            $this->load($location?->getCity() ?? $location?->getCountry());
         } catch (NotFoundHttpException|CityMovedException) {
             $this->appContext->reset();
+        }
+    }
+
+    /**
+     * Runs the query of a lazy city or country now, so that a missing or moved one is reported here.
+     */
+    private function load(?object $zone): void
+    {
+        if (null !== $zone) {
+            new ReflectionClass($zone)->initializeLazyObject($zone);
         }
     }
 }

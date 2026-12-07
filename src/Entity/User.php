@@ -55,22 +55,22 @@ use Webauthn\PublicKeyCredentialUserEntity;
 #[ORM\Index(name: 'user_image_system_name_idx', columns: ['image_system_name'])]
 #[ORM\UniqueConstraint(name: 'user_calendar_token_unique', columns: ['calendar_token'])]
 #[ORM\EntityListeners([UserEmailEntityListener::class])]
-class User implements UserInterface, PasswordAuthenticatedUserInterface, Serializable, Stringable, InternalIdentifiableInterface, PrefixableObjectKeyInterface, ConditionalUpdate, GoogleTwoFactorInterface, WebauthnTwoFactorInterface, PreferredProviderInterface
+final class User implements UserInterface, PasswordAuthenticatedUserInterface, Serializable, Stringable, InternalIdentifiableInterface, PrefixableObjectKeyInterface, ConditionalUpdate, GoogleTwoFactorInterface, WebauthnTwoFactorInterface, PreferredProviderInterface
 {
     use EntityTimestampableTrait;
     use NoLegacyU2FKeys;
 
     /** The prefix of this entity's keys and of its DTO's, see ObjectKey */
-    final public const string KEY_PREFIX = 'user';
+    public const string KEY_PREFIX = 'user';
 
     /** The domains of the addresses made up for the former Twitter and Facebook logins: no mail server behind them */
-    final public const array UNREACHABLE_EMAIL_DOMAINS = ['twitter.fr', 'facebook.fr'];
+    public const array UNREACHABLE_EMAIL_DOMAINS = ['twitter.fr', 'facebook.fr'];
 
     /**
      * The addresses last logged in before that day hard-bounced ten times as often as the later ones (the publishers'
      * news of 2026-10-24): a login since makes them reachable again.
      */
-    final public const string REACHABLE_SINCE = '2018-01-01';
+    public const string REACHABLE_SINCE = '2018-01-01';
 
     #[ORM\Id]
     #[ORM\Column(type: Types::INTEGER)]
@@ -511,7 +511,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Seriali
         return $this;
     }
 
-    public function isFromLogin(): ?bool
+    public function isFromLogin(): bool
     {
         return $this->fromLogin;
     }
@@ -523,7 +523,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Seriali
         return $this;
     }
 
-    public function isShowSocials(): ?bool
+    public function isShowSocials(): bool
     {
         return $this->showSocials;
     }
@@ -756,7 +756,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Seriali
         return $this;
     }
 
-    public function isEnabled(): ?bool
+    public function isEnabled(): bool
     {
         return $this->enabled;
     }
@@ -807,7 +807,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Seriali
         return $this;
     }
 
-    public function isVerified(): ?bool
+    public function isVerified(): bool
     {
         return $this->verified;
     }

@@ -13,6 +13,7 @@ namespace App\Entity;
 use App\Contracts\ExternalIdentifiableInterface;
 use App\Contracts\InternalIdentifiableInterface;
 use App\Contracts\PrefixableObjectKeyInterface;
+use App\Enum\Category;
 use App\Enum\DuplicateReason;
 use App\Enum\EventStatus;
 use App\Parser\AffiliateParsers;
@@ -38,6 +39,7 @@ use Symfony\Component\HttpFoundation\File\File;
 use Symfony\Component\Serializer\Attribute\Context;
 use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Serializer\Attribute\Ignore;
+use Symfony\Component\Serializer\Attribute\SerializedName;
 use Symfony\Component\Serializer\Normalizer\DateTimeNormalizer;
 use Symfony\Component\Validator\Constraints as Assert;
 use Vich\UploaderBundle\Entity\File as EmbeddedFile;
@@ -62,15 +64,18 @@ use Vich\UploaderBundle\Mapping\Attribute as Vich;
 #[ORM\Entity(repositoryClass: EventRepository::class)]
 #[ORM\Table(name: '`event`')]
 #[ORM\HasLifecycleCallbacks]
-class Event implements Stringable, ExternalIdentifiableInterface, InternalIdentifiableInterface, PrefixableObjectKeyInterface, ConditionalUpdate
+final class Event implements Stringable, ExternalIdentifiableInterface, InternalIdentifiableInterface, PrefixableObjectKeyInterface, ConditionalUpdate
 {
     use EntityTimestampableTrait;
 
     /** The prefix of this entity's keys and of its DTO's, see ObjectKey */
-    final public const string KEY_PREFIX = 'event';
+    public const string KEY_PREFIX = 'event';
 
     /** The characters an external reference holds */
-    final public const int EXTERNAL_REFERENCE_LENGTH = 100;
+    public const int EXTERNAL_REFERENCE_LENGTH = 100;
+
+    /** The sessions its search document holds at most: Elasticsearch refuses a document of more than 10,000 nested objects */
+    final public const int INDEXED_SESSIONS = 1000;
 
     #[ORM\Id]
     #[ORM\Column(type: Types::INTEGER)]
@@ -165,7 +170,7 @@ class Event implements Stringable, ExternalIdentifiableInterface, InternalIdenti
     #[Groups(['elasticsearch:event:details'])]
     private array $agendaTypes = [];
 
-    /** @deprecated Use $category (Tag) instead */
+    /** @deprecated Use $sourceCategory (Tag) instead */
     #[ORM\Column(name: 'category', type: Types::STRING, length: 128, nullable: true)]
     #[Ignore]
     private ?string $categoryLegacy = null;
@@ -175,10 +180,22 @@ class Event implements Stringable, ExternalIdentifiableInterface, InternalIdenti
     #[Ignore]
     private ?string $themeLegacy = null;
 
+    /**
+     * The category as its source names it ("Concerts live", "En ville"), a tag: what its tag pages, its category
+     * counts and its search document (as "category") read. What the event is, is $category.
+     */
     #[ORM\ManyToOne(targetEntity: Tag::class)]
     #[ORM\JoinColumn(name: 'category_id', nullable: true, onDelete: 'SET NULL')]
     #[Groups(['elasticsearch:event:details'])]
-    private ?Tag $category = null;
+    #[SerializedName('category')]
+    private ?Tag $sourceCategory = null;
+
+    /**
+     * What the event is (Concert, Théâtre…): chosen by its member, else given by its tags' categories
+     * (EventCategoryResolver). Not shown yet: the pages still read $sourceCategory and the agenda types.
+     */
+    #[ORM\Column(name: 'category_slug', type: Types::STRING, length: 16, nullable: true, enumType: Category::class)]
+    private ?Category $category = null;
 
     /**
      * @var Collection<int, Tag>
@@ -545,6 +562,14 @@ class Event implements Stringable, ExternalIdentifiableInterface, InternalIdenti
             && null === $this->duplicateOf;
     }
 
+    /**
+     * Published by a member on the site, not imported from a source.
+     */
+    public function isMemberEvent(): bool
+    {
+        return null === $this->fromData;
+    }
+
     public function isAffiliate(): bool
     {
         return AffiliateParsers::isAffiliate($this->fromData);
@@ -875,13 +900,13 @@ class Event implements Stringable, ExternalIdentifiableInterface, InternalIdenti
         return $this;
     }
 
-    #[Deprecated(message: 'Use getCategory() instead')]
+    #[Deprecated(message: 'Use getSourceCategory() instead')]
     public function getCategoryLegacy(): ?string
     {
         return $this->categoryLegacy;
     }
 
-    #[Deprecated(message: 'Use setCategory() instead')]
+    #[Deprecated(message: 'Use setSourceCategory() instead')]
     public function setCategoryLegacy(?string $category): self
     {
         $this->categoryLegacy = $category;
@@ -903,12 +928,24 @@ class Event implements Stringable, ExternalIdentifiableInterface, InternalIdenti
         return $this;
     }
 
-    public function getCategory(): ?Tag
+    public function getSourceCategory(): ?Tag
+    {
+        return $this->sourceCategory;
+    }
+
+    public function setSourceCategory(?Tag $sourceCategory): self
+    {
+        $this->sourceCategory = $sourceCategory;
+
+        return $this;
+    }
+
+    public function getCategory(): ?Category
     {
         return $this->category;
     }
 
-    public function setCategory(?Tag $category): self
+    public function setCategory(?Category $category): self
     {
         $this->category = $category;
 
@@ -1416,7 +1453,7 @@ class Event implements Stringable, ExternalIdentifiableInterface, InternalIdenti
         return $this;
     }
 
-    public function getDraft(): ?bool
+    public function getDraft(): bool
     {
         return $this->draft;
     }
@@ -1428,7 +1465,7 @@ class Event implements Stringable, ExternalIdentifiableInterface, InternalIdenti
         return $this;
     }
 
-    public function getArchive(): ?bool
+    public function getArchive(): bool
     {
         return $this->archive;
     }
@@ -1638,12 +1675,12 @@ class Event implements Stringable, ExternalIdentifiableInterface, InternalIdenti
         return $this;
     }
 
-    public function isDraft(): ?bool
+    public function isDraft(): bool
     {
         return $this->draft;
     }
 
-    public function isArchive(): ?bool
+    public function isArchive(): bool
     {
         return $this->archive;
     }
@@ -1728,7 +1765,6 @@ class Event implements Stringable, ExternalIdentifiableInterface, InternalIdenti
      *
      * @return list<EventTimesheet>
      */
-    #[Groups(['elasticsearch:event:details'])]
     public function getSessions(): array
     {
         $sessions = $this->timesheets->toArray();
@@ -1751,6 +1787,33 @@ class Event implements Stringable, ExternalIdentifiableInterface, InternalIdenti
         usort($sessions, static fn (EventTimesheet $a, EventTimesheet $b): int => [$a->getStartAt(), $a->getEndAt()] <=> [$b->getStartAt(), $b->getEndAt()]);
 
         return $sessions;
+    }
+
+    /**
+     * The sessions its search document holds: all of them, or the first INDEXED_SESSIONS still running or upcoming
+     * (the last ones once fewer are left), which the agenda filters and sorts on.
+     *
+     * @return list<EventTimesheet>
+     */
+    #[Groups(['elasticsearch:event:details'])]
+    #[SerializedName('sessions')]
+    public function getIndexedSessions(): array
+    {
+        $sessions = $this->getSessions();
+        if (\count($sessions) <= self::INDEXED_SESSIONS) {
+            return $sessions;
+        }
+
+        $today = new DateTimeImmutable()->format('Y-m-d');
+        $first = \count($sessions);
+        foreach ($sessions as $index => $session) {
+            if (self::sessionEndDay($session) >= $today) {
+                $first = $index;
+                break;
+            }
+        }
+
+        return \array_slice($sessions, min($first, \count($sessions) - self::INDEXED_SESSIONS), self::INDEXED_SESSIONS);
     }
 
     /**

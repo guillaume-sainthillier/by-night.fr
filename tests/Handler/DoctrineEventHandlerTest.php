@@ -18,6 +18,7 @@ use App\Dto\PlaceDto;
 use App\Dto\TagDto;
 use App\Entity\Event;
 use App\EntityFactory\EventEntityFactory;
+use App\Enum\Category;
 use App\Factory\CityFactory;
 use App\Factory\CountryFactory;
 use App\Factory\EventFactory;
@@ -30,6 +31,7 @@ use App\Factory\ZipCityFactory;
 use App\Handler\DoctrineEventHandler;
 use App\Handler\EntityProviderHandler;
 use App\Handler\EventImageDownloadScheduler;
+use App\Import\EventCategoryResolver;
 use App\Import\EventContentHasher;
 use App\Import\Firewall;
 use App\Reject\Reject;
@@ -702,7 +704,7 @@ final class DoctrineEventHandlerTest extends AppKernelTestCase
 
         // Verify some events have categories and themes
         $eventWithTags = $insertedEvents[0];
-        $this->assertNotNull($eventWithTags->getCategory(), 'Events should have categories');
+        $this->assertNotNull($eventWithTags->getSourceCategory(), 'Events should have categories');
         $this->assertGreaterThan(0, $eventWithTags->getThemes()->count(), 'Events should have themes');
 
         // Output performance metrics for baseline measurement
@@ -918,6 +920,38 @@ final class DoctrineEventHandlerTest extends AppKernelTestCase
     }
 
     /**
+     * What an imported event is comes from its tags as the back office maps them: its source's category, else its
+     * themes. The source's own name stays its source category.
+     */
+    public function testAnImportedEventIsWhatItsTagsAreMappedTo(): void
+    {
+        $country = CountryFactory::createOne(['id' => 'FR', 'name' => 'France']);
+        CityFactory::createOne(['name' => 'Toulouse', 'country' => $country]);
+        TagFactory::createOne(['name' => 'Concerts live', 'category' => Category::Concert]);
+        TagFactory::createOne(['name' => 'Marionnette', 'category' => Category::Theatre]);
+
+        $bySource = $this->makeEventWithPlace('category-by-source', 'Le Bikini');
+        $bySource->category = TagDto::fromString('Concerts live');
+        $byTheme = $this->makeEventWithPlace('category-by-theme', 'Le Bikini');
+        $byTheme->category = TagDto::fromString('En ville');
+        $byTheme->themes = [TagDto::fromString('Marionnette')];
+        $unmapped = $this->makeEventWithPlace('category-unmapped', 'Le Bikini');
+        $unmapped->category = TagDto::fromString('Brunch');
+        // A source never chooses: only a member does
+        $unmapped->chosenCategory = Category::Sport;
+        foreach ([$bySource, $byTheme, $unmapped] as $dto) {
+            $dto->fromData = 'test-parser';
+        }
+
+        $this->handler->handleMany([$bySource, $byTheme, $unmapped]);
+
+        $this->assertSame(Category::Concert, EventFactory::find(['externalId' => 'category-by-source'])->getCategory());
+        $this->assertSame('Concerts live', EventFactory::find(['externalId' => 'category-by-source'])->getSourceCategory()?->getName());
+        $this->assertSame(Category::Theatre, EventFactory::find(['externalId' => 'category-by-theme'])->getCategory());
+        $this->assertNull(EventFactory::find(['externalId' => 'category-unmapped'])->getCategory());
+    }
+
+    /**
      * The unique key on tag.name ignores case and accents: a source spelling an existing
      * tag its own way must get that tag, not a second one the index refuses (which rolled
      * the whole batch back, on every run).
@@ -935,7 +969,7 @@ final class DoctrineEventHandlerTest extends AppKernelTestCase
         $this->handler->handleOne($dto);
 
         $event = EventFactory::find(['externalId' => 'tag-accents']);
-        $this->assertSame($theatre->getId(), $event->getCategory()?->getId());
+        $this->assertSame($theatre->getId(), $event->getSourceCategory()?->getId());
         $this->assertSame([$theatre->getId()], $event->getThemes()->map(static fn ($tag) => $tag->getId())->getValues());
         $this->assertSame(1, TagFactory::count());
         $this->assertSame('Théâtre', TagFactory::find(['id' => $theatre->getId()])->getName(), 'The tag keeps its own spelling');
@@ -955,7 +989,7 @@ final class DoctrineEventHandlerTest extends AppKernelTestCase
 
         $this->handler->handleOne($dto);
 
-        $this->assertSame($humour->getId(), EventFactory::find(['externalId' => 'tag-no-break-space'])->getCategory()?->getId());
+        $this->assertSame($humour->getId(), EventFactory::find(['externalId' => 'tag-no-break-space'])->getSourceCategory()?->getId());
         $this->assertSame(1, TagFactory::count());
     }
 
@@ -1015,7 +1049,7 @@ final class DoctrineEventHandlerTest extends AppKernelTestCase
         $this->handler->handleOne($dto);
 
         $event = EventFactory::find(['externalId' => 'tag-form-edit']);
-        $this->assertSame($soiree->getId(), $event->getCategory()?->getId());
+        $this->assertSame($soiree->getId(), $event->getSourceCategory()?->getId());
         $this->assertSame([$soiree->getId()], $event->getThemes()->map(static fn ($tag) => $tag->getId())->getValues());
         $this->assertSame(1, TagFactory::count());
     }
@@ -1175,6 +1209,7 @@ final class DoctrineEventHandlerTest extends AppKernelTestCase
             $container->get(EntityProviderHandler::class),
             $container->get(EventImageDownloadScheduler::class),
             $container->get(EventContentHasher::class),
+            $container->get(EventCategoryResolver::class),
         )));
         $imageTransport = $container->get('messenger.transport.image');
         $this->assertInstanceOf(InMemoryTransport::class, $imageTransport);
@@ -1284,6 +1319,7 @@ final class DoctrineEventHandlerTest extends AppKernelTestCase
             $container->get(EntityProviderHandler::class),
             $container->get(EventImageDownloadScheduler::class),
             $container->get(EventContentHasher::class),
+            $container->get(EventCategoryResolver::class),
         )));
 
         $dto = $this->createRetriedEventDto();

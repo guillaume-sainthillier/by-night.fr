@@ -20,7 +20,7 @@ use Stringable;
 
 #[ORM\Entity(repositoryClass: PlaceMetadataRepository::class)]
 #[ORM\UniqueConstraint(name: 'place_metadata_external_id_unique', columns: ['external_id', 'external_origin'])]
-class PlaceMetadata implements ExternalIdentifiableInterface, Stringable
+final class PlaceMetadata implements ExternalIdentifiableInterface, Stringable
 {
     use EntityIdentityTrait;
 
