@@ -22,7 +22,7 @@ use Doctrine\ORM\Mapping as ORM;
  */
 #[ORM\Entity(repositoryClass: ParserStateRepository::class)]
 #[ORM\UniqueConstraint(name: 'parser_state_parser_unique', columns: ['parser'])]
-class ParserState
+final class ParserState
 {
     use EntityIdentityTrait;
 

@@ -21,7 +21,7 @@ use Stringable;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: CommentRepository::class)]
-class Comment implements Stringable
+final class Comment implements Stringable
 {
     use EntityIdentityTrait;
     use EntityTimestampableTrait;
@@ -76,7 +76,7 @@ class Comment implements Stringable
         return $this;
     }
 
-    public function isApproved(): ?bool
+    public function isApproved(): bool
     {
         return $this->approved;
     }

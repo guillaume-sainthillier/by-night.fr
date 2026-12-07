@@ -2547,6 +2547,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     formats?: list<scalar|Param|null>,
  *     default_quality?: scalar|Param|null, // Default: 75
  *     default_fit?: scalar|Param|null, // Default fit mode (contain, cover, crop, fill). // Default: "contain"
+ *     default_layout?: null|"fixed"|"constrained"|"full-width"|Param, // Layout of images that set none: "fixed", "constrained" (never wider than its width, shrinks with its container) or "full-width". Derives the sizes attribute, the widest srcset candidate and an inline style. Null renders neither. // Default: null
  *     cache?: scalar|Param|null, // PSR-6 cache pool for metadata guessing and BlurHash generation. true (default) uses cache.app, false disables caching, or pass a service ID string. // Default: true
  *     cache_control?: array{ // HTTP cache headers of the images served by the bundle controller (local transformers such as Glide).
  *         max_age?: scalar|Param|null, // Seconds clients and CDNs may cache a served image. Null keeps the headers set by the transformer. // Default: 31536000
@@ -2581,6 +2582,8 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         loader?: scalar|Param|null, // Loader name. // Default: null
  *         transformer?: scalar|Param|null, // Transformer name. // Default: null
  *         modifiers?: array<string, scalar|Param|null>,
+ *         layout?: null|"fixed"|"constrained"|"full-width"|Param, // Layout: fixed, constrained or full-width. // Default: null
+ *         formats?: list<scalar|Param|null>,
  *     }>,
  *     loaders?: array<string, array{ // Default: []
  *         enabled?: bool|Param, // Default: true
@@ -2612,6 +2615,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         http_client?: scalar|Param|null, // PSR-18 HTTP client service ID for imgix purge. // Default: null
  *         request_factory?: scalar|Param|null, // PSR-17 request factory service ID for imgix purge. // Default: null
  *         stream_factory?: scalar|Param|null, // PSR-17 stream factory service ID for imgix purge. // Default: null
+ *         auto_format?: bool|Param, // Imgix: let Imgix pick the output format from the browser (auto=format), so images get a plain <img> instead of a <source> per configured format. Images with formats of their own keep them. // Default: false
  *         service?: scalar|Param|null, // Service ID for custom transformers (type: service). // Default: null
  *         url_alias?: scalar|Param|null, // Public name of this transformer in image URLs and public-cache keys, instead of its name (e.g. "g" for /image/g/…). // Default: null
  *         defer_cache_write?: bool|Param, // Glide: render a cache miss to local disk and move it to the cache storage after the response has been sent (kernel.terminate). For remote cache storages. // Default: false
@@ -2646,8 +2650,8 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     preload?: bool|Param, // Register rendered assets as WebLink Link: headers (HTTP/2 preload). No-op when symfony/web-link is absent. // Default: true
  *     asset_package?: scalar|Param|null, // Name of a framework.assets package used to resolve entry URLs (must have no version strategy). Null uses the default package. // Default: null
  *     crossorigin?: false|"anonymous"|"use-credentials"|Param, // crossorigin attribute added alongside SRI integrity: false, "anonymous", or "use-credentials". // Default: false
- *     script_attributes?: list<mixed>,
- *     link_attributes?: list<mixed>,
+ *     script_attributes?: array<string, mixed>,
+ *     link_attributes?: array<string, mixed>,
  * }
  * @psalm-type LlmsTxtConfig = array{
  *     title?: scalar|Param|null, // The H1 of the file, the name of the site. Required, unless a LlmsTxtPopulateEvent listener sets it. // Default: null
@@ -2886,6 +2890,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  * }
  * @psalm-type DoctrineDoctorConfig = array{
  *     enabled?: bool|Param, // Enable or disable Doctrine Doctor // Default: true
+ *     locale?: scalar|Param|null, // Language of titles, descriptions and suggestions: en or fr. Missing translations fall back to English. // Default: "en"
  *     analysis?: array{
  *         exclude_third_party_entities?: bool|Param, // Exclude entities from vendor/ directory during analysis (recommended for cleaner reports) // Default: true
  *         exclude_paths?: list<scalar|Param|null>,
@@ -2920,6 +2925,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *             slow_query_threshold?: int|Param, // Only run EXPLAIN on queries slower than this (ms) // Default: 50
  *             explain_queries?: bool|Param, // Execute EXPLAIN to detect missing indexes // Default: true
  *             min_rows_scanned?: int|Param, // Minimum rows scanned to suggest an index // Default: 1000
+ *             inefficient_index_max_filtered_percent?: float|Param, // MySQL/MariaDB: report a used index when the WHERE keeps this share of its rows or less (EXPLAIN "filtered") // Default: 10.0
  *         },
  *         structural_missing_index?: array{
  *             enabled?: bool|Param, // Default: true
@@ -3171,6 +3177,11 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         },
  *         not_in_subquery?: array{
  *             enabled?: bool|Param, // Default: true
+ *         },
+ *         or_across_joined_tables?: array{
+ *             enabled?: bool|Param, // Default: true
+ *             min_execution_time_ms?: float|Param, // Minimum execution time (ms) before flagging an OR across joined tables. // Default: 10.0
+ *             critical_execution_time_ms?: float|Param, // Execution time (ms) from which an OR across joined tables is critical. // Default: 100.0
  *         },
  *         implicit_type_conversion?: array{
  *             enabled?: bool|Param, // Default: true

@@ -22,7 +22,7 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Entity(repositoryClass: MergedTagRepository::class)]
 #[ORM\UniqueConstraint(name: 'merged_tag_former_id_unique', columns: ['former_id'])]
 #[ORM\Index(name: 'merged_tag_former_slug_idx', columns: ['former_slug'])]
-class MergedTag
+final class MergedTag
 {
     use EntityIdentityTrait;
 

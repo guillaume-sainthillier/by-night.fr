@@ -19,7 +19,7 @@ use Stringable;
 
 #[ORM\Entity(repositoryClass: UserEventRepository::class)]
 #[ORM\UniqueConstraint(name: 'user_event_unique', columns: ['user_id', 'event_id'])]
-class UserEvent implements Stringable
+final class UserEvent implements Stringable
 {
     use EntityIdentityTrait;
     use EntityTimestampableTrait;
@@ -56,7 +56,7 @@ class UserEvent implements Stringable
         return '#' . ($this->id ?? '?');
     }
 
-    public function getGoing(): ?bool
+    public function getGoing(): bool
     {
         return $this->going;
     }
@@ -68,7 +68,7 @@ class UserEvent implements Stringable
         return $this;
     }
 
-    public function getWish(): ?bool
+    public function getWish(): bool
     {
         return $this->wish;
     }
@@ -128,12 +128,12 @@ class UserEvent implements Stringable
         return $this;
     }
 
-    public function isGoing(): ?bool
+    public function isGoing(): bool
     {
         return $this->going;
     }
 
-    public function isWish(): ?bool
+    public function isWish(): bool
     {
         return $this->wish;
     }

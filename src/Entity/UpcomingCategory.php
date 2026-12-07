@@ -21,7 +21,7 @@ use Doctrine\ORM\Mapping as ORM;
  * A row counts either a city or a country, never both.
  */
 #[ORM\Entity]
-class UpcomingCategory
+final class UpcomingCategory
 {
     use EntityIdentityTrait;
 

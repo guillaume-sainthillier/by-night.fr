@@ -83,7 +83,7 @@ final readonly class EventCalendarWriter
             $calendar->setPublishedTTL($ttl);
         }
 
-        if (null !== $first && null !== $last) {
+        if (null !== $first) {
             $calendar->addTimeZone(TimeZone::createFromPhpDateTimeZone(new DateTimeZone(self::TIME_ZONE), $first, new DateTimeImmutable($last->format('Y-m-d'))->modify('+1 day')));
         }
 

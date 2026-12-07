@@ -64,15 +64,18 @@ use Vich\UploaderBundle\Mapping\Attribute as Vich;
 #[ORM\Entity(repositoryClass: EventRepository::class)]
 #[ORM\Table(name: '`event`')]
 #[ORM\HasLifecycleCallbacks]
-class Event implements Stringable, ExternalIdentifiableInterface, InternalIdentifiableInterface, PrefixableObjectKeyInterface, ConditionalUpdate
+final class Event implements Stringable, ExternalIdentifiableInterface, InternalIdentifiableInterface, PrefixableObjectKeyInterface, ConditionalUpdate
 {
     use EntityTimestampableTrait;
 
     /** The prefix of this entity's keys and of its DTO's, see ObjectKey */
-    final public const string KEY_PREFIX = 'event';
+    public const string KEY_PREFIX = 'event';
 
     /** The characters an external reference holds */
-    final public const int EXTERNAL_REFERENCE_LENGTH = 100;
+    public const int EXTERNAL_REFERENCE_LENGTH = 100;
+
+    /** The sessions its search document holds at most: Elasticsearch refuses a document of more than 10,000 nested objects */
+    final public const int INDEXED_SESSIONS = 1000;
 
     #[ORM\Id]
     #[ORM\Column(type: Types::INTEGER)]
@@ -1450,7 +1453,7 @@ class Event implements Stringable, ExternalIdentifiableInterface, InternalIdenti
         return $this;
     }
 
-    public function getDraft(): ?bool
+    public function getDraft(): bool
     {
         return $this->draft;
     }
@@ -1462,7 +1465,7 @@ class Event implements Stringable, ExternalIdentifiableInterface, InternalIdenti
         return $this;
     }
 
-    public function getArchive(): ?bool
+    public function getArchive(): bool
     {
         return $this->archive;
     }
@@ -1672,12 +1675,12 @@ class Event implements Stringable, ExternalIdentifiableInterface, InternalIdenti
         return $this;
     }
 
-    public function isDraft(): ?bool
+    public function isDraft(): bool
     {
         return $this->draft;
     }
 
-    public function isArchive(): ?bool
+    public function isArchive(): bool
     {
         return $this->archive;
     }
@@ -1762,7 +1765,6 @@ class Event implements Stringable, ExternalIdentifiableInterface, InternalIdenti
      *
      * @return list<EventTimesheet>
      */
-    #[Groups(['elasticsearch:event:details'])]
     public function getSessions(): array
     {
         $sessions = $this->timesheets->toArray();
@@ -1785,6 +1787,33 @@ class Event implements Stringable, ExternalIdentifiableInterface, InternalIdenti
         usort($sessions, static fn (EventTimesheet $a, EventTimesheet $b): int => [$a->getStartAt(), $a->getEndAt()] <=> [$b->getStartAt(), $b->getEndAt()]);
 
         return $sessions;
+    }
+
+    /**
+     * The sessions its search document holds: all of them, or the first INDEXED_SESSIONS still running or upcoming
+     * (the last ones once fewer are left), which the agenda filters and sorts on.
+     *
+     * @return list<EventTimesheet>
+     */
+    #[Groups(['elasticsearch:event:details'])]
+    #[SerializedName('sessions')]
+    public function getIndexedSessions(): array
+    {
+        $sessions = $this->getSessions();
+        if (\count($sessions) <= self::INDEXED_SESSIONS) {
+            return $sessions;
+        }
+
+        $today = new DateTimeImmutable()->format('Y-m-d');
+        $first = \count($sessions);
+        foreach ($sessions as $index => $session) {
+            if (self::sessionEndDay($session) >= $today) {
+                $first = $index;
+                break;
+            }
+        }
+
+        return \array_slice($sessions, min($first, \count($sessions) - self::INDEXED_SESSIONS), self::INDEXED_SESSIONS);
     }
 
     /**
