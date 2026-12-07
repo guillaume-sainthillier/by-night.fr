@@ -12,7 +12,7 @@ namespace App\Elasticsearch;
 
 use App\Elasticsearch\Message\RefreshEventDocuments;
 use App\Entity\Event;
-use App\Enum\AgendaType;
+use App\Enum\Audience;
 use App\Repository\EventRepository;
 use App\SearchRepository\EventElasticaRepository;
 use DateTimeImmutable;
@@ -28,8 +28,9 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Messenger\MessageBusInterface;
 
 /**
- * Stores on each event to come the agenda type pages that list it (Event::$agendaTypes), so the type pages and the
- * counts of the agenda's type links are term lookups instead of every type's full-text search on each page.
+ * Stores on each event to come the audiences it is for (Audience values, in Event::$agendaTypes, a name kept from the
+ * five agenda types they were), so the pages of Famille and Étudiant and their counts are term lookups instead of a
+ * full-text search on each page.
  *
  * Run daily by app:events:classify-agenda-types: the types of an event imported or changed during the day are found
  * the next night. One search names the types of every event with a session to come (each hit tells the type queries
@@ -82,8 +83,8 @@ final readonly class AgendaTypeClassifier
     /**
      * Writes the types found on a page of events, and re-indexes the ones whose types changed.
      *
-     * @param array<int, list<string>> $found the types of each event of the page, by id, in AgendaType order: none for
-     *                                        an event no type page lists
+     * @param array<int, list<string>> $found the types of each event of the page, by id, in Audience order: none for
+     *                                        an event for no audience
      *
      * @return int the number of events whose types changed
      */
@@ -126,7 +127,7 @@ final readonly class AgendaTypeClassifier
     /**
      * @param Result[] $hits
      *
-     * @return array<int, list<string>> the types of each hit, by event id, in AgendaType order
+     * @return array<int, list<string>> the types of each hit, by event id, in Audience order
      */
     private function typesOf(array $hits): array
     {
@@ -135,8 +136,8 @@ final readonly class AgendaTypeClassifier
             // The names of the type queries it matched
             $matched = $hit->getHit()['matched_queries'] ?? [];
             $types[(int) $hit->getId()] = array_values(array_map(
-                static fn (AgendaType $type): string => $type->value,
-                array_filter(AgendaType::cases(), static fn (AgendaType $type): bool => \in_array($type->value, $matched, true)),
+                static fn (Audience $audience): string => $audience->value,
+                array_filter(Audience::cases(), static fn (Audience $audience): bool => \in_array($audience->value, $matched, true)),
             ));
         }
 

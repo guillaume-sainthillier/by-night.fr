@@ -10,6 +10,7 @@
 
 namespace App\Tests\Controller\Location;
 
+use App\Enum\Category;
 use App\Factory\CityFactory;
 use App\Factory\EventFactory;
 use App\Factory\PlaceFactory;
@@ -143,6 +144,53 @@ final class AgendaControllerTest extends AppWebTestCase
 
         self::assertResponseIsSuccessful();
         self::assertSelectorNotExists('meta[name="robots"]');
+    }
+
+    /**
+     * The categories took over the agenda types' pages: each has one, the former five keeping their URLs.
+     */
+    public function testEachCategoryHasItsPage(): void
+    {
+        $client = self::createClient();
+        $toulouse = CityFactory::toulouse()->create();
+        $events = EventFactory::createMany(4, ['place' => PlaceFactory::createOne(['city' => $toulouse, 'country' => $toulouse->getCountry()]), 'category' => Category::Theatre]);
+        $this->stubAgendaSearch(events: $events);
+
+        $client->request('GET', '/toulouse/agenda/sortir/theatre');
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('h1', 'Théâtre');
+        self::assertSelectorNotExists('meta[name="robots"]');
+    }
+
+    /**
+     * A category page listing a handful of events is thin content, as a tag page is.
+     */
+    public function testACategoryPageOfAFewEventsIsNotIndexable(): void
+    {
+        $client = self::createClient();
+        $toulouse = CityFactory::toulouse()->create();
+        $events = EventFactory::createMany(3, ['place' => PlaceFactory::createOne(['city' => $toulouse, 'country' => $toulouse->getCountry()]), 'category' => Category::Circus]);
+        $this->stubAgendaSearch(events: $events);
+
+        $client->request('GET', '/toulouse/agenda/sortir/cirque');
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('meta[name="robots"][content="noindex, follow"]');
+    }
+
+    /**
+     * A tag mapped to a category is the category: its page leads to the category's, with its filters but its page.
+     */
+    public function testTheTagOfACategoryLeadsToItsPage(): void
+    {
+        $client = self::createClient();
+        CityFactory::toulouse()->create();
+        $concerts = TagFactory::createOne(['name' => 'Concerts', 'category' => Category::Concert]);
+
+        $client->request('GET', \sprintf('/toulouse/agenda/tag/concerts--%d/3?when=this_weekend&type=etudiant', $concerts->getId()));
+
+        self::assertResponseRedirects('/toulouse/agenda/sortir/concert?when=this_weekend', Response::HTTP_MOVED_PERMANENTLY);
     }
 
     public function testAListingWithoutResultsLeadsToTheWholeAgendaAndToTheSearch(): void
@@ -385,8 +433,9 @@ final class AgendaControllerTest extends AppWebTestCase
     }
 
     /**
-     * A venue page takes the type and the category as "?type=student&tag=…"; removing one filter keeps the others,
-     * and the type links keep the venue and the category for a visitor.
+     * A venue page takes the category and the tag as "?type=etudiant&tag=…" (an agenda type's value, "student", names
+     * its category); removing one filter keeps the others, and the category links keep the venue and the tag for a
+     * visitor.
      */
     public function testAVenuePageNarrowedToATypeAndACategoryKeepsThemAll(): void
     {
@@ -398,23 +447,23 @@ final class AgendaControllerTest extends AppWebTestCase
 
         $crawler = $client->request('GET', '/toulouse/agenda/sortir-a/le-bikini?when=this_weekend&type=student&tag=' . $tag . '&range=not-a-number');
 
-        self::assertSelectorExists('#search-form input[type="hidden"][name="type"][value="student"]');
+        self::assertSelectorExists('#search-form input[type="hidden"][name="type"][value="etudiant"]');
         self::assertSelectorExists('#search-form input[type="hidden"][name="tag"][value="' . $tag . '"]');
         self::assertSame([
             'Soirées étudiantes' => ['/toulouse/agenda/sortir-a/le-bikini', ['tag' => $tag]],
-            'Le Bikini' => [\sprintf('/toulouse/agenda/tag/jazz--%s', $tag), ['type' => 'student']],
-            'Jazz' => ['/toulouse/agenda/sortir-a/le-bikini', ['type' => 'student']],
+            'Le Bikini' => [\sprintf('/toulouse/agenda/tag/jazz--%s', $tag), ['type' => 'etudiant']],
+            'Jazz' => ['/toulouse/agenda/sortir-a/le-bikini', ['type' => 'etudiant']],
         ], $this->chipsOf($crawler));
 
         $href = (string) $crawler->filter('#agenda-filters .filter-group-link[data-filtered-href]')
-            ->reduce(static fn ($link): bool => str_starts_with(trim($link->text()), 'Sorties en famille'))
+            ->reduce(static fn ($link): bool => str_starts_with(trim($link->text()), 'Concerts'))
             ->attr('data-filtered-href');
         self::assertStringStartsWith('/toulouse/agenda/sortir-a/le-bikini?', $href);
-        self::assertSame(['range' => 'not-a-number', 'when' => 'this_weekend', 'type' => 'family', 'tag' => $tag], $this->queryOf($href));
+        self::assertSame(['range' => 'not-a-number', 'when' => 'this_weekend', 'type' => 'concert', 'tag' => $tag], $this->queryOf($href));
     }
 
     /**
-     * On a category page narrowed to a type, the type links keep the category for a visitor.
+     * On a tag page narrowed to a category, the category links keep the tag for a visitor.
      */
     public function testTheTypeLinksOfACategoryPageKeepTheCategory(): void
     {
@@ -422,12 +471,12 @@ final class AgendaControllerTest extends AppWebTestCase
         CityFactory::toulouse()->create();
         $gastronomy = TagFactory::createOne(['name' => 'Gastronomie']);
 
-        $crawler = $client->request('GET', \sprintf('/toulouse/agenda/tag/gastronomie--%d?type=student&when=this_weekend&range=not-a-number', $gastronomy->getId()));
+        $crawler = $client->request('GET', \sprintf('/toulouse/agenda/tag/gastronomie--%d?type=etudiant&when=this_weekend&range=not-a-number', $gastronomy->getId()));
 
         $links = $crawler->filter('#agenda-filters .filter-group-link[data-filtered-href]');
         self::assertSame(
-            \sprintf('/toulouse/agenda/tag/gastronomie--%d?range=not-a-number&when=this_weekend&type=family', $gastronomy->getId()),
-            $links->reduce(static fn ($link): bool => str_starts_with(trim($link->text()), 'Sorties en famille'))->attr('data-filtered-href'),
+            \sprintf('/toulouse/agenda/tag/gastronomie--%d?range=not-a-number&when=this_weekend&type=concert', $gastronomy->getId()),
+            $links->reduce(static fn ($link): bool => str_starts_with(trim($link->text()), 'Concerts'))->attr('data-filtered-href'),
         );
         self::assertSame(
             \sprintf('/toulouse/agenda/tag/gastronomie--%d?range=not-a-number&when=this_weekend', $gastronomy->getId()),

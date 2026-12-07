@@ -16,14 +16,14 @@ use App\Controller\AbstractController as BaseController;
 use App\Entity\Event;
 use App\Entity\Place;
 use App\Entity\Tag;
-use App\Enum\AgendaType;
+use App\Enum\Category;
 use App\Enum\DateRangePreset;
 use App\Form\Type\SearchType;
 use App\Manager\PlaceRedirectManager;
 use App\Manager\TagRedirectManager;
 use App\Repository\EventRepository;
-use App\Routing\AgendaTypeSlugRequirement;
 use App\Routing\AgendaUrlGenerator;
+use App\Routing\CategorySlugRequirement;
 use App\Routing\DatePageSlugRequirement;
 use App\Search\AgendaFacets;
 use App\Search\AgendaSection;
@@ -54,17 +54,17 @@ final class AgendaController extends BaseController
     /** The busiest venues of the filters */
     private const int PLACES = 6;
 
-    /** The categories with the most events to come in the location */
+    /** The tags no category takes with the most events to come in the location, its "Thèmes du moment" */
     private const int CATEGORIES = 6;
 
-    /** The busiest categories of the filters under each type */
+    /** The busiest tags of the filters under each category */
     private const int TYPE_CATEGORIES = 4;
 
     // Shared by the CDN for visitors only (SharedCacheListener); never by a browser, which would keep it after a login
     #[Cache(maxage: 0, smaxage: 600, public: true, staleWhileRevalidate: 600, staleIfError: 86400)]
     #[Route(path: '/{page<%patterns.page%>}', name: 'app_location_index', options: ['expose' => true], methods: ['GET'])]
     #[Route(path: '/{dateSlug}/{page<%patterns.page%>}', name: 'app_agenda_by_date', requirements: ['dateSlug' => new DatePageSlugRequirement()], methods: ['GET'])]
-    #[Route(path: '/agenda/sortir/{typeSlug}/{page<%patterns.page%>}', name: 'app_agenda_by_type', requirements: ['typeSlug' => new AgendaTypeSlugRequirement()], methods: ['GET'])]
+    #[Route(path: '/agenda/sortir/{typeSlug}/{page<%patterns.page%>}', name: 'app_agenda_by_type', requirements: ['typeSlug' => new CategorySlugRequirement()], methods: ['GET'])]
     #[Route(path: '/agenda/sortir-a/{placeSlug<%patterns.slug%>}/{page<%patterns.page%>}', name: 'app_agenda_by_place', methods: ['GET'])]
     #[Route(path: '/agenda/tag/{tagSlug<%patterns.slug%>}--{tagId<%patterns.id%>}/{page<%patterns.page%>}', name: 'app_agenda_by_tag', requirements: ['tagId' => '\d+'], methods: ['GET'])]
     #[Route(path: '/agenda/tag/{legacyTag}/{page<%patterns.page%>}', name: 'app_agenda_by_tags', methods: ['GET'])]
@@ -95,7 +95,7 @@ final class AgendaController extends BaseController
         // The page of a date shortcut of the location: "/toulouse/ce-week-end"
         $datePage = null !== $dateSlug ? DateRangePreset::fromPageSlug($dateSlug) : null;
 
-        $type = null !== $typeSlug ? AgendaType::fromSlug($typeSlug) : null;
+        $type = null !== $typeSlug ? Category::tryFrom($typeSlug) : null;
         $place = null;
         $tag = null;
 
@@ -114,7 +114,12 @@ final class AgendaController extends BaseController
             $tag = $tagRedirectManager->getTag(null, $legacyTag, $location->getSlug(), 'app_agenda_by_tag', ['page' => $page]);
         }
 
-        // A venue or a category page narrowed down by the query string: "?type=student&tag=40"
+        // A tag mapped to a category is the category: its page leads to the category's, its other filters kept
+        if (null !== $tag && null !== $tag->getCategory()) {
+            return $this->redirect($agendaUrlGenerator->generate($location->getSlug(), $tag->getCategory(), filters: array_diff_key($request->query->all(), [AgendaUrlGenerator::TYPE => true])), Response::HTTP_MOVED_PERMANENTLY);
+        }
+
+        // A venue or a tag page narrowed down by the query string: "?type=etudiant&tag=40"
         [$type, $tag] = $agendaUrlGenerator->resolveQuery($request, $type, $place, $tag);
 
         // Search for events
@@ -185,8 +190,8 @@ final class AgendaController extends BaseController
             'type' => $type,
             'datePage' => $datePage,
             'datePagesIndexable' => $datePageIndexingPolicy->isIndexable($location),
-            // A tag page listing a handful of events is thin content repeated by the thousand
-            'tagPageIndexable' => null === $tag || $tagPageIndexingPolicy->isIndexable($events->getNbResults()),
+            // A tag or a category page listing a handful of events is thin content repeated by the thousand
+            'tagPageIndexable' => (null === $tag && null === $type) || $tagPageIndexingPolicy->isIndexable($events->getNbResults()),
             'events' => $events,
             'sections' => $sections,
             'facets' => $facets,
@@ -249,7 +254,7 @@ final class AgendaController extends BaseController
         return $filters;
     }
 
-    private function createSearch(Location $location, ?AgendaType $type, ?Place $place, ?Tag $tag): SearchEvent
+    private function createSearch(Location $location, ?Category $type, ?Place $place, ?Tag $tag): SearchEvent
     {
         $search = new SearchEvent();
         if (null !== $place) {
@@ -261,7 +266,7 @@ final class AgendaController extends BaseController
         }
 
         $search->setLocation($location);
-        $search->setType($type);
+        $search->setCategory($type);
 
         return $search;
     }

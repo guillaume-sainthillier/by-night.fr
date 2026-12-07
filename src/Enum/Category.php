@@ -21,9 +21,9 @@ use App\Utils\TagName;
  * route requirement, its icon's SVG, its schema.org type, its words); the tags mapped to it change daily, and are kept
  * in the database (Tag::$category), chosen in the back office.
  *
- * It is to replace the five agenda types (AgendaType), whose pages keep their URLs (/{location}/agenda/sortir/{slug}):
- * the first five cases bear their slugs, labels, icons and words. Stage 1: the tags are mapped; the events, the pages
- * and the classifier still read the tags and AgendaType.
+ * Its pages are the agenda's /{location}/agenda/sortir/{slug}, the URLs of the five agenda types it replaced (the first
+ * five cases bear their slugs, labels, icons and words); two of them, Famille and Étudiant, also list their audience's
+ * events (Audience), an event having one category.
  */
 enum Category: string
 {
@@ -100,7 +100,7 @@ enum Category: string
     }
 
     /**
-     * The name of its page: "Concerts", "Sorties en famille" (AgendaType::getLabel() for the first five).
+     * The name of its page: "Concerts", "Sorties en famille", as the agenda types named the first five.
      */
     public function getLabel(): string
     {
@@ -167,11 +167,79 @@ enum Category: string
     }
 
     /**
-     * Among the shortcuts of the header's menu: the five agenda types for now.
+     * Its page names the events of its audience too: a family concert is a Concert, and on the page of the outings for
+     * families.
+     */
+    public function getAudience(): ?Audience
+    {
+        return match ($this) {
+            self::Family => Audience::Family,
+            self::Student => Audience::Student,
+            default => null,
+        };
+    }
+
+    /**
+     * The category a query string names ("?type=concert"): its value, or the value of the agenda type it replaced
+     * ("show"), which the links of the venue and tag pages carried.
+     */
+    public static function fromQuery(string $value): ?self
+    {
+        return self::tryFrom($value) ?? match ($value) {
+            'show' => self::Show,
+            'exhibition' => self::Exhibition,
+            'family' => self::Family,
+            'student' => self::Student,
+            default => null,
+        };
+    }
+
+    /**
+     * Among the shortcuts of the header's menu, the location's introduction and the footer: the eight with the most
+     * events to come in production (2026-12-07), in that order (getMenu()).
      */
     public function isInMenu(): bool
     {
-        return \in_array($this, [self::Concert, self::Show, self::Exhibition, self::Family, self::Student], true);
+        return \in_array($this, self::getMenu(), true);
+    }
+
+    /**
+     * @return list<self> the categories of the menu, the busiest first
+     */
+    public static function getMenu(): array
+    {
+        return [self::Concert, self::Show, self::Market, self::Workshop, self::Theatre, self::Exhibition, self::Sport, self::Nature];
+    }
+
+    /**
+     * What its page lists, in a sentence: the introduction of a location shows it under the category's name.
+     */
+    public function getDescription(): string
+    {
+        return match ($this) {
+            self::Concert => 'Scènes rock, jazz clubs, DJ sets, récitals et concerts acoustiques.',
+            self::Show => 'Comédies musicales, cabarets, magie et spectacles jeune public.',
+            self::Exhibition => 'Galeries, musées, rétrospectives photo et vernissages.',
+            self::Family => 'Spectacles jeune public, ateliers, parcs et balades pour tous les âges.',
+            self::Student => 'Afterworks, soirées étudiantes, bars et nuits en discothèque.',
+            self::Theatre => 'Pièces classiques et contemporaines, boulevard et improvisation.',
+            self::Comedy => 'One-man-shows, stand-up et plateaux d’humoristes.',
+            self::Dance => 'Ballets, danse contemporaine, bals et soirées dansantes.',
+            self::Circus => 'Chapiteaux, acrobates, jongleurs et spectacles de rue.',
+            self::Cinema => 'Projections, avant-premières, ciné-clubs et festivals de films.',
+            self::Party => 'Clubs, DJ sets, soirées à thème et nuits blanches.',
+            self::Festival => 'Festivals de musique, de théâtre, de cinéma et de rue.',
+            self::Talk => 'Conférences, débats, rencontres et tables rondes.',
+            self::Literature => 'Lectures, contes, rencontres d’auteurs et salons du livre.',
+            self::Workshop => 'Ateliers créatifs, stages, cours et initiations.',
+            self::Visit => 'Visites guidées, patrimoine, monuments et journées portes ouvertes.',
+            self::Nature => 'Randonnées, balades nature, sorties botaniques et observation.',
+            self::Sport => 'Courses, tournois, matchs et initiations sportives.',
+            self::Market => 'Marchés de producteurs, brocantes, vide-greniers et marchés de Noël.',
+            self::Fair => 'Salons, foires et forums professionnels ou grand public.',
+            self::Celebration => 'Fêtes de village, carnavals, feux d’artifice et traditions.',
+            self::Food => 'Dégustations, repas gastronomiques, vins et produits du terroir.',
+        };
     }
 
     /**
@@ -231,40 +299,6 @@ enum Category: string
             self::Fair => ['salon', 'foire', 'forum', 'convention', 'job dating'],
             self::Celebration => ['fête', 'carnaval', "feu d'artifice", 'réveillon', 'halloween', 'kermesse', 'guinguette', 'feria', 'festivités'],
             self::Food => ['dégustation', 'gastronomie', 'gastronomique', 'œnologie', 'vin', 'brunch', 'cuisine', 'bière', 'food', 'chocolat', 'fromage', 'truffe', 'vendanges'],
-        };
-    }
-
-    /**
-     * The synonyms its agenda page is to search with, on top of the keywords typed, as the agenda types' do
-     * (AgendaType::getTerms() for the first five, unchanged): a full-text search, looser than getKeywords().
-     *
-     * @return list<string>
-     */
-    public function getTerms(): array
-    {
-        return match ($this) {
-            self::Concert => ['concert', 'musique', 'artiste'],
-            self::Show => ['spectacle', 'exposition', 'théâtre', 'comédie'],
-            self::Exhibition => ['exposition', 'salon'],
-            self::Family => ['famille', 'enfants'],
-            self::Student => ['soirée', 'étudiant', 'bar', 'discothèque', 'boîte de nuit', 'after work'],
-            self::Theatre => ['théâtre'],
-            self::Comedy => ['humour', 'one man show', 'stand-up'],
-            self::Dance => ['danse', 'bal'],
-            self::Circus => ['cirque', 'arts de la rue'],
-            self::Cinema => ['cinéma', 'projection', 'film'],
-            self::Party => ['soirée', 'clubbing', 'dj'],
-            self::Festival => ['festival'],
-            self::Talk => ['conférence', 'rencontre', 'débat'],
-            self::Literature => ['lecture', 'littérature', 'conte'],
-            self::Workshop => ['atelier', 'stage', 'cours'],
-            self::Visit => ['visite', 'patrimoine'],
-            self::Nature => ['randonnée', 'nature', 'balade'],
-            self::Sport => ['sport', 'course', 'tournoi'],
-            self::Market => ['marché', 'brocante', 'vide-grenier'],
-            self::Fair => ['salon', 'foire'],
-            self::Celebration => ['fête', 'carnaval', 'noël'],
-            self::Food => ['gastronomie', 'dégustation', 'vin'],
         };
     }
 }

@@ -13,7 +13,6 @@ namespace App\Tests\SearchRepository;
 use App\App\Location;
 use App\Entity\City;
 use App\Entity\Country;
-use App\Enum\AgendaType;
 use App\Enum\Category;
 use App\Enum\PricePreset;
 use App\Search\DateRange;
@@ -108,12 +107,23 @@ final class EventElasticaRepositoryTest extends TestCase
     }
 
     /**
-     * A type page lists the events classified in its type last night: a term, not its
-     * full-text search (~0.1 s a type).
+     * A category page lists the events of its category: a term on the category stored on them.
      */
-    public function testATypePageListsTheEventsStoredInItsType(): void
+    public function testACategoryPageListsTheEventsStoredInItsCategory(): void
     {
-        self::assertEquals(['term' => ['agendaTypes' => 'concert']], $this->typeFilterOf(AgendaType::Concert));
+        self::assertEquals(['term' => ['categorySlug' => 'concert']], $this->typeFilterOf(Category::Concert));
+    }
+
+    /**
+     * Famille and Étudiant are audiences too: their pages list the events of the category, and those classified in the
+     * audience last night, a term and not its full-text search (~0.1 s).
+     */
+    public function testTheFamilyPageListsTheEventsOfTheCategoryAndOfTheAudience(): void
+    {
+        self::assertEquals(['bool' => [
+            'should' => [['term' => ['categorySlug' => 'famille']], ['term' => ['agendaTypes' => 'family']]],
+            'minimum_should_match' => 1,
+        ]], $this->typeFilterOf(Category::Family));
     }
 
     /**
@@ -133,7 +143,7 @@ final class EventElasticaRepositoryTest extends TestCase
      */
     public function testATypePageIsSortedByDate(): void
     {
-        $query = $this->repository->createSearchQuery(new SearchEvent()->setType(AgendaType::Concert))->toArray();
+        $query = $this->repository->createSearchQuery(new SearchEvent()->setCategory(Category::Concert))->toArray();
 
         self::assertArrayNotHasKey('must', $query['query']['bool']);
         self::assertArrayHasKey('sessions.endAt', $query['sort'][0]);
@@ -141,12 +151,12 @@ final class EventElasticaRepositoryTest extends TestCase
 
     public function testKeywordsTypedOnATypePageNarrowItDown(): void
     {
-        $search = new SearchEvent()->setType(AgendaType::Concert)->setTerm('jazz');
+        $search = new SearchEvent()->setCategory(Category::Concert)->setTerm('jazz');
 
         $bool = $this->repository->createSearchQuery($search)->toArray()['query']['bool'];
 
         self::assertSame('jazz', $this->keywordsOf($bool['must'][0]));
-        self::assertEquals($this->typeFilterOf(AgendaType::Concert), $bool['filter'][1], 'The keywords used to replace the type');
+        self::assertEquals($this->typeFilterOf(Category::Concert), $bool['filter'][1], 'The keywords used to replace the type');
     }
 
     public function testTheDateCountsKeepTheFiltersOfThePageButItsDates(): void
@@ -155,7 +165,7 @@ final class EventElasticaRepositoryTest extends TestCase
             ->setFrom(new DateTimeImmutable('2026-10-10'))
             ->setTo(new DateTimeImmutable('2026-10-12'))
             ->setLieux([12])
-            ->setType(AgendaType::Concert)
+            ->setCategory(Category::Concert)
             ->setTagId(7)
             ->setTerm('jazz');
 
@@ -166,7 +176,7 @@ final class EventElasticaRepositoryTest extends TestCase
 
         $filters = $dates['filter']['bool']['filter'];
         self::assertContains(['terms' => ['place.id' => [12]]], $filters, 'A venue page counts its own dates');
-        self::assertEquals($this->typeFilterOf(AgendaType::Concert), $filters[1]);
+        self::assertEquals($this->typeFilterOf(Category::Concert), $filters[1]);
         self::assertSame('jazz', $this->keywordsOf($filters[2]));
         self::assertSame(7, $filters[3]['bool']['should'][0]['term']['category.id']);
         self::assertCount(4, $filters, 'The window of the page is left out: each date is its own window');
@@ -196,7 +206,7 @@ final class EventElasticaRepositoryTest extends TestCase
         $search = new SearchEvent()
             ->setFrom(new DateTimeImmutable('2026-10-10'))
             ->setLieux([12])
-            ->setType(AgendaType::Show)
+            ->setCategory(Category::Show)
             ->setTagId(7)
             ->setTerm('jazz');
 
@@ -212,9 +222,9 @@ final class EventElasticaRepositoryTest extends TestCase
         self::assertEquals(['term' => ['category.id' => 7]], $filters[3]['bool']['should'][0]);
 
         $counts = $types['aggs']['types']['filters']['filters'];
-        self::assertSame(['all', 'concert', 'show', 'exhibition', 'family', 'student'], array_keys($counts));
+        self::assertSame(['all', ...array_column(Category::cases(), 'value')], array_keys($counts));
         self::assertEquals(['match_all' => new stdClass()], $counts['all']);
-        self::assertEquals(['term' => ['agendaTypes' => 'concert']], $counts['concert']);
+        self::assertEquals(['term' => ['categorySlug' => 'concert']], $counts['concert']);
         self::assertArrayNotHasKey('typeCategories', $this->repository->createFacetsQuery($search, [], 6)->toArray()['aggs'], 'No categories asked');
     }
 
@@ -236,7 +246,7 @@ final class EventElasticaRepositoryTest extends TestCase
         self::assertCount(3, $filters, 'The category of the page is left out');
         self::assertEquals(['terms' => ['place.id' => [12]]], $filters[1]);
         self::assertSame('jazz', $this->keywordsOf($filters[2]));
-        self::assertSame(['concert', 'show', 'exhibition', 'family', 'student'], array_keys($categories['aggs']['types']['filters']['filters']));
+        self::assertSame(array_column(Category::cases(), 'value'), array_keys($categories['aggs']['types']['filters']['filters']));
         self::assertSame(['terms' => ['field' => 'category.id', 'size' => 4]], $categories['aggs']['types']['aggs']['categories']);
     }
 
@@ -255,7 +265,7 @@ final class EventElasticaRepositoryTest extends TestCase
         ]]]]]], $query['query']['bool']['filter']);
     }
 
-    public function testTheTypesOfTheEventsToComeAreNamedByTheFullTextSearchOfTheirPage(): void
+    public function testTheAudiencesOfTheEventsToComeAreNamedByTheirFullTextSearch(): void
     {
         $query = $this->repository->createAgendaTypesQuery(new DateTimeImmutable('2026-10-10'))->toArray();
 
@@ -264,9 +274,9 @@ final class EventElasticaRepositoryTest extends TestCase
                 ['range' => ['sessions.endAt' => ['gte' => '2026-10-10']]],
             ]]]]],
         ], $query['query']['bool']['filter']);
-        self::assertSame(['concert', 'show', 'exhibition', 'family', 'student'], array_map(static fn (array $clause): string => $clause['bool']['_name'], $query['query']['bool']['should']));
-        // The full-text search of the concert page, named
-        self::assertContains('concert musique artiste', array_map($this->keywordsOf(...), $query['query']['bool']['should'][0]['bool']['should']));
+        self::assertSame(['family', 'student'], array_map(static fn (array $clause): string => $clause['bool']['_name'], $query['query']['bool']['should']));
+        // The full-text search of the families, named
+        self::assertContains('famille enfants', array_map($this->keywordsOf(...), $query['query']['bool']['should'][0]['bool']['should']));
         self::assertFalse($query['_source']);
     }
 
@@ -278,8 +288,8 @@ final class EventElasticaRepositoryTest extends TestCase
     public function testAnEventNamingAnyTermOfATypeIsClassifiedInIt(): void
     {
         // The named clause of the student page, the last type
-        $anyTerm = $this->repository->createAgendaTypesQuery(new DateTimeImmutable('2026-10-10'))->toArray()['query']['bool']['should'][4]['bool'];
-        self::assertSame(AgendaType::Student->value, $anyTerm['_name']);
+        $anyTerm = $this->repository->createAgendaTypesQuery(new DateTimeImmutable('2026-10-10'))->toArray()['query']['bool']['should'][1]['bool'];
+        self::assertSame('student', $anyTerm['_name']);
 
         self::assertSame(1, $anyTerm['minimum_should_match']);
         self::assertContains(['multi_match' => [
@@ -303,7 +313,7 @@ final class EventElasticaRepositoryTest extends TestCase
         $search = new SearchEvent()
             ->setFrom(new DateTimeImmutable('2026-10-10'))
             ->setLieux([12])
-            ->setType(AgendaType::Concert)
+            ->setCategory(Category::Concert)
             ->setTagId(7)
             ->setTerm('jazz');
 
@@ -311,7 +321,7 @@ final class EventElasticaRepositoryTest extends TestCase
 
         $filters = $places['filter']['bool']['filter'];
         self::assertCount(4, $filters, 'The venue of the page is left out');
-        self::assertEquals($this->typeFilterOf(AgendaType::Concert), $filters[1]);
+        self::assertEquals($this->typeFilterOf(Category::Concert), $filters[1]);
         self::assertSame('jazz', $this->keywordsOf($filters[2]));
         self::assertEquals(['term' => ['category.id' => 7]], $filters[3]['bool']['should'][0]);
         self::assertSame(['field' => 'place.id', 'size' => 6], $places['aggs']['ids']['terms']);
@@ -338,7 +348,7 @@ final class EventElasticaRepositoryTest extends TestCase
         $search = new SearchEvent()
             ->setFrom(new DateTimeImmutable('2026-10-10'))
             ->setLieux([12])
-            ->setType(AgendaType::Concert)
+            ->setCategory(Category::Concert)
             ->setTagId(7)
             ->setTerm('jazz')
             ->setPrice(PricePreset::Under10);
@@ -349,7 +359,7 @@ final class EventElasticaRepositoryTest extends TestCase
         self::assertCount(5, $filters, 'The price of the page is left out');
         self::assertNotContains(['range' => ['startingPrice' => ['lte' => 10]]], $filters);
         self::assertEquals(['terms' => ['place.id' => [12]]], $filters[1]);
-        self::assertEquals($this->typeFilterOf(AgendaType::Concert), $filters[2]);
+        self::assertEquals($this->typeFilterOf(Category::Concert), $filters[2]);
 
         $counts = $aggregations['prices']['aggs']['prices']['filters']['filters'];
         self::assertSame(['any', 'free', 'under_10', 'under_20', 'under_50'], array_keys($counts));
@@ -539,14 +549,14 @@ final class EventElasticaRepositoryTest extends TestCase
     }
 
     /**
-     * The clause the page of a type filters its events with.
+     * The clause the page of a category filters its events with.
      *
      * @return array<string, mixed>
      */
-    private function typeFilterOf(AgendaType $type): array
+    private function typeFilterOf(Category $type): array
     {
         // After the window of the dates, which every search has
-        return $this->repository->createSearchQuery(new SearchEvent()->setType($type))->toArray()['query']['bool']['filter'][1];
+        return $this->repository->createSearchQuery(new SearchEvent()->setCategory($type))->toArray()['query']['bool']['filter'][1];
     }
 
     /**

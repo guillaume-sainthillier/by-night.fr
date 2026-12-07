@@ -10,8 +10,9 @@
 
 namespace App\Tests\Enum;
 
-use App\Enum\AgendaType;
+use App\Enum\Audience;
 use App\Enum\Category;
+use App\Routing\CategorySlugRequirement;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -34,26 +35,45 @@ final class CategoryTest extends TestCase
         self::assertNotSame('', $category->getName());
         self::assertNotSame('', $category->getLabel());
         self::assertMatchesRegularExpression('/^(?:[A-Z][A-Za-z]*)?Event$|^Festival$/', $category->getSchemaType());
-        self::assertNotSame([], $category->getTerms());
+        self::assertNotSame('', $category->getDescription());
         self::assertMatchesRegularExpression('/^[a-z]+$/', $category->getSlug(), 'A route segment');
     }
 
     /**
-     * The categories are to take over the agenda types' pages: the first five keep their URLs, labels, icons and
-     * words, and lead the menu.
+     * The categories took over the agenda types' pages: the first five keep their URLs, and the links that carried the
+     * agenda type's value in their query string name its category.
      */
-    public function testTheAgendaTypesAreItsFirstFive(): void
+    public function testTheAgendaTypesNameTheirCategory(): void
     {
-        $firsts = \array_slice(Category::cases(), 0, \count(AgendaType::cases()));
+        self::assertSame(['concert', 'spectacle', 'exposition', 'famille', 'etudiant'], array_map(static fn (Category $category): string => $category->getSlug(), \array_slice(Category::cases(), 0, 5)));
+        self::assertSame(Category::Show, Category::fromQuery('show'));
+        self::assertSame(Category::Student, Category::fromQuery('student'));
+        self::assertSame(Category::Theatre, Category::fromQuery('theatre'));
+        self::assertNull(Category::fromQuery('nothing'));
+    }
 
-        foreach (AgendaType::cases() as $i => $type) {
-            self::assertSame($type->getSlug(), $firsts[$i]->getSlug());
-            self::assertSame($type->getLabel(), $firsts[$i]->getLabel());
-            self::assertSame($type->getIcon(), $firsts[$i]->getIcon());
-            self::assertSame($type->getTerms(), $firsts[$i]->getTerms());
+    /**
+     * Famille and Étudiant are audiences too: their pages list the events of both.
+     */
+    public function testFamilyAndStudentAreTheAudiences(): void
+    {
+        foreach (Audience::cases() as $audience) {
+            self::assertSame($audience, $audience->getCategory()->getAudience());
         }
 
-        self::assertSame($firsts, array_values(array_filter(Category::cases(), static fn (Category $category): bool => $category->isInMenu())));
+        self::assertSame([Category::Family, Category::Student], array_values(array_filter(Category::cases(), static fn (Category $category): bool => null !== $category->getAudience())));
+    }
+
+    public function testTheMenuListsItsCategoriesOnce(): void
+    {
+        self::assertCount(8, Category::getMenu());
+        self::assertSame(Category::getMenu(), array_values(array_unique(Category::getMenu(), \SORT_REGULAR)));
+        self::assertSame(\count(Category::getMenu()), \count(array_filter(Category::cases(), static fn (Category $category): bool => $category->isInMenu())));
+    }
+
+    public function testTheRouteRequirementIsTheSlugs(): void
+    {
+        self::assertSame(implode('|', array_column(Category::cases(), 'value')), (string) new CategorySlugRequirement());
     }
 
     /**

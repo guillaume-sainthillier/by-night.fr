@@ -17,7 +17,7 @@
                 <nav class="col-6 col-md-3 col-lg-2" aria-labelledby="footer-types">
                     <div id="footer-types" class="subheader mb-3">Par univers</div>
                     <ul class="list-unstyled">
-                        {% for type in enum_cases('App\\Enum\\AgendaType') %}
+                        {% for type in enum('App\\Enum\\Category').menu %}
                             <li class="mb-2"><a class="link-secondary" href="{{ path('app_agenda_by_type', {typeSlug: type.slug, location: footer_location}) }}">{{ type.label }}</a></li>
                         {% endfor %}
                     </ul>

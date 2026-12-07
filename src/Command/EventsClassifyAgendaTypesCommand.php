@@ -19,10 +19,10 @@ use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
 /**
- * Finds the agenda type pages that list each event to come, which the counts of the agenda's type links read.
+ * Finds the audiences of each event to come (Audience), which the pages of Famille and Étudiant and their counts read.
  * Scheduled on the host once a day, after the night's imports; the async worker re-indexes the events it changed.
  */
-#[AsCommand('app:events:classify-agenda-types', 'Store the agenda types of every event to come (daily)')]
+#[AsCommand('app:events:classify-agenda-types', 'Store the audiences of every event to come (daily)')]
 final class EventsClassifyAgendaTypesCommand extends Command
 {
     public function __construct(

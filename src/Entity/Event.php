@@ -160,9 +160,9 @@ final class Event implements Stringable, ExternalIdentifiableInterface, Internal
     private ?string $type = null;
 
     /**
-     * The agenda type pages (AgendaType values) the event is listed on, as last found by the nightly
-     * app:events:classify-agenda-types: the type pages and the counts of the agenda's type links read them instead of
-     * running every type's full-text search on each page.
+     * The audiences the event is for (Audience values; the column keeps the name of the agenda types they were), as
+     * last found by the nightly app:events:classify-agenda-types: the pages of Famille and Étudiant and their counts
+     * read them instead of running a full-text search on each page.
      *
      * @var list<string>
      */
