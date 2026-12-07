@@ -20,6 +20,7 @@ use App\Entity\User;
 use App\EntityProvider\TagEntityProvider;
 use App\Handler\EntityProviderHandler;
 use App\Handler\EventImageDownloadScheduler;
+use App\Import\EventCategoryResolver;
 use App\Import\EventContentHasher;
 use App\Utils\ImageUrl;
 use App\Utils\ObjectKey;
@@ -35,6 +36,7 @@ final readonly class EventEntityFactory implements EntityFactoryInterface
         private EntityProviderHandler $entityProviderHandler,
         private EventImageDownloadScheduler $imageDownloadScheduler,
         private EventContentHasher $contentHasher,
+        private EventCategoryResolver $categoryResolver,
     ) {
     }
 
@@ -101,18 +103,21 @@ final readonly class EventEntityFactory implements EntityFactoryInterface
         $entity->setTicketUrl($dto->ticketUrl);
         $entity->setPerformers($dto->performers);
 
-        // Convert category TagDto to Tag entity
-        $categoryEntity = null;
+        // The source's category, as a tag
+        $sourceCategory = null;
         if (null !== $dto->category) {
             /** @var TagEntityProvider $tagEntityProvider */
             $tagEntityProvider = $this->entityProviderHandler->getEntityProvider(TagDto::class);
-            $categoryEntity = $tagEntityProvider->getEntity($dto->category);
+            $sourceCategory = $tagEntityProvider->getEntity($dto->category);
         }
 
-        $entity->setCategory($categoryEntity);
+        $entity->setSourceCategory($sourceCategory);
 
         // Smart sync for themes
         $this->syncThemes($entity, $dto);
+
+        // What the event is: its member's choice, else what its tags are mapped to
+        $entity->setCategory($this->categoryResolver->categoryOf($entity, $dto->chosenCategory));
 
         $entity->setName($dto->name);
         $entity->setType($dto->type);

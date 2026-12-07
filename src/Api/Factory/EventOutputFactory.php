@@ -64,7 +64,7 @@ final readonly class EventOutputFactory
             id: (int) $event->getId(),
             name: (string) $event->getName(),
             url: Utm::tag($this->urlGenerator->generate('app_event_details', ['slug' => $event->getSlug(), 'id' => $event->getId(), 'location' => $event->getLocationSlug()], UrlGeneratorInterface::ABSOLUTE_URL), $utm),
-            category: $event->getCategory()?->getName(),
+            category: $event->getCategory()?->getName() ?? $event->getSourceCategory()?->getName(),
             nextSession: null === $session ? null : EventSession::of($session),
             upcomingSessions: $event->countUpcomingSessions($from),
             venue: EventVenue::of($event),

@@ -127,7 +127,7 @@ final readonly class EventCard
         $city = $event->getPlaceCity();
 
         return [
-            'badges' => array_values(array_filter([$city, $event->getCategory()?->getName()])),
+            'badges' => array_values(array_filter([$city, $event->getSourceCategory()?->getName()])),
             // French typography: a no-break space binds « : ; ? ! » to the word before, so the line never starts with one
             'title' => (string) preg_replace('/\s+([:;?!»])/u', "\u{00A0}$1", trim((string) $this->eventSEO->getEventShortTitle($event))),
             'date' => ucfirst($this->eventSEO->getEventDate($event)),

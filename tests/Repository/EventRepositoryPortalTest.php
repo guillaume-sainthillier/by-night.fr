@@ -148,9 +148,9 @@ final class EventRepositoryPortalTest extends AppKernelTestCase
         $concert = TagFactory::createOne(['name' => 'Concert']);
         $theatre = TagFactory::createOne(['name' => 'Théâtre']);
         $tomorrow = new DateTimeImmutable('tomorrow');
-        EventFactory::new()->withDates($tomorrow)->create(['place' => $place, 'category' => $concert]);
-        EventFactory::new()->withDates($tomorrow)->many(2)->create(['place' => $place, 'category' => $theatre]);
-        EventFactory::new()->withDates($tomorrow)->many(3)->create(['place' => $abroad, 'category' => $concert]);
+        EventFactory::new()->withDates($tomorrow)->create(['place' => $place, 'sourceCategory' => $concert]);
+        EventFactory::new()->withDates($tomorrow)->many(2)->create(['place' => $place, 'sourceCategory' => $theatre]);
+        EventFactory::new()->withDates($tomorrow)->many(3)->create(['place' => $abroad, 'sourceCategory' => $concert]);
         self::counter()->refresh();
 
         $categories = $this->repository->findUpcomingCategories(new Location()->setCountry($toulouse->getCountry()), 5);
@@ -169,13 +169,13 @@ final class EventRepositoryPortalTest extends AppKernelTestCase
         $concert = TagFactory::createOne(['name' => 'Concert']);
         $theatre = TagFactory::createOne(['name' => 'Théâtre']);
         $tomorrow = new DateTimeImmutable('tomorrow');
-        $original = EventFactory::new()->withDates($tomorrow)->create(['place' => $place, 'category' => $concert]);
-        EventFactory::new()->withDates($tomorrow)->create(['place' => $place, 'category' => $theatre]);
-        EventFactory::new()->withDates(new DateTimeImmutable('-1 week'))->many(2)->create(['place' => $place, 'category' => $theatre]);
-        EventFactory::new()->withDates($tomorrow)->many(2)->create(['place' => $place, 'category' => $theatre, 'draft' => true]);
-        EventFactory::new()->withDates($tomorrow)->many(2)->create(['place' => $place, 'category' => $theatre, 'duplicateOf' => $original]);
-        EventFactory::new()->withDates($tomorrow)->many(3)->create(['place' => $lyon, 'category' => $theatre]);
-        EventFactory::new()->withDates($tomorrow)->create(['place' => $place, 'category' => null]);
+        $original = EventFactory::new()->withDates($tomorrow)->create(['place' => $place, 'sourceCategory' => $concert]);
+        EventFactory::new()->withDates($tomorrow)->create(['place' => $place, 'sourceCategory' => $theatre]);
+        EventFactory::new()->withDates(new DateTimeImmutable('-1 week'))->many(2)->create(['place' => $place, 'sourceCategory' => $theatre]);
+        EventFactory::new()->withDates($tomorrow)->many(2)->create(['place' => $place, 'sourceCategory' => $theatre, 'draft' => true]);
+        EventFactory::new()->withDates($tomorrow)->many(2)->create(['place' => $place, 'sourceCategory' => $theatre, 'duplicateOf' => $original]);
+        EventFactory::new()->withDates($tomorrow)->many(3)->create(['place' => $lyon, 'sourceCategory' => $theatre]);
+        EventFactory::new()->withDates($tomorrow)->create(['place' => $place, 'sourceCategory' => null]);
         self::counter()->refresh();
 
         $categories = $this->repository->findUpcomingCategories(new Location()->setCity($toulouse), 5);
@@ -191,7 +191,7 @@ final class EventRepositoryPortalTest extends AppKernelTestCase
         $toulouse = CityFactory::toulouse()->create();
         $place = PlaceFactory::createOne(['city' => $toulouse, 'country' => $toulouse->getCountry()]);
         $concert = TagFactory::createOne(['name' => 'Concert']);
-        $event = EventFactory::new()->withDates(new DateTimeImmutable('tomorrow'))->create(['place' => $place, 'category' => $concert]);
+        $event = EventFactory::new()->withDates(new DateTimeImmutable('tomorrow'))->create(['place' => $place, 'sourceCategory' => $concert]);
         self::counter()->refresh();
 
         // Unpublished since: its category has no event to come left

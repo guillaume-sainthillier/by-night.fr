@@ -24,6 +24,7 @@ use App\Entity\Tag;
 use App\Entity\UpcomingCategory;
 use App\Entity\User;
 use App\Entity\UserEvent;
+use App\Enum\Category;
 use App\Enum\DuplicateReason;
 use App\Enum\EventExportScope;
 use App\Enum\EventListSort;
@@ -93,7 +94,7 @@ final class EventRepository extends ServiceEntityRepository implements DtoFindab
 
         $loadCategories = fn () => $this
             ->preloadManager
-            ->preloadEntities(Tag::class, array_map(static fn (Event $entity) => $entity->getCategory()?->getId(), $entities));
+            ->preloadEntities(Tag::class, array_map(static fn (Event $entity) => $entity->getSourceCategory()?->getId(), $entities));
 
         $loadThemes = fn () => $this
             ->createQueryBuilder('e')
@@ -536,7 +537,7 @@ final class EventRepository extends ServiceEntityRepository implements DtoFindab
     public function findExportPage(QueryBuilder $qb, int $afterId, int $size): array
     {
         return (clone $qb)
-            ->leftJoin('e.category', 'category')->addSelect('category')
+            ->leftJoin('e.sourceCategory', 'category')->addSelect('category')
             ->leftJoin('e.placeCountry', 'placeCountry')->addSelect('placeCountry')
             ->andWhere('e.id > :after')
             ->setParameter('after', $afterId)
@@ -989,7 +990,7 @@ final class EventRepository extends ServiceEntityRepository implements DtoFindab
         /** @var list<array{id: int|string, name: string, events: int|string, first: string, last: string}> $rows */
         $rows = $events
             ->select('t.id', 't.name', 'COUNT(e.id) AS events', 'MIN(e.startDate) AS first', 'MAX(e.startDate) AS last')
-            ->join('e.category', 't')
+            ->join('e.sourceCategory', 't')
             ->groupBy('t.id')
             ->orderBy('events', SortDirection::Descending)
             ->addOrderBy('t.name', SortDirection::Ascending)
@@ -1022,7 +1023,7 @@ final class EventRepository extends ServiceEntityRepository implements DtoFindab
         /** @var list<array{category: int|string, name: string}> $rows */
         $rows = $this->createUserCalendarQueryBuilder($user)
             ->select('c.id AS category', 'th.name', 'COUNT(e.id) AS HIDDEN events')
-            ->join('e.category', 'c')
+            ->join('e.sourceCategory', 'c')
             ->join('e.themes', 'th')
             ->andWhere('c.id IN (:categories)')
             // A source often repeats the category among the themes
@@ -1764,6 +1765,37 @@ final class EventRepository extends ServiceEntityRepository implements DtoFindab
     }
 
     /**
+     * Gives the events of these ids the category their tags are mapped to, as EventCategoryResolver does: the source
+     * category's tag's, else the category most of their themes are mapped to, the first in the enum's order between
+     * equals. An imported event follows its tags; a member's keeps what it has and is only given one when it has none.
+     * Set by SQL, a block of ids at a time: no listener, no re-index (the search does not read it).
+     *
+     * @return int the events whose category changed
+     */
+    public function categorize(int $afterId, int $upToId, bool $upcomingOnly): int
+    {
+        $connection = $this->getEntityManager()->getConnection();
+        $event = $connection->quoteSingleIdentifier('event');
+        $order = implode(' ', array_map(static fn (Category $category, int $i): string => \sprintf("WHEN '%s' THEN %d", $category->value, $i), Category::cases(), array_keys(Category::cases())));
+
+        $sql = \sprintf(
+            'UPDATE %1$s SET category_slug = COALESCE('
+            . '(SELECT t.category FROM tag t WHERE t.id = %1$s.category_id), '
+            . '(SELECT t.category FROM event_tag et INNER JOIN tag t ON t.id = et.tag_id WHERE et.event_id = %1$s.id AND t.category IS NOT NULL GROUP BY t.category ORDER BY COUNT(*) DESC, CASE t.category %2$s END LIMIT 1)'
+            . ') WHERE %1$s.id > :after AND %1$s.id <= :upTo AND (%1$s.from_data IS NOT NULL OR %1$s.category_slug IS NULL)%3$s',
+            $event,
+            $order,
+            $upcomingOnly ? \sprintf(' AND %s.end_date >= :today', $event) : '',
+        );
+        $parameters = ['after' => $afterId, 'upTo' => $upToId];
+        if ($upcomingOnly) {
+            $parameters['today'] = new DateTimeImmutable()->format('Y-m-d');
+        }
+
+        return (int) $connection->executeStatement($sql, $parameters);
+    }
+
+    /**
      * The published events to come of each tag, as category or theme, once each (an event naming the tag both ways
      * counts once): what the back office sorts the tags by (Tag::$upcomingEvents).
      *
@@ -1855,10 +1887,10 @@ final class EventRepository extends ServiceEntityRepository implements DtoFindab
     {
         $qb = $this
             ->createQueryBuilder('e')
-            ->select('IDENTITY(p.city) AS city', 'IDENTITY(p.country) AS country', 'IDENTITY(e.category) AS category', 'COUNT(e.id) AS events')
+            ->select('IDENTITY(p.city) AS city', 'IDENTITY(p.country) AS country', 'IDENTITY(e.sourceCategory) AS category', 'COUNT(e.id) AS events')
             ->join('e.place', 'p')
-            ->andWhere('e.category IS NOT NULL')
-            ->groupBy('p.city', 'p.country', 'e.category');
+            ->andWhere('e.sourceCategory IS NOT NULL')
+            ->groupBy('p.city', 'p.country', 'e.sourceCategory');
 
         if (null !== $cityIds || null !== $countryIds) {
             $qb

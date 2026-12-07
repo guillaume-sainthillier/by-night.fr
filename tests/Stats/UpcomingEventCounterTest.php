@@ -90,14 +90,14 @@ final class UpcomingEventCounterTest extends AppKernelTestCase
         $inToulouse = PlaceFactory::createOne(['city' => $toulouse, 'country' => $toulouse->getCountry()]);
         $inLyon = PlaceFactory::createOne(['city' => $lyon, 'country' => $toulouse->getCountry()]);
         $concert = TagFactory::createOne(['name' => 'Concert']);
-        EventFactory::new()->withDates($tomorrow)->create(['place' => $inToulouse, 'category' => $concert, 'themes' => []]);
-        EventFactory::new()->withDates($tomorrow)->create(['place' => $inLyon, 'category' => $concert, 'themes' => []]);
+        EventFactory::new()->withDates($tomorrow)->create(['place' => $inToulouse, 'sourceCategory' => $concert, 'themes' => []]);
+        EventFactory::new()->withDates($tomorrow)->create(['place' => $inLyon, 'sourceCategory' => $concert, 'themes' => []]);
 
         // The category counts are rewritten each time: Toulouse, Lyon and France
         self::assertSame(['countries' => 1, 'cities' => 2, 'places' => 2, 'categories' => 3, 'tags' => 1], $this->counter->refresh());
         self::assertSame(['countries' => 0, 'cities' => 0, 'places' => 0, 'categories' => 3, 'tags' => 0], $this->counter->refresh());
 
-        EventFactory::new()->withDates($tomorrow)->create(['place' => $inLyon, 'category' => $concert, 'themes' => []]);
+        EventFactory::new()->withDates($tomorrow)->create(['place' => $inLyon, 'sourceCategory' => $concert, 'themes' => []]);
 
         self::assertSame(['countries' => 1, 'cities' => 1, 'places' => 1, 'categories' => 3, 'tags' => 1], $this->counter->refresh());
         self::assertSame(2, refresh($inLyon)->getUpcomingEvents());
@@ -114,9 +114,9 @@ final class UpcomingEventCounterTest extends AppKernelTestCase
         $alsoInToulouse = PlaceFactory::createOne(['city' => $toulouse, 'country' => $france]);
         $inLyon = PlaceFactory::createOne(['city' => $lyon, 'country' => $france]);
         $concert = TagFactory::createOne(['name' => 'Concert']);
-        $moved = EventFactory::new()->withDates($tomorrow)->create(['place' => $inToulouse, 'category' => $concert]);
-        EventFactory::new()->withDates($tomorrow)->create(['place' => $alsoInToulouse, 'category' => $concert]);
-        EventFactory::new()->withDates($tomorrow)->create(['place' => $inLyon, 'category' => $concert]);
+        $moved = EventFactory::new()->withDates($tomorrow)->create(['place' => $inToulouse, 'sourceCategory' => $concert]);
+        EventFactory::new()->withDates($tomorrow)->create(['place' => $alsoInToulouse, 'sourceCategory' => $concert]);
+        EventFactory::new()->withDates($tomorrow)->create(['place' => $inLyon, 'sourceCategory' => $concert]);
         $paris = CityFactory::createOne(['name' => 'Paris', 'country' => $france]);
         $inParis = PlaceFactory::createOne(['city' => $paris, 'country' => $france]);
         $this->counter->refresh();
@@ -124,8 +124,8 @@ final class UpcomingEventCounterTest extends AppKernelTestCase
         // Moved from Toulouse to Lyon, one more in Lyon, and one in Paris whose venue is not recounted
         $moved->setPlace($inLyon);
         save($moved);
-        EventFactory::new()->withDates($tomorrow)->create(['place' => $inLyon, 'category' => $concert]);
-        EventFactory::new()->withDates($tomorrow)->create(['place' => $inParis, 'category' => null]);
+        EventFactory::new()->withDates($tomorrow)->create(['place' => $inLyon, 'sourceCategory' => $concert]);
+        EventFactory::new()->withDates($tomorrow)->create(['place' => $inParis, 'sourceCategory' => null]);
 
         self::assertSame(
             ['countries' => 1, 'cities' => 2, 'places' => 2, 'categories' => 3],
@@ -194,10 +194,10 @@ final class UpcomingEventCounterTest extends AppKernelTestCase
         $concert = TagFactory::createOne(['name' => 'Concert']);
         $unused = TagFactory::createOne(['name' => 'Opéra']);
         // Both ways at once: counted once
-        EventFactory::new()->withDates($tomorrow)->create(['place' => $place, 'category' => $jazz, 'themes' => [$jazz, $concert]]);
-        EventFactory::new()->withDates($tomorrow)->create(['place' => $place, 'category' => $concert, 'themes' => []]);
-        EventFactory::new()->withDates($tomorrow)->create(['place' => $place, 'category' => $jazz, 'themes' => [], 'draft' => true]);
-        EventFactory::new()->withDates(new DateTimeImmutable('-10 days'))->create(['place' => $place, 'category' => $jazz, 'themes' => []]);
+        EventFactory::new()->withDates($tomorrow)->create(['place' => $place, 'sourceCategory' => $jazz, 'themes' => [$jazz, $concert]]);
+        EventFactory::new()->withDates($tomorrow)->create(['place' => $place, 'sourceCategory' => $concert, 'themes' => []]);
+        EventFactory::new()->withDates($tomorrow)->create(['place' => $place, 'sourceCategory' => $jazz, 'themes' => [], 'draft' => true]);
+        EventFactory::new()->withDates(new DateTimeImmutable('-10 days'))->create(['place' => $place, 'sourceCategory' => $jazz, 'themes' => []]);
 
         $this->counter->refresh();
 

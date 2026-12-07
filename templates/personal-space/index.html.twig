@@ -180,7 +180,7 @@
                     {% for event in events %}
                         {% set cancelled = event.status == enum('App\\Enum\\EventStatus').Cancelled %}
                         {# "Annulé" has its own column: the line under the name only tells a postponed or sold-out event #}
-                        {% set meta = [event.category ? event.category.name, event.status and not cancelled ? event.status.label]|filter(v => v) %}
+                        {% set meta = [event.sourceCategory ? event.sourceCategory.name, event.status and not cancelled ? event.status.label]|filter(v => v) %}
                         <tr>
                             <td data-label="{{ 'Sélection'|trans }}">
                                 <input class="form-check-input m-0 align-middle" type="checkbox" name="ids[]" value="{{ event.id }}" form="event-bulk-form" data-bulk-item aria-label="{{ 'Sélectionner « {name} »'|trans({name: event.name}, 'messages+intl-icu') }}">

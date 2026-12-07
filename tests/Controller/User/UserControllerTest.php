@@ -99,7 +99,7 @@ final class UserControllerTest extends AppWebTestCase
         // Two Fridays of May
         $concert = TagFactory::createOne(['name' => 'Concert']);
         foreach (['2024-05-03', '2025-05-02'] as $day) {
-            $event = EventFactory::new()->withDates(new DateTimeImmutable($day))->create(['place' => $bikini, 'category' => $concert]);
+            $event = EventFactory::new()->withDates(new DateTimeImmutable($day))->create(['place' => $bikini, 'sourceCategory' => $concert]);
             UserEventFactory::createOne(['user' => $user, 'event' => $event]);
         }
 
