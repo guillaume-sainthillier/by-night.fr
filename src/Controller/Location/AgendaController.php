@@ -38,11 +38,18 @@ use FOS\ElasticaBundle\Manager\RepositoryManagerInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\Cache;
+use Symfony\Component\HttpKernel\Exception\GoneHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 
 final class AgendaController extends BaseController
 {
     public const int EVENT_PER_PAGE = 15;
+
+    /**
+     * The pages of an agenda worth indexing: in 30 days of December 2026, the search engines brought 54 visits to its
+     * pages past the 50th, and bingbot asked for them by the thousand an hour
+     */
+    private const int INDEXED_PAGES = 5;
 
     /** The busiest venues of the filters */
     private const int PLACES = 6;
@@ -146,17 +153,21 @@ final class AgendaController extends BaseController
                 self::EVENT_PER_PAGE,
                 ['view' => 'events:agenda:list'],
             );
-            // Pages past the result window redirect to the last one below
+            // Pages past the result window are past the last page
             $events->setMaxNbPages(ResultWindow::getMaxPages(self::EVENT_PER_PAGE));
         } else {
             $events = $this->createEmptyPaginator($page, self::EVENT_PER_PAGE);
         }
 
-        // Redirect if page exceeds results; the first page goes without its number
-        if ($page > $events->getNbPages()) {
-            $lastPage = $events->getNbPages();
+        // A page past the last one is gone: the events it listed are over. A redirect to the last page kept the
+        // crawlers asking for it again, page 140 of a small town's agenda at every visit (bingbot, December 2026)
+        if ($isValid && $page > $events->getNbPages()) {
+            throw new GoneHttpException(\sprintf('Page %d of the agenda "%s" is past its last page (%d).', $page, $request->getPathInfo(), $events->getNbPages()));
+        }
 
-            return $this->redirect($agendaUrlGenerator->generate($location->getSlug(), $type, $place, $tag, [...$filters, 'page' => $lastPage > 1 ? $lastPage : null]));
+        // Invalid filters list nothing: their first page
+        if ($page > $events->getNbPages()) {
+            return $this->redirect($agendaUrlGenerator->generate($location->getSlug(), $type, $place, $tag, $filters));
         }
 
         $dateRange = $search->getDateRange();
@@ -181,6 +192,7 @@ final class AgendaController extends BaseController
             'facets' => $facets,
             'categories' => $eventRepository->findUpcomingCategories($location, self::CATEGORIES),
             'page' => $page,
+            'pageIndexable' => $page <= self::INDEXED_PAGES,
             'search' => $search,
             'dateRange' => $dateRange,
             'isValid' => $isValid,

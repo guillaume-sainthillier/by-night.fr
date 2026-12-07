@@ -17,6 +17,7 @@ use App\Factory\TagFactory;
 use App\Tests\AppWebTestCase;
 use App\Tests\Stats\CountsUpcomingEvents;
 use DateTimeImmutable;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -538,5 +539,55 @@ final class AgendaControllerTest extends AppWebTestCase
         parse_str((string) parse_url((string) $href, \PHP_URL_QUERY), $query);
 
         return $query;
+    }
+
+    public function testAPagePastTheLastOneIsGone(): void
+    {
+        $client = self::createClient();
+        CityFactory::toulouse()->create();
+        // Two pages of 15
+        $this->stubAgendaSearch(hits: 20);
+
+        $client->request('GET', '/toulouse/3');
+
+        self::assertResponseStatusCodeSame(Response::HTTP_GONE);
+    }
+
+    public function testAPagePastTheLastOneOfInvalidFiltersLeadsToTheirFirstPage(): void
+    {
+        $client = self::createClient();
+        CityFactory::toulouse()->create();
+        $this->stubAgendaSearch(hits: 20);
+
+        $client->request('GET', '/toulouse/3?range=not-a-number');
+
+        self::assertResponseRedirects('/toulouse?range=not-a-number');
+    }
+
+    /**
+     * @return iterable<string, array{string, bool}>
+     */
+    public static function provideAgendaPages(): iterable
+    {
+        yield 'the 5th page is indexed' => ['/toulouse/5', true];
+        yield 'the 6th page is not' => ['/toulouse/6', false];
+    }
+
+    #[DataProvider('provideAgendaPages')]
+    public function testOnlyTheFirstPagesOfAnAgendaAreIndexed(string $url, bool $indexed): void
+    {
+        $client = self::createClient();
+        CityFactory::toulouse()->create();
+        // Ten pages of 15
+        $this->stubAgendaSearch(hits: 150);
+
+        $client->request('GET', $url);
+
+        self::assertResponseIsSuccessful();
+        if ($indexed) {
+            self::assertSelectorNotExists('meta[name="robots"]');
+        } else {
+            self::assertSelectorExists('meta[name="robots"][content="noindex, follow"]');
+        }
     }
 }
