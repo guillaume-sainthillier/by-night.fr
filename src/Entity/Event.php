@@ -945,6 +945,15 @@ final class Event implements Stringable, ExternalIdentifiableInterface, Internal
         return $this->category;
     }
 
+    /**
+     * What the event is, in its search document: the filter of the agenda and the API.
+     */
+    #[Groups(['elasticsearch:event:details'])]
+    public function getCategorySlug(): ?string
+    {
+        return $this->category?->value;
+    }
+
     public function setCategory(?Category $category): self
     {
         $this->category = $category;

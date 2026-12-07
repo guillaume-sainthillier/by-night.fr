@@ -936,7 +936,9 @@ final class DoctrineEventHandlerTest extends AppKernelTestCase
         $byTheme->category = TagDto::fromString('En ville');
         $byTheme->themes = [TagDto::fromString('Marionnette')];
         $unmapped = $this->makeEventWithPlace('category-unmapped', 'Le Bikini');
-        $unmapped->category = TagDto::fromString('Brunch');
+        $unmapped->category = TagDto::fromString('Sortir à deux');
+        // Nor do its words say anything
+        $unmapped->name = 'Le chevalier de Saint-George';
         // A source never chooses: only a member does
         $unmapped->chosenCategory = Category::Sport;
         foreach ([$bySource, $byTheme, $unmapped] as $dto) {

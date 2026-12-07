@@ -10,6 +10,7 @@
 
 namespace App\Tests\Api;
 
+use App\Enum\Category;
 use App\Factory\CityFactory;
 use App\Factory\EventFactory;
 use App\Factory\PlaceFactory;
@@ -145,7 +146,7 @@ final class EventSearchTest extends AppWebTestCase
         self::assertSame(['city', 'when', 'from', 'to', 'category', 'query', 'price', 'limit'], array_keys($parameters));
         self::assertTrue($parameters['city']['required']);
         self::assertSame(['type' => 'string', 'format' => 'date'], $parameters['from']['schema']);
-        self::assertSame(['concert', 'show', 'exhibition', 'family', 'student'], $parameters['category']['schema']['enum']);
+        self::assertSame(array_map(static fn (Category $category): string => $category->value, Category::cases()), $parameters['category']['schema']['enum']);
         self::assertSame('How many events to list, 1 to 20.', $parameters['limit']['description']);
     }
 }

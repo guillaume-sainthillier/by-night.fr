@@ -192,6 +192,10 @@ fos_elastica:
                 # index gets it from app:events:classify-agenda-types, which adds it before writing any
                 agendaTypes:
                     type: keyword
+                # What the event is (Event::$category, a Category value): a field added in place to an existing index
+                # (PUT _mapping), then filled by app:events:categorize --reindex
+                categorySlug:
+                    type: keyword
                 # The lowest price to get in, 0 for a free entry, none when unknown (Event::$startingPrice). A float, as the
                 # dynamic mapping of a first document with cents would be
                 startingPrice:

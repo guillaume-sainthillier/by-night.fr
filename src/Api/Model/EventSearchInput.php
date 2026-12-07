@@ -11,7 +11,7 @@
 namespace App\Api\Model;
 
 use ApiPlatform\Metadata\ApiProperty;
-use App\Enum\AgendaType;
+use App\Enum\Category;
 use App\Enum\DateRangePreset;
 use App\Enum\PricePreset;
 use DateTimeImmutable;
@@ -38,8 +38,8 @@ final readonly class EventSearchInput
         #[ApiProperty(schema: ['type' => 'string', 'format' => 'date', 'description' => 'Last day, YYYY-MM-DD, with from.'])]
         #[Assert\GreaterThanOrEqual(propertyPath: 'from')]
         public ?DateTimeImmutable $to = null,
-        /** A kind of event: concert, show (theatre, comedy, dance), exhibition, family or student (parties). */
-        public ?AgendaType $category = null,
+        /** What the events are: concert, spectacle, exposition, famille, etudiant, theatre, humour, danse, cirque, cinema, soiree, festival, conference, litterature, atelier, visite, nature, sport, marche (markets, flea markets), salon (fairs), fete or gastronomie. An event of no known category is left out: query finds more. */
+        public ?Category $category = null,
         /** Words to look for in French: an artist, a genre ("jazz"), a kind of outing ("marché de Noël"). */
         #[Assert\Length(max: 200)]
         public ?string $query = null,

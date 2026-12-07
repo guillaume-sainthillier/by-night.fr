@@ -14,6 +14,7 @@ use App\Entity\Event;
 use App\Enum\Category;
 use App\Factory\EventFactory;
 use App\Factory\TagFactory;
+use App\Import\EventCategorizer;
 use App\Import\EventCategoryResolver;
 use App\Repository\EventRepository;
 use App\Tests\AppKernelTestCase;
@@ -24,7 +25,8 @@ use function Zenstruck\Foundry\Persistence\save;
 
 /**
  * An event is what its source's category is mapped to, else what most of its themes are, the first in the enum's order
- * between equals. The imports apply it event by event, the nightly pass by SQL: both say the same.
+ * between equals, else what its words name. The imports apply it event by event, the nightly pass by block: both say
+ * the same.
  */
 final class EventCategoryResolverTest extends AppKernelTestCase
 {
@@ -72,7 +74,19 @@ final class EventCategoryResolverTest extends AppKernelTestCase
     }
 
     /**
-     * The nightly pass (EventRepository::categorize()) says what the imports say, and follows a mapping changed since.
+     * No tag mapped: the words of its name, its type or its tags.
+     */
+    public function testElseItsWordsDecide(): void
+    {
+        $event = $this->event(source: null, themes: [null], unmappedSource: true);
+        $event->setName('Grande brocante de printemps');
+
+        self::assertNull($this->resolver()->resolve($event->getSourceCategory(), $event->getThemes()));
+        self::assertSame(Category::Market, $this->resolver()->categoryOf($event, null));
+    }
+
+    /**
+     * The nightly pass (EventCategorizer) says what the imports say, and follows a mapping changed since.
      */
     public function testTheNightlyPassAgreesWithTheResolver(): void
     {
@@ -81,6 +95,8 @@ final class EventCategoryResolverTest extends AppKernelTestCase
             $this->event(source: null, themes: [Category::Dance, Category::Theatre, Category::Theatre]),
             $this->event(source: null, themes: [Category::Dance, Category::Theatre]),
             $this->event(source: null, themes: [null], unmappedSource: true),
+            $this->event(source: null, themes: [null], unmappedSource: true, name: 'Grande brocante de printemps'),
+            $this->event(source: Category::Concert, themes: [], name: 'Grande brocante de printemps'),
         ];
         // Mapped since its import: the nightly pass catches up
         $tag = $events[3]->getSourceCategory();
@@ -90,10 +106,11 @@ final class EventCategoryResolverTest extends AppKernelTestCase
         $this->categorize();
 
         foreach ($events as $event) {
-            $expected = $this->resolver()->resolve($event->getSourceCategory(), $event->getThemes());
+            $expected = $this->resolver()->categoryOf($event, null);
             self::assertSame($expected, refresh($event)->getCategory(), (string) $event->getName());
         }
         self::assertSame(Category::Market, $events[3]->getCategory());
+        self::assertSame([Category::Market, Category::Concert], [$events[4]->getCategory(), $events[5]->getCategory()], 'Its words, unless a tag is mapped');
     }
 
     /**
@@ -130,10 +147,12 @@ final class EventCategoryResolverTest extends AppKernelTestCase
     /**
      * @param list<Category|null> $themes a tag per theme, mapped to that category (or to none)
      */
-    private function event(?Category $source, array $themes, bool $unmappedSource = false, ?DateTimeImmutable $endDate = null): Event
+    private function event(?Category $source, array $themes, bool $unmappedSource = false, ?DateTimeImmutable $endDate = null, string $name = 'Lorem ipsum dolor'): Event
     {
         $endDate ??= new DateTimeImmutable('tomorrow');
         $event = EventFactory::new()->withDates($endDate)->create([
+            'name' => $name,
+            'type' => null,
             'sourceCategory' => null !== $source || $unmappedSource ? TagFactory::createOne(['category' => $source]) : null,
             'themes' => array_map(static fn (?Category $category) => TagFactory::createOne(['category' => $category]), $themes),
             'fromData' => 'openagenda',
@@ -146,8 +165,7 @@ final class EventCategoryResolverTest extends AppKernelTestCase
 
     private function categorize(bool $upcomingOnly = true): void
     {
-        $repository = self::getContainer()->get(EventRepository::class);
-        $repository->categorize(0, $repository->findMaxId(), $upcomingOnly);
+        self::getContainer()->get(EventCategorizer::class)->categorize(0, self::getContainer()->get(EventRepository::class)->findMaxId(), $upcomingOnly);
     }
 
     private function resolver(): EventCategoryResolver

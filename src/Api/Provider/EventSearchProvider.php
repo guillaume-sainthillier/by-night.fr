@@ -58,7 +58,7 @@ final readonly class EventSearchProvider implements ProviderInterface
             ->setWhen($input->when)
             ->setFrom($input->from)
             ->setTo($input->to)
-            ->setType($input->category)
+            ->setCategory($input->category)
             ->setPrice($input->price)
             ->setTerm(null === $input->query || '' === trim($input->query) ? null : trim($input->query));
 

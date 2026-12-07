@@ -91,6 +91,10 @@ final class EventElasticaRepository extends Repository
             $mainQuery->addFilter($typeFilter);
         }
 
+        if (null !== $search->getCategory()) {
+            $mainQuery->addFilter(new Term(['categorySlug' => $search->getCategory()->value]));
+        }
+
         $textQuery = $this->createTextQuery($search);
         if (null !== $textQuery) {
             $mainQuery->addMust($this->favourNear($textQuery, $search->getNear()));

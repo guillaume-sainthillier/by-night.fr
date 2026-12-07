@@ -199,8 +199,44 @@ enum Category: string
     }
 
     /**
-     * The words that tell an event of the category from its name and description, for the events no source gives a
-     * category (AgendaType::getTerms() for the first five, unchanged).
+     * The words an event's name, type or tags name it by, for the events whose tags are mapped to no category
+     * (CategoryGuesser): whole words, whatever the case, accents or plural. Only the words that say what the event is:
+     * "tournée" names a concert as well as a play, "noël" a market as well as a concert, and a venue ("Théâtre des
+     * Champs-Élysées") is left out of the name it is written in.
+     *
+     * @return list<string>
+     */
+    public function getKeywords(): array
+    {
+        return match ($this) {
+            self::Concert => ['concert', 'récital', 'jazz', 'rock', 'rap', 'électro', 'chorale', 'chœur', 'orchestre', 'symphonique', 'symphonie', 'philharmonique', 'quatuor', 'opéra', 'musique classique', 'blues', 'reggae', 'metal', 'gospel', 'fanfare', 'big band', 'fest noz', 'tribute'],
+            self::Show => ['spectacle', 'comédie musicale', 'music-hall', 'cabaret', 'magie', 'magicien', 'mentaliste', 'hypnose', 'hypnotiseur', 'marionnette'],
+            self::Exhibition => ['exposition', 'expo', 'vernissage', 'rétrospective', 'biennale'],
+            self::Family => ['jeune public', 'en famille', 'enfant', 'parent-enfant', 'tout-petit', 'kids'],
+            self::Student => ['étudiant', 'étudiante', 'erasmus', 'afterwork', 'after work'],
+            self::Theatre => ['théâtre', 'pièce', 'comédie', 'tragédie', 'vaudeville', 'impro', 'improvisation'],
+            self::Comedy => ['humour', 'humoriste', 'one man show', 'one woman show', 'stand-up', 'comedy', 'seul en scène', 'seule en scène'],
+            self::Dance => ['danse', 'ballet', 'bal', 'tango', 'salsa', 'flamenco', 'bachata', 'kizomba', 'milonga', 'chorégraphique'],
+            self::Circus => ['cirque', 'circassien', 'acrobate', 'acrobatie', 'arts de la rue', 'jonglerie', 'trapèze', 'clown'],
+            self::Cinema => ['cinéma', 'ciné', 'projection', 'film', 'court-métrage', 'documentaire', 'avant-première', 'ciné-club'],
+            self::Party => ['soirée', 'clubbing', 'dj', 'techno', 'karaoké', 'blind test', 'apéro', 'party', 'fiesta'],
+            self::Festival => ['festival'],
+            self::Talk => ['conférence', 'débat', 'table ronde', 'colloque', 'café philo', 'causerie', 'ciné-débat'],
+            self::Literature => ['lecture', 'littérature', 'conte', 'poésie', 'dédicace', 'salon du livre', 'heure du conte', 'slam', 'club de lecture'],
+            self::Workshop => ['atelier', 'stage', 'cours', 'initiation', 'masterclass', 'workshop'],
+            self::Visit => ['visite', 'patrimoine', 'visite guidée'],
+            self::Nature => ['randonnée', 'rando', 'balade', 'nature', 'sortie nature', 'ornithologique', 'sentier'],
+            self::Sport => ['sport', 'match', 'trail', 'marathon', 'semi-marathon', 'tournoi', 'football', 'foot', 'rugby', 'basket', 'basketball', 'handball', 'tennis', 'yoga', 'volley', 'volley-ball', 'boxe', 'judo', 'golf', 'natation', 'cyclisme', 'course à pied'],
+            self::Market => ['marché', 'brocante', 'vide-grenier', 'vide-dressing', 'braderie', 'puces', 'bourse aux', 'marché de noël'],
+            self::Fair => ['salon', 'foire', 'forum', 'convention', 'job dating'],
+            self::Celebration => ['fête', 'carnaval', "feu d'artifice", 'réveillon', 'halloween', 'kermesse', 'guinguette', 'feria', 'festivités'],
+            self::Food => ['dégustation', 'gastronomie', 'gastronomique', 'œnologie', 'vin', 'brunch', 'cuisine', 'bière', 'food', 'chocolat', 'fromage', 'truffe', 'vendanges'],
+        };
+    }
+
+    /**
+     * The synonyms its agenda page is to search with, on top of the keywords typed, as the agenda types' do
+     * (AgendaType::getTerms() for the first five, unchanged): a full-text search, looser than getKeywords().
      *
      * @return list<string>
      */
