@@ -59,6 +59,27 @@ final class PartnerOfferCrudControllerTest extends AppWebTestCase
         self::assertSame([$toulouse->getId()], $offer->getCities()->map(static fn ($city) => $city->getId())->getValues());
     }
 
+    public function testAnOfferBookingThePartnersEventsNeedsOnlyItsSites(): void
+    {
+        $client = $this->createAdminClient();
+
+        $crawler = $client->request('GET', '/_administration/partner-offer/new');
+        $form = $crawler->selectButton('Créer')->form([
+            'PartnerOffer[name]' => 'TheFork',
+            'PartnerOffer[pitch]' => 'Réservez une table',
+            'PartnerOffer[url]' => 'https://action.metaffiliation.com/trk.php?mclic=P3',
+        ]);
+        $this->select($form['PartnerOffer[category]'], PartnerOfferCategory::Restaurant->value);
+        $this->select($form['PartnerOffer[network]'], AffiliateNetwork::Kwanko->value);
+        // The collection's rows are added by its JS: posted as it would add them
+        $values = $form->getPhpValues();
+        $values['PartnerOffer']['hosts'] = ['https://www.thefork.fr/', 'widget.thefork.com'];
+        $client->request('POST', $form->getUri(), $values);
+
+        self::assertResponseRedirects();
+        self::assertSame(['thefork.fr', 'widget.thefork.com'], PartnerOfferFactory::find(['name' => 'TheFork'])->getHosts());
+    }
+
     public function testAnOfferShownNowhereIsRefused(): void
     {
         $client = $this->createAdminClient();
@@ -74,7 +95,7 @@ final class PartnerOfferCrudControllerTest extends AppWebTestCase
         $client->submit($form);
 
         self::assertResponseStatusCodeSame(422);
-        self::assertSelectorTextContains('body', 'Choisissez au moins une ville, un lieu ou un pays');
+        self::assertSelectorTextContains('body', 'Choisissez au moins une ville, un lieu, un pays ou un domaine');
         self::assertSame(0, PartnerOfferFactory::count());
     }
 

@@ -13,7 +13,9 @@ namespace App\Tests\Ticketing;
 use App\Entity\Event;
 use App\Enum\EventStatus;
 use App\Factory\EventFactory;
+use App\Factory\PartnerOfferFactory;
 use App\Parser\Common\CDiscountAwinParser;
+use App\Parser\Common\DataTourismeParser;
 use App\Parser\Common\FnacSpectaclesAwinParser;
 use App\Parser\Common\OpenAgendaParser;
 use App\Parser\Common\SeeTicketsKwankoParser;
@@ -50,6 +52,52 @@ final class EventTicketOffersTest extends AppKernelTestCase
         self::assertSame('billetterie.example.org', $offers[0]->seller);
         self::assertSame('https://www.billetterie.example.org/concert', $offers[0]->url);
         self::assertFalse($offers[0]->affiliate);
+    }
+
+    public function testABookingOnAPartnersSiteGoesThroughItsTrackedLink(): void
+    {
+        $this->nausicaa();
+        $event = $this->event(OpenAgendaParser::getParserName(), '19€', ticketUrl: 'billetterie.nausicaa.fr/expo?id=3');
+
+        $offers = $this->offers($event);
+
+        self::assertCount(1, $offers);
+        self::assertSame('Nausicaá', $offers[0]->seller);
+        self::assertSame('https://action.metaffiliation.com/trk.php?mclic=P5139&redir=https%3A%2F%2Fbilletterie.nausicaa.fr%2Fexpo%3Fid%3D3', $offers[0]->url);
+        self::assertTrue($offers[0]->affiliate);
+        self::assertSame('https://billetterie.nausicaa.fr/expo?id=3', $offers[0]->partnerPage);
+    }
+
+    public function testAPartnersSiteGivenAsTheWebsiteIsBookedThroughItWithoutABookingLink(): void
+    {
+        $this->nausicaa();
+        $event = EventFactory::createOne(['fromData' => DataTourismeParser::getParserName(), 'websiteContacts' => ['www.example.org', 'https://www.nausicaa.fr/']]);
+
+        $offers = $this->offers($event);
+
+        self::assertCount(1, $offers);
+        self::assertSame('Nausicaá', $offers[0]->seller);
+        self::assertSame('https://www.nausicaa.fr/', $offers[0]->partnerPage);
+    }
+
+    public function testTheOrganizersOwnBookingWinsOverAPartnersWebsite(): void
+    {
+        $this->nausicaa();
+        $event = EventFactory::createOne(['fromData' => OpenAgendaParser::getParserName(), 'ticketUrl' => 'https://www.billetterie.example.org/', 'websiteContacts' => ['https://www.nausicaa.fr/']]);
+
+        self::assertSame([['billetterie.example.org', null, false]], $this->summary($this->offers($event)));
+    }
+
+    public function testAPausedPartnerLeavesTheLinkAsItIs(): void
+    {
+        $this->nausicaa(['enabled' => false]);
+        $event = $this->event(OpenAgendaParser::getParserName(), null, ticketUrl: 'https://www.nausicaa.fr/fr');
+
+        $offers = $this->offers($event);
+
+        self::assertSame('https://www.nausicaa.fr/fr', $offers[0]->url);
+        self::assertFalse($offers[0]->affiliate);
+        self::assertNull($offers[0]->partnerPage);
     }
 
     public function testAnEventWithoutBookingHasNoOffer(): void
@@ -128,6 +176,19 @@ final class EventTicketOffersTest extends AppKernelTestCase
         refresh($canonical);
 
         self::assertSame([['Fnac Spectacles', 25.0, false]], $this->summary($this->offers($canonical)));
+    }
+
+    /**
+     * @param array<string, mixed> $attributes
+     */
+    private function nausicaa(array $attributes = []): void
+    {
+        PartnerOfferFactory::createOne([
+            'name' => 'Nausicaá',
+            'url' => 'https://action.metaffiliation.com/trk.php?mclic=P5139&redir=https%3A%2F%2Fwww.nausicaa.fr%2Ffr',
+            'hosts' => ['nausicaa.fr'],
+            ...$attributes,
+        ]);
     }
 
     private function event(string $source, ?string $prices, ?string $affiliateUrl = null, ?EventStatus $status = null, ?string $ticketUrl = null): Event

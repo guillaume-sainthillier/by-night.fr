@@ -65,6 +65,16 @@ class PartnerOffer implements Stringable
     #[Assert\Length(max: 2048)]
     private ?string $url = null;
 
+    /**
+     * The partner's own sites (nausicaa.fr, their subdomains too): an event whose booking link or website is on one is
+     * booked through the partner's tracked link, to that very page (getDeeplink()).
+     *
+     * @var list<string>
+     */
+    #[ORM\Column(type: Types::JSON)]
+    #[Assert\All([new Assert\Hostname(requireTld: true)])]
+    private array $hosts = [];
+
     #[ORM\Column(type: Types::STRING, length: 16, enumType: PartnerOfferCategory::class)]
     #[Assert\NotNull]
     private ?PartnerOfferCategory $category = null;
@@ -135,14 +145,14 @@ class PartnerOffer implements Stringable
     }
 
     /**
-     * An offer shown nowhere is a mistake: it needs a city, a venue or a country.
+     * An offer shown nowhere is a mistake: it needs a city, a venue, a country, or a site whose events it books.
      */
     #[Assert\Callback]
     public function validateReach(ExecutionContextInterface $context): void
     {
-        if ($this->cities->isEmpty() && $this->places->isEmpty() && null === $this->country) {
+        if ($this->cities->isEmpty() && $this->places->isEmpty() && null === $this->country && [] === $this->hosts) {
             $context
-                ->buildViolation("Choisissez au moins une ville, un lieu ou un pays où montrer l'offre.")
+                ->buildViolation("Choisissez au moins une ville, un lieu, un pays ou un domaine où montrer l'offre.")
                 ->atPath('cities')
                 ->addViolation();
         }
@@ -232,6 +242,55 @@ class PartnerOffer implements Stringable
         $this->url = $url;
 
         return $this;
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function getHosts(): array
+    {
+        return $this->hosts;
+    }
+
+    /**
+     * @param list<string> $hosts as typed: "https://www.nausicaa.fr/fr" is nausicaa.fr
+     */
+    public function setHosts(array $hosts): self
+    {
+        $this->hosts = array_values(array_unique(array_filter(array_map(self::normalizeHost(...), $hosts), static fn (string $host): bool => '' !== $host)));
+
+        return $this;
+    }
+
+    /**
+     * Whether the link is on one of the partner's sites, or a subdomain of one (billetterie.nausicaa.fr).
+     */
+    public function owns(string $url): bool
+    {
+        $host = parse_url($url, \PHP_URL_HOST);
+        if (!\is_string($host) || '' === $host) {
+            return false;
+        }
+
+        $host = mb_strtolower($host);
+
+        return array_any($this->hosts, static fn (string $own): bool => $host === $own || str_ends_with($host, '.' . $own));
+    }
+
+    /**
+     * The tracked link leading to that page of the partner's site instead of the one the network gave: its redirect
+     * parameter (AffiliateNetwork::getDeeplinkParameter()) set to it.
+     */
+    public function getDeeplink(string $url): string
+    {
+        $link = (string) $this->url;
+        $parameter = (string) $this->network?->getDeeplinkParameter();
+        [$base, $query] = explode('?', $link, 2) + [1 => ''];
+        [$query] = explode('#', $query, 2);
+        $kept = array_filter(explode('&', $query), static fn (string $pair): bool => '' !== $pair && urldecode(explode('=', $pair, 2)[0]) !== $parameter);
+        $kept[] = $parameter . '=' . rawurlencode($url);
+
+        return $base . '?' . implode('&', $kept);
     }
 
     public function getCategory(): ?PartnerOfferCategory
@@ -397,5 +456,14 @@ class PartnerOffer implements Stringable
         $this->endDate = $endDate;
 
         return $this;
+    }
+
+    private static function normalizeHost(string $host): string
+    {
+        $host = mb_strtolower(mb_trim($host));
+        $host = (string) preg_replace('#^[a-z][a-z0-9+.-]*://#', '', $host);
+        $host = (string) preg_replace('#[/?\#:].*$#', '', $host);
+
+        return (string) preg_replace('/^www\./', '', $host);
     }
 }

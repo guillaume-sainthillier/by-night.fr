@@ -11,12 +11,14 @@
 namespace App\Ticketing;
 
 /**
- * Where to book an event: one ticketing site, or the organizer's own booking.
+ * Where to book an event: one ticketing site, a partner's own site through its tracked link, or the organizer's own
+ * booking.
  */
 final readonly class TicketOffer
 {
     /**
-     * @param array{label: string, free: bool}|null $priceLabel what the source says of its prices, as a badge (PriceLabel)
+     * @param array{label: string, free: bool}|null $priceLabel  what the source says of its prices, as a badge (PriceLabel)
+     * @param string|null                           $partnerPage the page of a partner's site (PartnerOffer) its tracked url leads to
      */
     public function __construct(
         public string $seller,
@@ -25,6 +27,7 @@ final readonly class TicketOffer
         public ?float $startingPrice,
         public ?array $priceLabel,
         public bool $soldOut,
+        public ?string $partnerPage = null,
     ) {
     }
 
