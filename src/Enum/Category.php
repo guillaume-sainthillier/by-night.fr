@@ -301,4 +301,20 @@ enum Category: string
             self::Food => ['dégustation', 'gastronomie', 'gastronomique', 'œnologie', 'vin', 'brunch', 'cuisine', 'bière', 'food', 'chocolat', 'fromage', 'truffe', 'vendanges'],
         };
     }
+
+    /**
+     * The occasions an event celebrates, whatever its kind ("Concert de Noël", "Marché de Noël", "Atelier cartes de
+     * Noël"): they give this category only to an event none of the keywords name (CategoryGuesser). As a keyword,
+     * "noël" would have taken 2,100 of production's events to come from their category (2026-12-08), the tag "Noël"
+     * the sources set on them outweighing their name.
+     *
+     * @return list<string>
+     */
+    public function getOccasionKeywords(): array
+    {
+        return match ($this) {
+            self::Celebration => ['noël', 'nouvel an', 'saint-sylvestre'],
+            default => [],
+        };
+    }
 }
