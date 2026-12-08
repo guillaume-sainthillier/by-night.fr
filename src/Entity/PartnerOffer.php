@@ -11,6 +11,7 @@
 namespace App\Entity;
 
 use App\Enum\AffiliateNetwork;
+use App\Enum\Category;
 use App\Enum\PartnerOfferCategory;
 use App\Picture\ImageFormats;
 use App\Repository\PartnerOfferRepository;
@@ -78,6 +79,16 @@ class PartnerOffer implements Stringable
     #[ORM\Column(type: Types::STRING, length: 16, enumType: PartnerOfferCategory::class)]
     #[Assert\NotNull]
     private ?PartnerOfferCategory $category = null;
+
+    /**
+     * The events it suits (TheFork: dining, and the evening outings a dinner goes with): first on their pages, and
+     * kept off the events of another category. None: every event alike. An event of no category yet is never kept
+     * off, so a list narrows the offer to where it is out of place, not to where it is known to fit.
+     *
+     * @var list<Category>
+     */
+    #[ORM\Column(type: Types::JSON, enumType: Category::class)]
+    private array $eventCategories = [];
 
     #[Vich\UploadableField(mapping: 'partner_offer_image', fileNameProperty: 'image.name', size: 'image.size', mimeType: 'image.mimeType', originalName: 'image.originalName', dimensions: 'image.dimensions')]
     #[Assert\Image(maxSize: ImageFormats::MAX_SIZE, mimeTypes: ImageFormats::MIME_TYPES)]
@@ -303,6 +314,32 @@ class PartnerOffer implements Stringable
         $this->category = $category;
 
         return $this;
+    }
+
+    /**
+     * @return list<Category>
+     */
+    public function getEventCategories(): array
+    {
+        return $this->eventCategories;
+    }
+
+    /**
+     * @param list<Category> $eventCategories
+     */
+    public function setEventCategories(array $eventCategories): self
+    {
+        $this->eventCategories = array_values(array_unique($eventCategories, \SORT_REGULAR));
+
+        return $this;
+    }
+
+    /**
+     * Whether it is meant for the events of that category: always when it names none.
+     */
+    public function suits(Category $category): bool
+    {
+        return [] === $this->eventCategories || \in_array($category, $this->eventCategories, true);
     }
 
     public function getImageFile(): ?File

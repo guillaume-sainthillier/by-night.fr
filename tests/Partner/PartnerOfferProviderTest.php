@@ -12,6 +12,8 @@ namespace App\Tests\Partner;
 
 use App\Entity\City;
 use App\Entity\PartnerOffer;
+use App\Entity\Place;
+use App\Enum\Category;
 use App\Factory\CityFactory;
 use App\Factory\CountryFactory;
 use App\Factory\EventFactory;
@@ -103,6 +105,47 @@ final class PartnerOfferProviderTest extends AppKernelTestCase
         self::assertSame(["Côte d'Opale Tours"], $this->getNames($this->getProvider()->getForEvent($event, ['https://www.nausicaa.fr/fr'])));
     }
 
+    public function testAnEventGetsTheOffersMeantForItsCategoryRightAfterThoseOfItsVenue(): void
+    {
+        $venue = $this->createParisVenue();
+        PartnerOfferFactory::createOne(['name' => 'Tootbus', 'cities' => [$this->paris], 'priority' => 50]);
+        PartnerOfferFactory::createOne(['name' => 'TheFork', 'country' => $this->paris->getCountry(), 'eventCategories' => [Category::Food, Category::Concert]]);
+        PartnerOfferFactory::createOne(['name' => 'Le Bataclan', 'places' => [$venue]]);
+        $concert = EventFactory::createOne(['place' => $venue, 'category' => Category::Concert]);
+
+        self::assertSame(['Le Bataclan', 'TheFork', 'Tootbus'], $this->getNames($this->getProvider()->getForEvent($concert)));
+    }
+
+    public function testAnOfferMeantForOtherCategoriesLeavesTheEvent(): void
+    {
+        $venue = $this->createParisVenue();
+        PartnerOfferFactory::createOne(['name' => 'Tootbus', 'cities' => [$this->paris]]);
+        PartnerOfferFactory::createOne(['name' => 'TheFork', 'country' => $this->paris->getCountry(), 'eventCategories' => [Category::Food, Category::Concert]]);
+        $workshop = EventFactory::createOne(['place' => $venue, 'category' => Category::Workshop]);
+
+        self::assertSame(['Tootbus'], $this->getNames($this->getProvider()->getForEvent($workshop)));
+    }
+
+    public function testAnEventOfNoCategoryKeepsEveryOfferInTheOrderOfTheirPlaces(): void
+    {
+        $venue = $this->createParisVenue();
+        PartnerOfferFactory::createOne(['name' => 'TheFork', 'country' => $this->paris->getCountry(), 'eventCategories' => [Category::Concert], 'priority' => 100]);
+        PartnerOfferFactory::createOne(['name' => 'Tootbus', 'cities' => [$this->paris]]);
+        $event = EventFactory::createOne(['place' => $venue, 'category' => null]);
+
+        self::assertSame(['Tootbus', 'TheFork'], $this->getNames($this->getProvider()->getForEvent($event)));
+    }
+
+    public function testTheCityAndVenuePagesIgnoreTheCategoriesOfEvents(): void
+    {
+        $venue = $this->createParisVenue();
+        PartnerOfferFactory::createOne(['name' => 'TheFork', 'country' => $this->paris->getCountry(), 'eventCategories' => [Category::Concert]]);
+        PartnerOfferFactory::createOne(['name' => 'Tootbus', 'cities' => [$this->paris]]);
+
+        self::assertSame(['Tootbus', 'TheFork'], $this->getNames($this->getProvider()->getForCity($this->paris)));
+        self::assertSame(['Tootbus', 'TheFork'], $this->getNames($this->getProvider()->getForPlace($venue)));
+    }
+
     public function testALinkBelongsToThePartnerOfItsSiteTheHigherPriorityFirst(): void
     {
         PartnerOfferFactory::createOne(['name' => 'Nausicaá', 'hosts' => ['nausicaa.fr']]);
@@ -140,6 +183,11 @@ final class PartnerOfferProviderTest extends AppKernelTestCase
             'longitude' => 1.6147,
             'country' => $this->paris->getCountry(),
         ]);
+    }
+
+    private function createParisVenue(): Place
+    {
+        return PlaceFactory::createOne(['name' => 'Le Bataclan', 'city' => $this->paris, 'country' => $this->paris->getCountry()]);
     }
 
     private function getProvider(): PartnerOfferProvider

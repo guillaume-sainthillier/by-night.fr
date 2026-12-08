@@ -13,6 +13,7 @@ namespace App\Controller\Admin;
 use App\Admin\Field\VichImageField;
 use App\Entity\PartnerOffer;
 use App\Enum\AffiliateNetwork;
+use App\Enum\Category;
 use App\Enum\PartnerOfferCategory;
 use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminRoute;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
@@ -99,6 +100,12 @@ final class PartnerOfferCrudController extends AbstractCrudController
         $country = AssociationField::new('country', 'Pays')
             ->setCrudController(CountryCrudController::class)
             ->setHelp('Facultatif : la montrer dans toutes les villes du pays, après les offres de la ville.');
+        $eventCategories = ChoiceField::new('eventCategories', "Catégories d'événements")
+            ->setChoices($this->getChoices(Category::cases()))
+            ->setFormTypeOption('choice_value', 'value')
+            ->allowMultipleChoices()
+            ->autocomplete()
+            ->setHelp("Facultatif : les événements à qui elle va (TheFork : gastronomie, concerts, spectacles…). Sur leur page, elle passe juste après les offres du lieu ; elle quitte celle des événements d'une autre catégorie, jamais celle d'un événement encore sans catégorie. Les pages des villes et des lieux n'en tiennent pas compte.");
 
         $displayPanel = FormField::addFieldset('Affichage');
         $priority = IntegerField::new('priority', 'Priorité')
@@ -130,6 +137,7 @@ final class PartnerOfferCrudController extends AbstractCrudController
             $cities,
             $radius,
             $country,
+            $eventCategories,
             $displayPanel,
             $priority,
             $enabled,
@@ -140,7 +148,7 @@ final class PartnerOfferCrudController extends AbstractCrudController
     }
 
     /**
-     * @template T of AffiliateNetwork|PartnerOfferCategory
+     * @template T of AffiliateNetwork|Category|PartnerOfferCategory
      *
      * @param list<T> $cases
      *
@@ -148,6 +156,6 @@ final class PartnerOfferCrudController extends AbstractCrudController
      */
     private function getChoices(array $cases): array
     {
-        return array_combine(array_map(static fn (AffiliateNetwork|PartnerOfferCategory $case): string => $case->getLabel(), $cases), $cases);
+        return array_combine(array_map(static fn (AffiliateNetwork|Category|PartnerOfferCategory $case): string => $case->getLabel(), $cases), $cases);
     }
 }
