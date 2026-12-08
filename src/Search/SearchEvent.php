@@ -12,7 +12,6 @@ namespace App\Search;
 
 use App\App\Location;
 use App\Entity\City;
-use App\Enum\AgendaType;
 use App\Enum\Category;
 use App\Enum\DateRangePreset;
 use App\Enum\PricePreset;
@@ -51,10 +50,7 @@ final class SearchEvent
 
     private ?string $term = null;
 
-    /** The kind of outing of an agenda type page, which the keywords narrow down */
-    private ?AgendaType $type = null;
-
-    /** What the events are (Event::$category): the API's filter for now, the agenda's once its pages are the categories' */
+    /** What the events are (Event::$category), and for Famille and Étudiant their audience too: a category page's, the API's filter */
     private ?Category $category = null;
 
     private ?Location $location = null;
@@ -83,18 +79,6 @@ final class SearchEvent
     public function setTerm(?string $term): self
     {
         $this->term = $term;
-
-        return $this;
-    }
-
-    public function getType(): ?AgendaType
-    {
-        return $this->type;
-    }
-
-    public function setType(?AgendaType $type): self
-    {
-        $this->type = $type;
 
         return $this;
     }

@@ -11,7 +11,6 @@
 namespace App\SEO;
 
 use App\Entity\Event;
-use App\Enum\AgendaType;
 
 /**
  * The schema.org subtype of an event. Search engines treat every subtype as an Event: a wrong one costs more than the
@@ -66,30 +65,7 @@ final readonly class EventSchemaType
             $labels,
         ))));
 
-        // Two kinds ("théâtre, concert") are a mixed bill or a misfiled event: the agenda types decide
-        return 1 === \count($kinds) ? $kinds[0] : $this->fromAgendaTypes($event);
-    }
-
-    /**
-     * From the agenda types the nightly classification found, which match words: only the combinations whose
-     * production events are one kind of outing count.
-     * - an exhibition is one, from the museum to the trade fair ("salon"), which ExhibitionEvent covers too, even when
-     *   "spectacle" also made it a show; also a concert ("artistes"), it is as often a festival or a fundraiser;
-     * - a concert is music, unless it is also a show (stand-up and plays among the musicals) or an exhibition;
-     * - a show mixes theatre, stand-up, dance and circus, and the family and student types match words ("famille",
-     *   "soirée") more than audiences: they say nothing of the kind of event.
-     */
-    private function fromAgendaTypes(Event $event): string
-    {
-        $types = array_filter(array_map(AgendaType::tryFrom(...), $event->getAgendaTypes()));
-
-        $concert = \in_array(AgendaType::Concert, $types, true);
-        $exhibition = \in_array(AgendaType::Exhibition, $types, true);
-
-        return match (true) {
-            $exhibition && !$concert => 'ExhibitionEvent',
-            $concert && !$exhibition && !\in_array(AgendaType::Show, $types, true) => 'MusicEvent',
-            default => 'Event',
-        };
+        // Two kinds ("théâtre, concert") are a mixed bill or a misfiled event
+        return 1 === \count($kinds) ? $kinds[0] : 'Event';
     }
 }

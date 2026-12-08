@@ -19,7 +19,7 @@ use App\Entity\CityLegacySlug;
 use App\Entity\Country;
 use App\Entity\Event;
 use App\Entity\Place;
-use App\Enum\AgendaType;
+use App\Enum\Category;
 use App\SEO\TagPageIndexingPolicy;
 use App\Utils\CityManipulator;
 use DateTimeInterface;
@@ -263,10 +263,10 @@ final class CityRepository extends ServiceEntityRepository implements DtoFindabl
 
     /**
      * Cities with at least one published event ending on or after $from, with that event count, the count of events to
-     * come UpcomingEventCounter last stored (DatePageIndexingPolicy), and the count of these events per agenda type
-     * ("type_concert"…): the types stored on the events (Event::$agendaTypes), which their type page lists.
+     * come UpcomingEventCounter last stored (DatePageIndexingPolicy), and the count of these events per category
+     * ("category_concert"…): what its category page lists, the events of its audience included (Famille, Étudiant).
      *
-     * @return CursorPagination<array{slug: string, nb: int|string, upcoming: int|string, type_concert: int|string, type_show: int|string, type_exhibition: int|string, type_family: int|string, type_student: int|string}>
+     * @return CursorPagination<array<string, string|int>> slug, nb, upcoming and category_<value>
      */
     public function findAllSitemap(DateTimeInterface $from, int $batchSize): CursorPagination
     {
@@ -281,11 +281,18 @@ final class CityRepository extends ServiceEntityRepository implements DtoFindabl
             ->setParameter('from', $from->format('Y-m-d'))
             ->groupBy('c.slug');
 
-        // A simple_array column: "concert,family", matched whole between commas
-        foreach (AgendaType::cases() as $type) {
+        foreach (Category::cases() as $category) {
+            $condition = \sprintf('e.category = :category_%s', $category->value);
+            $audience = $category->getAudience();
+            if (null !== $audience) {
+                // A simple_array column: "family,student", matched whole between commas
+                $condition .= \sprintf(" OR CONCAT(',', e.agendaTypes, ',') LIKE :audience_%s", $audience->value);
+                $queryBuilder->setParameter('audience_' . $audience->value, '%,' . $audience->value . ',%');
+            }
+
             $queryBuilder
-                ->addSelect(\sprintf("SUM(CASE WHEN CONCAT(',', e.agendaTypes, ',') LIKE :type_%1\$s THEN 1 ELSE 0 END) AS type_%1\$s", $type->value))
-                ->setParameter('type_' . $type->value, '%,' . $type->value . ',%');
+                ->addSelect(\sprintf('SUM(CASE WHEN %s THEN 1 ELSE 0 END) AS category_%s', $condition, $category->value))
+                ->setParameter('category_' . $category->value, $category->value);
         }
 
         return new CursorPagination(
@@ -349,7 +356,9 @@ final class CityRepository extends ServiceEntityRepository implements DtoFindabl
             ->join(Place::class, 'p', Join::ON, 'p.city = c')
             ->join(Event::class, 'e', Join::ON, 'e.place = p')
             ->join('e.sourceCategory', 'cat')
-            ->where('e.endDate >= :from')
+            // A tag mapped to a category leads to the category's page
+            ->where('cat.category IS NULL')
+            ->andWhere('e.endDate >= :from')
             ->andWhere('e.duplicateOf IS NULL')
             ->andWhere('e.draft = false')
             ->setParameter('from', date('Y-m-d'))
@@ -366,7 +375,8 @@ final class CityRepository extends ServiceEntityRepository implements DtoFindabl
             ->join(Place::class, 'p', Join::ON, 'p.city = c')
             ->join(Event::class, 'e', Join::ON, 'e.place = p')
             ->join('e.themes', 't')
-            ->where('e.endDate >= :from')
+            ->where('t.category IS NULL')
+            ->andWhere('e.endDate >= :from')
             ->andWhere('e.duplicateOf IS NULL')
             ->andWhere('e.draft = false')
             ->setParameter('from', date('Y-m-d'))

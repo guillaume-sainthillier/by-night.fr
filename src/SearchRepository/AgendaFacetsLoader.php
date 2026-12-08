@@ -28,6 +28,9 @@ use FOS\ElasticaBundle\Manager\RepositoryManagerInterface;
  */
 final readonly class AgendaFacetsLoader
 {
+    /** The tags counted for each one listed under a category: the mapped ones are left out */
+    private const int TAGS_ASKED_PER_LISTED = 3;
+
     public function __construct(
         private RepositoryManagerInterface $repositoryManager,
         private PlaceRepository $placeRepository,
@@ -38,15 +41,16 @@ final readonly class AgendaFacetsLoader
     /**
      * @param list<AgendaSection> $sections   the days the page lists, which the date filters count too
      * @param int                 $places     how many of the busiest venues to count
-     * @param int                 $categories how many of the busiest categories to count under each type
+     * @param int                 $categories how many of the busiest tags to list under each category
      */
     public function load(SearchEvent $search, array $sections, int $places, int $categories): AgendaFacets
     {
         /** @var EventElasticaRepository $repository */
         $repository = $this->repositoryManager->getRepository(Event::class);
-        $facets = $repository->getFacets($search, $this->getDates($sections), $places, $categories);
+        // More than listed: the tags mapped to a category are left out
+        $facets = $repository->getFacets($search, $this->getDates($sections), $places, $categories * self::TAGS_ASKED_PER_LISTED);
 
-        return $facets->withEntities($this->findVenues($facets), $this->findCategoriesByType($facets));
+        return $facets->withEntities($this->findVenues($facets), $this->findCategoriesByType($facets, $categories));
     }
 
     /**
@@ -86,11 +90,12 @@ final readonly class AgendaFacetsLoader
     }
 
     /**
-     * The busiest categories of each type, with their counts, in the order of the facets.
+     * The busiest tags of each category, with their counts, in the order of the facets. A tag mapped to a category is
+     * left out: its page leads to its category's.
      *
-     * @return array<string, list<array{tag: Tag, events: int}>> by AgendaType value
+     * @return array<string, list<array{tag: Tag, events: int}>> by Category value
      */
-    private function findCategoriesByType(AgendaFacets $facets): array
+    private function findCategoriesByType(AgendaFacets $facets, int $limit): array
     {
         $ids = array_unique(array_merge(...array_map(array_keys(...), array_values($facets->typeCategories))));
         if ([] === $ids) {
@@ -105,7 +110,7 @@ final readonly class AgendaFacetsLoader
         $categoriesByType = [];
         foreach ($facets->typeCategories as $type => $categories) {
             foreach ($categories as $id => $events) {
-                if (isset($tags[$id])) {
+                if (isset($tags[$id]) && null === $tags[$id]->getCategory() && \count($categoriesByType[$type] ?? []) < $limit) {
                     $categoriesByType[$type][] = ['tag' => $tags[$id], 'events' => $events];
                 }
             }

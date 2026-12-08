@@ -52,43 +52,15 @@ final class EventSchemaTypeTest extends TestCase
     #[DataProvider('provideKinds')]
     public function testTheKindTheSourceGivesNamesTheSubtype(?string $kind, string $expected): void
     {
-        self::assertSame($expected, $this->resolve($kind, []));
+        self::assertSame($expected, $this->resolve($kind));
     }
 
     /**
-     * @return iterable<string, array{list<string>, string}>
+     * Two kinds ("théâtre, exposition") are a mixed bill or a misfiled event: a plain Event, without a category.
      */
-    public static function provideAgendaTypes(): iterable
+    public function testTwoKindsNameNoSubtype(): void
     {
-        yield 'no type' => [[], 'Event'];
-        yield 'a concert' => [['concert'], 'MusicEvent'];
-        yield 'a family concert' => [['concert', 'family'], 'MusicEvent'];
-        yield 'an exhibition' => [['exhibition'], 'ExhibitionEvent'];
-        yield 'an exhibition also read as a show' => [['show', 'exhibition'], 'ExhibitionEvent'];
-        yield 'an exhibition that is also a concert' => [['concert', 'show', 'exhibition'], 'Event'];
-        yield 'a musical show' => [['concert', 'show'], 'Event'];
-        yield 'a show' => [['show'], 'Event'];
-        yield 'a family outing' => [['family'], 'Event'];
-        yield 'a type no longer known' => [['cinema'], 'Event'];
-    }
-
-    /**
-     * @param list<string> $agendaTypes
-     */
-    #[DataProvider('provideAgendaTypes')]
-    public function testWithoutAKindTheAgendaTypesNameTheSubtype(array $agendaTypes, string $expected): void
-    {
-        self::assertSame($expected, $this->resolve(null, $agendaTypes));
-    }
-
-    public function testTheKindOfTheSourceWinsOverTheAgendaTypes(): void
-    {
-        self::assertSame('TheaterEvent', $this->resolve('Théâtre', ['concert']));
-    }
-
-    public function testTwoKindsLeaveItToTheAgendaTypes(): void
-    {
-        self::assertSame('ExhibitionEvent', $this->resolve('Théâtre, Exposition', ['exhibition']));
+        self::assertSame('Event', $this->resolve('Théâtre, Exposition'));
     }
 
     /**
@@ -96,7 +68,7 @@ final class EventSchemaTypeTest extends TestCase
      */
     public function testTheCategoryNamesTheSubtype(): void
     {
-        $event = new Event()->setType('Concert')->setAgendaTypes(['concert'])->setCategory(Category::Comedy);
+        $event = new Event()->setType('Concert')->setCategory(Category::Comedy);
 
         self::assertSame('ComedyEvent', new EventSchemaType()->resolve($event));
     }
@@ -111,11 +83,8 @@ final class EventSchemaTypeTest extends TestCase
         self::assertSame('Event', new EventSchemaType()->resolve($event));
     }
 
-    /**
-     * @param list<string> $agendaTypes
-     */
-    private function resolve(?string $kind, array $agendaTypes): string
+    private function resolve(?string $kind): string
     {
-        return new EventSchemaType()->resolve(new Event()->setType($kind)->setAgendaTypes($agendaTypes));
+        return new EventSchemaType()->resolve(new Event()->setType($kind));
     }
 }

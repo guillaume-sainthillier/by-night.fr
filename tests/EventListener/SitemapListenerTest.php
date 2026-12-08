@@ -13,6 +13,7 @@ namespace App\Tests\EventListener;
 use App\Entity\City;
 use App\Entity\Event;
 use App\Entity\Place;
+use App\Enum\Category;
 use App\EventListener\SitemapListener;
 use App\Factory\CityFactory;
 use App\Factory\EventFactory;
@@ -22,6 +23,7 @@ use App\Factory\TagFactory;
 use App\Factory\UserEventFactory;
 use App\Factory\UserFactory;
 use App\SEO\DatePageIndexingPolicy;
+use App\SEO\TagPageIndexingPolicy;
 use App\Tests\AppKernelTestCase;
 use App\Tests\Stats\CountsUpcomingEvents;
 use DateTimeImmutable;
@@ -89,8 +91,8 @@ final class SitemapListenerTest extends AppKernelTestCase
     {
         $toulouse = CityFactory::toulouse()->create();
         $bordeaux = CityFactory::createOne(['name' => 'Bordeaux', 'country' => $toulouse->getCountry()]);
-        EventFactory::createMany(SitemapListener::CATEGORY_PAGES_MIN_EVENTS, ['place' => $this->createPlace($toulouse, 'Le Bikini'), 'agendaTypes' => ['concert']] + $this->dates(10));
-        EventFactory::createMany(SitemapListener::CATEGORY_PAGES_MIN_EVENTS - 1, ['place' => $this->createPlace($bordeaux, 'Le Rocher'), 'agendaTypes' => ['concert']] + $this->dates(10));
+        EventFactory::createMany(SitemapListener::CATEGORY_PAGES_MIN_EVENTS, ['place' => $this->createPlace($toulouse, 'Le Bikini'), 'category' => Category::Concert] + $this->dates(10));
+        EventFactory::createMany(SitemapListener::CATEGORY_PAGES_MIN_EVENTS - 1, ['place' => $this->createPlace($bordeaux, 'Le Rocher'), 'category' => Category::Concert] + $this->dates(10));
 
         $paths = $this->collectSection('agenda');
 
@@ -98,19 +100,25 @@ final class SitemapListenerTest extends AppKernelTestCase
         self::assertNotContains('/bordeaux/agenda/sortir/concert', $paths);
     }
 
-    public function testCategoryPagesNeedAnUpcomingEventOfTheirType(): void
+    /**
+     * A category page is submitted with as many events to come as a tag page (TagPageIndexingPolicy), those of its
+     * audience included for Famille and Étudiant; a thinner one is noindex.
+     */
+    public function testCategoryPagesNeedAsManyUpcomingEventsAsATagPage(): void
     {
         $place = $this->createPlace(CityFactory::toulouse()->create(), 'Le Bikini');
-        EventFactory::createMany(SitemapListener::CATEGORY_PAGES_MIN_EVENTS - 2, ['place' => $place, 'agendaTypes' => []] + $this->dates(10));
-        // Both types of "concert,family", "show" alone, and nothing for a past student party
-        EventFactory::createOne(['place' => $place, 'agendaTypes' => ['concert', 'family']] + $this->dates(10));
-        EventFactory::createOne(['place' => $place, 'agendaTypes' => ['show']] + $this->dates(10));
-        EventFactory::createOne(['place' => $place, 'agendaTypes' => ['student']] + $this->dates(-10));
+        EventFactory::createMany(SitemapListener::CATEGORY_PAGES_MIN_EVENTS, ['place' => $place, 'category' => null] + $this->dates(10));
+        EventFactory::createMany(TagPageIndexingPolicy::MIN_EVENTS, ['place' => $place, 'category' => Category::Concert] + $this->dates(10));
+        EventFactory::createMany(TagPageIndexingPolicy::MIN_EVENTS - 1, ['place' => $place, 'category' => Category::Theatre] + $this->dates(10));
+        // Famille: its category, and its audience whatever their category
+        EventFactory::createOne(['place' => $place, 'category' => Category::Family] + $this->dates(10));
+        EventFactory::createMany(TagPageIndexingPolicy::MIN_EVENTS - 1, ['place' => $place, 'category' => Category::Circus, 'agendaTypes' => ['family']] + $this->dates(10));
+        // Nothing for past student parties
+        EventFactory::createMany(TagPageIndexingPolicy::MIN_EVENTS, ['place' => $place, 'category' => Category::Student] + $this->dates(-10));
 
         self::assertSame([
             '/toulouse',
             '/toulouse/agenda/sortir/concert',
-            '/toulouse/agenda/sortir/spectacle',
             '/toulouse/agenda/sortir/famille',
         ], $this->collectSection('agenda'));
     }
@@ -169,6 +177,20 @@ final class SitemapListenerTest extends AppKernelTestCase
         EventFactory::createMany(4, ['place' => $place, 'sourceCategory' => $duplicate, 'themes' => [$duplicate], 'duplicateOf' => $published] + $this->dates(10));
         $past = TagFactory::createOne(['name' => 'Passé']);
         EventFactory::createMany(4, ['place' => $place, 'sourceCategory' => $past, 'themes' => [$past]] + $this->dates(-60));
+
+        self::assertSame([\sprintf('/toulouse/agenda/tag/jazz--%d', $jazz->getId())], $this->collectSection('tags'));
+    }
+
+    /**
+     * A tag mapped to a category leads to the category's page: its own page is not submitted, as category or as theme.
+     */
+    public function testTagsSectionLeavesOutTheTagsMappedToACategory(): void
+    {
+        $place = $this->createPlace(CityFactory::toulouse()->create(), 'Le Bikini');
+        $jazz = TagFactory::createOne(['name' => 'Jazz']);
+        $concerts = TagFactory::createOne(['name' => 'Concerts', 'category' => Category::Concert]);
+        EventFactory::createMany(4, ['place' => $place, 'sourceCategory' => $concerts, 'themes' => [$jazz]] + $this->dates(10));
+        EventFactory::createMany(4, ['place' => $place, 'sourceCategory' => $jazz, 'themes' => [$concerts]] + $this->dates(10));
 
         self::assertSame([\sprintf('/toulouse/agenda/tag/jazz--%d', $jazz->getId())], $this->collectSection('tags'));
     }

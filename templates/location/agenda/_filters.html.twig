@@ -67,32 +67,37 @@
 
             {% set current = type ? type.value : 'all' %}
             <twig:Tabler:Card:Body class="border-top">
+                {# The categories with events in the search, the busiest first, and the page's own; without the counts (an
+                   invalid search), those of the menu #}
+                {% set listed = facets.types
+                    ? enum_cases('App\\Enum\\Category')|filter(category => (facets.types[category.value] ?? 0) > 0 or category is same as(type))|sort((a, b) => (facets.types[b.value] ?? 0) <=> (facets.types[a.value] ?? 0))
+                    : enum('App\\Enum\\Category').menu %}
                 <div class="filter-section-header">
                     <div class="subheader mb-0">Univers & thématiques</div>
-                    <span class="small fw-bold text-teal">{{ enum_cases('App\\Enum\\AgendaType')|length }} univers</span>
+                    <span class="small fw-bold text-teal">{{ listed|length }} univers</span>
                 </div>
-                {# The links of the type, category and venue lists are SEO pages that keep the dates and the keywords; a
-                   visitor keeps the venue, the category and the type of the page too (data-filtered-href,
+                {# The links of the category, tag and venue lists are SEO pages that keep the dates and the keywords; a
+                   visitor keeps the venue, the tag and the category of the page too (data-filtered-href,
                    assets/js/listeners/filtered-link.ts; agenda_path(), AgendaUrlGenerator), which each count keeps
                    (EventElasticaRepository::getFacets()) #}
                 {% set narrowed = place or tagEntity or type %}
                 {% set groups = [{key: 'all', type: null, label: 'Toutes les sorties', icon: 'lucide:calendar-days', tone: 'secondary', href: agenda, filteredHref: place or tagEntity ? withoutType : null}] %}
-                {% for agendaType in enum_cases('App\\Enum\\AgendaType') %}
+                {% for category in listed %}
                     {% set groups = groups|merge([{
-                        key: agendaType.value,
-                        type: agendaType,
-                        label: agendaType.label,
-                        icon: agendaType.icon,
+                        key: category.value,
+                        type: category,
+                        label: category.label,
+                        icon: category.icon,
                         tone: tones[loop.index0 % tones|length],
-                        href: path('app_agenda_by_type', filters|merge({typeSlug: agendaType.slug, location: location.slug})),
-                        filteredHref: place or tagEntity ? agenda_path(location.slug, type: agendaType, place: place, tag: tagEntity, filters: filters) : null,
+                        href: path('app_agenda_by_type', filters|merge({typeSlug: category.slug, location: location.slug})),
+                        filteredHref: place or tagEntity ? agenda_path(location.slug, type: category, place: place, tag: tagEntity, filters: filters) : null,
                     }]) %}
                 {% endfor %}
 
                 <div class="d-flex flex-column gap-2">
                     {% for group in groups %}
                         {% set groupTitle = group.key == 'all' ? null : group.label ~ ' ' ~ location.atName %}
-                        {# Each type unfolds to its busiest categories within the search; the whole agenda has none #}
+                        {# Each category unfolds to its busiest tags within the search (none mapped to a category); the whole agenda has none #}
                         <twig:FilterGroup id="univers-{{ group.key }}" href="{{ group.href }}" filteredHref="{{ group.filteredHref }}" icon="{{ group.icon }}" tone="{{ group.tone }}" label="{{ group.label }}" count="{{ facets.types[group.key] ?? null }}" title="{{ groupTitle }}" active="{{ current == group.key }}" open="{{ current == group.key }}">
                             {% if group.key != 'all' %}
                                 {% for row in facets.categoriesByType[group.key] ?? [] %}

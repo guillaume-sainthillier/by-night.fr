@@ -12,7 +12,7 @@ namespace App\Routing;
 
 use App\Entity\Place;
 use App\Entity\Tag;
-use App\Enum\AgendaType;
+use App\Enum\Category;
 use App\Enum\DateRangePreset;
 use App\Repository\TagRepository;
 use Symfony\Component\HttpFoundation\Request;
@@ -20,24 +20,24 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Twig\Attribute\AsTwigFunction;
 
 /**
- * The agenda page of a venue, a category and a type together. Each has an SEO page of its own; combined, the most
- * specific names the path (the venue, else the category, else the type) and the others come in its query string:
- * "/toulouse/agenda/sortir-a/le-bikini?type=student&tag=40". The other filters of the page (dates, keywords, radius)
+ * The agenda page of a venue, a tag and a category (Category, "type" in the URLs) together. Each has an SEO page of its
+ * own; combined, the most specific names the path (the venue, else the tag, else the category) and the others come in
+ * its query string: "/toulouse/agenda/sortir-a/le-bikini?type=etudiant&tag=40". The other filters of the page (dates, keywords, radius)
  * come along.
  *
  * The date shortcuts searched for by name have a page of their own under the location ("/toulouse/ce-week-end", see
  * DateRangePreset::getPageSlug()): the location's agenda with such a shortcut is that page, its other filters in its
- * query string. Narrowed down by a type, a venue or a category, the shortcut stays in the query string ("?when=…").
+ * query string. Narrowed down by a category, a venue or a tag, the shortcut stays in the query string ("?when=…").
  *
  * The URLs are built (generate(), route()) and read back (resolveQuery()) here only, so that both sides keep the same
  * rule.
  */
 final readonly class AgendaUrlGenerator
 {
-    /** The query parameter of the type, on a venue or a category page */
+    /** The query parameter of the category (Category), on a venue or a tag page */
     public const string TYPE = 'type';
 
-    /** The query parameter of the category, on a venue page */
+    /** The query parameter of the tag, on a venue page */
     public const string CATEGORY = 'tag';
 
     /** The query parameter of the date shortcut, unless the path names it */
@@ -55,7 +55,7 @@ final readonly class AgendaUrlGenerator
      *                                      the first one goes to the path
      */
     #[AsTwigFunction(name: 'agenda_path')]
-    public function generate(string $location, ?AgendaType $type = null, ?Place $place = null, ?Tag $tag = null, array $filters = []): string
+    public function generate(string $location, ?Category $type = null, ?Place $place = null, ?Tag $tag = null, array $filters = []): string
     {
         $when = DateRangePreset::tryFrom(\is_string($filters[self::WHEN] ?? null) ? $filters[self::WHEN] : '');
         [$route, $parameters] = $this->route($location, $type, $place, $tag, $when);
@@ -67,7 +67,7 @@ final readonly class AgendaUrlGenerator
      * @return array{string, array<string, string|int|null>} the route, and its parameters; the null ones are left out
      *                                                       of the URL
      */
-    public function route(string $location, ?AgendaType $type = null, ?Place $place = null, ?Tag $tag = null, ?DateRangePreset $when = null): array
+    public function route(string $location, ?Category $type = null, ?Place $place = null, ?Tag $tag = null, ?DateRangePreset $when = null): array
     {
         if (null !== $place) {
             return ['app_agenda_by_place', [
@@ -106,7 +106,7 @@ final readonly class AgendaUrlGenerator
      *
      * @return array{string, array<string, string|int>} the path, and the hidden fields by name
      */
-    public function formTarget(string $location, ?AgendaType $type = null, ?Place $place = null, ?Tag $tag = null, ?DateRangePreset $when = null): array
+    public function formTarget(string $location, ?Category $type = null, ?Place $place = null, ?Tag $tag = null, ?DateRangePreset $when = null): array
     {
         [$route, $parameters] = $this->route($location, $type, $place, $tag, $when);
         $query = array_filter(
@@ -118,18 +118,19 @@ final readonly class AgendaUrlGenerator
     }
 
     /**
-     * The type and the category of an agenda page, given the filters its path names: a venue page takes its type and
-     * its category from the query string, a category page its type (see route()). An unknown one is left out.
+     * The category and the tag of an agenda page, given the filters its path names: a venue page takes its category
+     * and its tag from the query string, a tag page its category (see route()). An unknown one is left out; a former
+     * agenda type ("?type=show") names its category.
      *
-     * @return array{AgendaType|null, Tag|null}
+     * @return array{Category|null, Tag|null}
      */
-    public function resolveQuery(Request $request, ?AgendaType $type = null, ?Place $place = null, ?Tag $tag = null): array
+    public function resolveQuery(Request $request, ?Category $type = null, ?Place $place = null, ?Tag $tag = null): array
     {
         if (null === $place && null === $tag) {
             return [$type, null];
         }
 
-        $type = AgendaType::tryFrom($request->query->getString(self::TYPE));
+        $type = Category::fromQuery($request->query->getString(self::TYPE));
         if (null === $place) {
             return [$type, $tag];
         }

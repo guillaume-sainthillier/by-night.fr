@@ -13,7 +13,7 @@ namespace App\Tests\Elasticsearch;
 use App\App\Location;
 use App\Entity\City;
 use App\Entity\Country;
-use App\Enum\AgendaType;
+use App\Enum\Category;
 use App\Enum\PricePreset;
 use App\Search\DateRange;
 use App\Search\SearchEvent;
@@ -211,11 +211,11 @@ final class IndexMappingTest extends AppKernelTestCase
 
                 return [
                     $events->createSearchQuery(new SearchEvent()->setFrom($from)->setLocation($france)->setTerm('jazz'))->toArray(),
-                    $events->createSearchQuery(new SearchEvent()->setFrom($from)->setTo($from)->setLocation($toulouse)->setType(AgendaType::Concert)->setTagId(7)->setPrice(PricePreset::Under20))->toArray(),
+                    $events->createSearchQuery(new SearchEvent()->setFrom($from)->setTo($from)->setLocation($toulouse)->setCategory(Category::Concert)->setTagId(7)->setPrice(PricePreset::Under20))->toArray(),
                     $events->createSearchQuery(new SearchEvent()->setFrom($from)->setLieux([12]))->toArray(),
                 ];
             case 'facets':
-                $search = new SearchEvent()->setFrom($from)->setLocation(new Location()->setCountry(new Country()->setId('FR')))->setType(AgendaType::Show)->setTagId(7)->setTerm('jazz')->setPrice(PricePreset::Free);
+                $search = new SearchEvent()->setFrom($from)->setLocation(new Location()->setCountry(new Country()->setId('FR')))->setCategory(Category::Family)->setTagId(7)->setTerm('jazz')->setPrice(PricePreset::Free);
 
                 return [$events->createFacetsQuery($search, ['anytime' => new DateRange($from)], 6, 4)->toArray()];
             case 'agenda types':

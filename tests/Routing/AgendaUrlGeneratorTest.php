@@ -10,7 +10,7 @@
 
 namespace App\Tests\Routing;
 
-use App\Enum\AgendaType;
+use App\Enum\Category;
 use App\Enum\DateRangePreset;
 use App\Factory\CityFactory;
 use App\Factory\PlaceFactory;
@@ -33,14 +33,14 @@ final class AgendaUrlGeneratorTest extends AppKernelTestCase
         $filters = ['when' => 'this_weekend'];
 
         self::assertSame(
-            \sprintf('/toulouse/agenda/sortir-a/le-bikini?when=this_weekend&type=student&tag=%d', $jazz->getId()),
-            $generator->generate('toulouse', AgendaType::Student, $bikini, $jazz, $filters),
+            \sprintf('/toulouse/agenda/sortir-a/le-bikini?when=this_weekend&type=etudiant&tag=%d', $jazz->getId()),
+            $generator->generate('toulouse', Category::Student, $bikini, $jazz, $filters),
         );
         self::assertSame(
-            \sprintf('/toulouse/agenda/tag/jazz--%d?when=this_weekend&type=student', $jazz->getId()),
-            $generator->generate('toulouse', AgendaType::Student, null, $jazz, $filters),
+            \sprintf('/toulouse/agenda/tag/jazz--%d?when=this_weekend&type=etudiant', $jazz->getId()),
+            $generator->generate('toulouse', Category::Student, null, $jazz, $filters),
         );
-        self::assertSame('/toulouse/agenda/sortir/etudiant?when=this_weekend', $generator->generate('toulouse', AgendaType::Student, filters: $filters));
+        self::assertSame('/toulouse/agenda/sortir/etudiant?when=this_weekend', $generator->generate('toulouse', Category::Student, filters: $filters));
         // The location's agenda: the shortcuts searched for by name have a page of their own, a later page included
         self::assertSame('/toulouse/ce-week-end', $generator->generate('toulouse', filters: $filters));
         self::assertSame('/toulouse/ce-soir/2?term=jazz', $generator->generate('toulouse', filters: ['when' => 'today', 'page' => 2, 'term' => 'jazz']));
@@ -58,17 +58,17 @@ final class AgendaUrlGeneratorTest extends AppKernelTestCase
         $jazz = TagFactory::createOne(['name' => 'Jazz']);
 
         self::assertSame(
-            ['/toulouse/agenda/sortir-a/le-bikini', ['type' => 'student', 'tag' => $jazz->getId()]],
-            $generator->formTarget('toulouse', AgendaType::Student, $bikini, $jazz),
+            ['/toulouse/agenda/sortir-a/le-bikini', ['type' => 'etudiant', 'tag' => $jazz->getId()]],
+            $generator->formTarget('toulouse', Category::Student, $bikini, $jazz),
         );
         self::assertSame(['/toulouse/agenda/sortir-a/le-bikini', []], $generator->formTarget('toulouse', place: $bikini));
         // The date page names its shortcut in its path, and the form sends it again as its own field
         self::assertSame(['/toulouse/ce-week-end', []], $generator->formTarget('toulouse', when: DateRangePreset::ThisWeekend));
         self::assertSame(
-            [\sprintf('/toulouse/agenda/tag/jazz--%d', $jazz->getId()), ['type' => 'student']],
-            $generator->formTarget('toulouse', AgendaType::Student, tag: $jazz),
+            [\sprintf('/toulouse/agenda/tag/jazz--%d', $jazz->getId()), ['type' => 'etudiant']],
+            $generator->formTarget('toulouse', Category::Student, tag: $jazz),
         );
-        self::assertSame(['/toulouse/agenda/sortir/etudiant', []], $generator->formTarget('toulouse', AgendaType::Student));
+        self::assertSame(['/toulouse/agenda/sortir/etudiant', []], $generator->formTarget('toulouse', Category::Student));
     }
 
     /**
@@ -80,18 +80,18 @@ final class AgendaUrlGeneratorTest extends AppKernelTestCase
         $toulouse = CityFactory::toulouse()->create();
         $bikini = PlaceFactory::createOne(['slug' => 'le-bikini', 'city' => $toulouse, 'country' => $toulouse->getCountry()]);
         $jazz = TagFactory::createOne(['name' => 'Jazz']);
-        $request = Request::create($generator->generate('toulouse', AgendaType::Student, $bikini, $jazz));
+        $request = Request::create($generator->generate('toulouse', Category::Student, $bikini, $jazz));
 
         [$type, $tag] = $generator->resolveQuery($request, place: $bikini);
-        self::assertSame(AgendaType::Student, $type);
+        self::assertSame(Category::Student, $type);
         self::assertSame($jazz->getId(), $tag?->getId());
 
         // A category page keeps its own category: "tag" only narrows a venue page
         $rock = TagFactory::createOne(['name' => 'Rock']);
-        self::assertSame([AgendaType::Student, $rock], $generator->resolveQuery($request, tag: $rock));
+        self::assertSame([Category::Student, $rock], $generator->resolveQuery($request, tag: $rock));
 
         // A type page names its type in its path, the index none: their query string narrows nothing
-        self::assertSame([AgendaType::Concert, null], $generator->resolveQuery($request, AgendaType::Concert));
+        self::assertSame([Category::Concert, null], $generator->resolveQuery($request, Category::Concert));
         self::assertSame([null, null], $generator->resolveQuery($request));
     }
 
@@ -102,6 +102,8 @@ final class AgendaUrlGeneratorTest extends AppKernelTestCase
         $bikini = PlaceFactory::createOne(['slug' => 'le-bikini', 'city' => $toulouse, 'country' => $toulouse->getCountry()]);
 
         self::assertSame([null, null], $generator->resolveQuery(Request::create('/?type=nope&tag=999999'), place: $bikini));
+        // The links of the agenda types named them by their value: their category
+        self::assertSame([Category::Student, null], $generator->resolveQuery(Request::create('/?type=student'), place: $bikini));
     }
 
     public function testAVenueKeepsItsOwnLocation(): void

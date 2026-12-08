@@ -11,7 +11,7 @@
 namespace App\EventListener;
 
 use App\Controller\Location\AgendaController;
-use App\Enum\AgendaType;
+use App\Enum\Category;
 use App\Enum\DateRangePreset;
 use App\Repository\CityRepository;
 use App\Repository\EventRepository;
@@ -21,6 +21,7 @@ use App\Repository\PublisherRepository;
 use App\Repository\UserRepository;
 use App\SEO\DatePageIndexingPolicy;
 use App\SEO\EventIndexingPolicy;
+use App\SEO\TagPageIndexingPolicy;
 use DateTimeImmutable;
 use DateTimeInterface;
 use Presta\SitemapBundle\Event\SitemapPopulateEvent;
@@ -39,8 +40,9 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 final class SitemapListener
 {
     /**
-     * A city needs a full agenda page of upcoming events before its per-category pages are
-     * submitted, and each of them one event of its type at least: an empty one is noindex.
+     * A city needs a full agenda page of upcoming events before its category pages are
+     * submitted, and each of them as many events as a tag page (TagPageIndexingPolicy): a
+     * thinner one is noindex.
      */
     public const int CATEGORY_PAGES_MIN_EVENTS = AgendaController::EVENT_PER_PAGE;
 
@@ -57,6 +59,7 @@ final class SitemapListener
         private readonly ClockInterface $clock,
         private readonly EventIndexingPolicy $eventIndexingPolicy,
         private readonly DatePageIndexingPolicy $datePageIndexingPolicy,
+        private readonly TagPageIndexingPolicy $tagPageIndexingPolicy,
         private readonly CityRepository $cityRepository,
         private readonly PlaceRepository $placeRepository,
         private readonly EventRepository $eventRepository,
@@ -137,12 +140,12 @@ final class SitemapListener
                 continue;
             }
 
-            foreach (AgendaType::cases() as $type) {
-                if ((int) $city['type_' . $type->value] < 1) {
+            foreach (Category::cases() as $category) {
+                if (!$this->tagPageIndexingPolicy->isIndexable((int) $city['category_' . $category->value])) {
                     continue;
                 }
 
-                $this->addUrl($section, 'app_agenda_by_type', ['typeSlug' => $type->getSlug(), 'location' => $city['slug']], null, UrlConcrete::CHANGEFREQ_DAILY, 0.8);
+                $this->addUrl($section, 'app_agenda_by_type', ['typeSlug' => $category->getSlug(), 'location' => $city['slug']], null, UrlConcrete::CHANGEFREQ_DAILY, 0.8);
             }
         }
     }

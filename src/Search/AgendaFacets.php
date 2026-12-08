@@ -22,15 +22,15 @@ final readonly class AgendaFacets
     /**
      * @param array<string, int>                                $dates            the events of each date window, by the name it was asked with (a
      *                                                                            DateRangePreset value, a day as Y-m-d)
-     * @param array<string, int>                                $types            the events of each type page, by AgendaType value, and of the whole agenda ("all")
+     * @param array<string, int>                                $types            the events of each category page, by Category value, and of the whole agenda ("all")
      * @param array<int, int>                                   $places           the events of the busiest venues by place id, the busiest first
-     * @param array<string, array<int, int>>                    $typeCategories   the events of the busiest categories of each type by tag
+     * @param array<string, array<int, int>>                    $typeCategories   the events of the busiest tags of each category by tag
      *                                                                            id, the busiest first
      * @param array<string, int>                                $prices           the events of each price shortcut, by PricePreset value, and of
      *                                                                            every price ("any")
      * @param list<Place>                                       $venues           the venues of $places, the busiest first
      * @param array<string, list<array{tag: Tag, events: int}>> $categoriesByType the categories of $typeCategories with
-     *                                                                            their counts, by AgendaType value
+     *                                                                            their counts, by Category value
      */
     public function __construct(
         public array $dates = [],

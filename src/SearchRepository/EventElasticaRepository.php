@@ -11,7 +11,8 @@
 namespace App\SearchRepository;
 
 use App\Entity\City;
-use App\Enum\AgendaType;
+use App\Enum\Audience;
+use App\Enum\Category;
 use App\Enum\DateRangePreset;
 use App\Enum\PricePreset;
 use App\Search\AgendaFacets;
@@ -85,14 +86,10 @@ final class EventElasticaRepository extends Repository
         $sessionFilter = $this->createSessionFilter($search->getDateRange());
         $mainQuery->addFilter(new Nested()->setPath('sessions')->setQuery($sessionFilter));
 
-        // A filter, not a scored clause: a type page lists its events by date, as the agenda does
-        $typeFilter = $this->createTypeFilter($search->getType());
-        if (null !== $typeFilter) {
-            $mainQuery->addFilter($typeFilter);
-        }
-
-        if (null !== $search->getCategory()) {
-            $mainQuery->addFilter(new Term(['categorySlug' => $search->getCategory()->value]));
+        // A filter, not a scored clause: a category page lists its events by date, as the agenda does
+        $categoryFilter = $this->createCategoryFilter($search->getCategory());
+        if (null !== $categoryFilter) {
+            $mainQuery->addFilter($categoryFilter);
         }
 
         $textQuery = $this->createTextQuery($search);
@@ -189,15 +186,15 @@ final class EventElasticaRepository extends Repository
             $windows->addFilter(new Nested()->setPath('sessions')->setQuery($this->createSessionFilter($range)), $name);
         }
 
-        // "all": the agenda without a type
+        // "all": the agenda without a category
         $types = new Filters('types');
         $types->addFilter(new MatchAll(), 'all');
-        foreach (AgendaType::cases() as $type) {
-            $types->addFilter($this->createTypeFilter($type), $type->value);
+        foreach (Category::cases() as $category) {
+            $types->addFilter($this->createCategoryFilter($category), $category->value);
         }
 
         $venue = $this->createPlaceFilter($search);
-        $type = $this->createTypeFilter($search->getType());
+        $type = $this->createCategoryFilter($search->getCategory());
         $keywords = $this->createTextQuery($search);
         $category = $this->createTagFilter($search);
         $price = $this->createPriceFilter($search->getPrice());
@@ -219,8 +216,8 @@ final class EventElasticaRepository extends Repository
 
         if ($categories > 0) {
             $typeCategories = new Filters('types');
-            foreach (AgendaType::cases() as $agendaType) {
-                $typeCategories->addFilter($this->createTypeFilter($agendaType), $agendaType->value);
+            foreach (Category::cases() as $category) {
+                $typeCategories->addFilter($this->createCategoryFilter($category), $category->value);
             }
 
             $typeCategories->addAggregation(new TermsAggregation('categories')->setField('category.id')->setSize($categories));
@@ -231,16 +228,16 @@ final class EventElasticaRepository extends Repository
     }
 
     /**
-     * The events with a session from a day on, whatever their place, each hit naming the type pages that list it in its
-     * "matched_queries": what app:events:classify-agenda-types stores as their agenda types, in one search for the five
-     * types. The type queries are optional clauses (the filter makes them so): they select nothing, and only name the
+     * The events with a session from a day on, whatever their place, each hit naming the audiences it is for in its
+     * "matched_queries": what app:events:classify-agenda-types stores as their agenda types (Audience), in one search
+     * for all of them. The audience queries are optional clauses (the filter makes them so): they select nothing, and only name the
      * hits. Sorted in index order, the cheapest for a scroll.
      */
     public function createAgendaTypesQuery(DateTimeImmutable $from): Query
     {
         $bool = new BoolQuery()->addFilter(new Nested()->setPath('sessions')->setQuery($this->createSessionFilter(new DateRange($from))));
-        foreach (AgendaType::cases() as $type) {
-            $bool->addShould($this->createTypeQuery($type)->setParam('_name', $type->value));
+        foreach (Audience::cases() as $audience) {
+            $bool->addShould($this->createAudienceQuery($audience)->setParam('_name', $audience->value));
         }
 
         $query = Query::create($bool);
@@ -368,10 +365,10 @@ final class EventElasticaRepository extends Repository
     }
 
     /**
-     * The synonyms of a type page, for its nightly classification (createTypeQuery()): events naming all these words,
+     * The words of an audience, for its nightly classification (createAudienceQuery()): events naming all these words,
      * fuzzily, in one of their fields or in the name of one of their themes. The best of the two counts, as the best
      * field of the multi_match does: a theme is one more field. Kept apart from the keywords a visitor types
-     * (createKeywordsQuery()), so that a change of the search leaves the type pages as they are.
+     * (createKeywordsQuery()), so that a change of the search leaves the audiences as they are.
      */
     private function createTypeKeywordsQuery(string $keywords): DisMax
     {
@@ -489,27 +486,39 @@ final class EventElasticaRepository extends Repository
     }
 
     /**
-     * The events of a type page, and of its counts: the types stored on the events (Event::$agendaTypes), found by
-     * createTypeQuery() each night. Running that full-text search on each page took ~0.1–0.15 s per type, ~0.5 s for
-     * the five type links of every agenda page (the fuzzy terms expand over the whole index). An event imported or
-     * changed today shows on its type pages once classified again.
+     * The events of a category page, and of its counts: the category stored on the events (Event::$category), and for
+     * Famille and Étudiant the events of their audience too, as last found by the nightly app:events:classify-agenda-types
+     * (Event::$agendaTypes): running that full-text search on each page took ~0.1–0.15 s.
      *
-     * @return ($type is null ? null : Term)
+     * @return ($category is null ? null : AbstractQuery)
      */
-    private function createTypeFilter(?AgendaType $type): ?Term
+    private function createCategoryFilter(?Category $category): ?AbstractQuery
     {
-        return null !== $type ? new Term(['agendaTypes' => $type->value]) : null;
+        if (null === $category) {
+            return null;
+        }
+
+        $term = new Term(['categorySlug' => $category->value]);
+        $audience = $category->getAudience();
+        if (null === $audience) {
+            return $term;
+        }
+
+        return new BoolQuery()
+            ->addShould($term)
+            ->addShould(new Term(['agendaTypes' => $audience->value]))
+            ->setMinimumShouldMatch(1);
     }
 
     /**
-     * The events a type page lists, by full text: its synonyms all together, as typed keywords are, found almost
-     * nothing ("soirée, étudiant, bar, discothèque, boîte de nuit, after work" never is), so an event naming any one
-     * of them is listed too.
+     * The events of an audience, by full text: its words all together, as typed keywords are, found almost nothing
+     * ("soirée, étudiant, bar, discothèque, boîte de nuit, after work" never is), so an event naming any one of them is
+     * found too.
      */
-    private function createTypeQuery(AgendaType $type): BoolQuery
+    private function createAudienceQuery(Audience $audience): BoolQuery
     {
-        return $this->createAnyTermQuery($type->getTerms())
-            ->addShould($this->createTypeKeywordsQuery(implode(' ', $type->getTerms())));
+        return $this->createAnyTermQuery($audience->getTerms())
+            ->addShould($this->createTypeKeywordsQuery(implode(' ', $audience->getTerms())));
     }
 
     private function createTagFilter(SearchEvent $search): ?AbstractQuery

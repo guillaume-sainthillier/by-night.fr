@@ -1394,8 +1394,8 @@ final class EventRepository extends ServiceEntityRepository implements DtoFindab
     }
 
     /**
-     * The categories of the events to come in a city or a country, the most frequent first, as last counted by
-     * UpcomingEventCounter.
+     * The source categories of the events to come in a city or a country, the most frequent first, as last counted by
+     * UpcomingEventCounter. The tags mapped to a category are left out: their pages lead to the category's.
      *
      * @return list<array{0: Tag, events: int|string}> each category, and its number of events to come
      */
@@ -1407,17 +1407,18 @@ final class EventRepository extends ServiceEntityRepository implements DtoFindab
             ->select('t', 'uc.events AS events')
             ->from(Tag::class, 't')
             ->join(UpcomingCategory::class, 'uc', Join::ON, 'uc.tag = t')
+            ->andWhere('t.category IS NULL')
             ->orderBy('uc.events', SortDirection::Descending)
             ->addOrderBy('t.name', SortDirection::Ascending)
             ->setMaxResults($limit);
 
         if (null !== $city = $location->getCity()) {
             $qb
-                ->where('uc.city = :city')
+                ->andWhere('uc.city = :city')
                 ->setParameter('city', $city->getId());
         } elseif (null !== $country = $location->getCountry()) {
             $qb
-                ->where('uc.country = :country')
+                ->andWhere('uc.country = :country')
                 ->setParameter('country', $country->getId());
         } else {
             // Only cities and countries are counted

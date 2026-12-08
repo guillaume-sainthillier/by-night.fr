@@ -13,6 +13,7 @@ namespace App\Tests\Repository;
 use App\App\Location;
 use App\Entity\Event;
 use App\Entity\Place;
+use App\Enum\Category;
 use App\Factory\CityFactory;
 use App\Factory\CountryFactory;
 use App\Factory\EventFactory;
@@ -184,6 +185,22 @@ final class EventRepositoryPortalTest extends AppKernelTestCase
             [['Concert', 1], ['Théâtre', 1]],
             array_map(static fn (array $row): array => [$row[0]->getName(), (int) $row['events']], $categories),
         );
+    }
+
+    /**
+     * A tag mapped to a category leads to the category's page: the themes of the moment are the others.
+     */
+    public function testTheTagsMappedToACategoryAreLeftOut(): void
+    {
+        $toulouse = CityFactory::toulouse()->create();
+        $place = PlaceFactory::createOne(['city' => $toulouse, 'country' => $toulouse->getCountry()]);
+        $concerts = TagFactory::createOne(['name' => 'Concerts', 'category' => Category::Concert]);
+        $christmas = TagFactory::createOne(['name' => 'Noël']);
+        EventFactory::new()->withDates(new DateTimeImmutable('tomorrow'))->many(2)->create(['place' => $place, 'sourceCategory' => $concerts]);
+        EventFactory::new()->withDates(new DateTimeImmutable('tomorrow'))->create(['place' => $place, 'sourceCategory' => $christmas]);
+        self::counter()->refresh();
+
+        self::assertSame(['Noël'], array_map(static fn (array $row): string => (string) $row[0]->getName(), $this->repository->findUpcomingCategories(new Location()->setCity($toulouse), 5)));
     }
 
     public function testTheNextCountReplacesTheCategoriesOfTheLastOne(): void
