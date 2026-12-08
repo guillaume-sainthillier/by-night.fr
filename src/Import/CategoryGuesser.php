@@ -23,6 +23,9 @@ use function Symfony\Component\String\u;
  * The description is left out: it names the venue, the festival and the artist's past ("après une tournée de
  * concerts"), and was wrong one time in three on a sample of production's events (2026-12-07); the venue is left out of
  * the name too, which the ticketing feeds append ("Le Dîner de Cons - Théâtre de Paris").
+ *
+ * An event none of the keywords name takes the category of an occasion its fields name (Category::getOccasionKeywords():
+ * "Village de Noël" is a celebration, "Concert de Noël" stays a concert).
  */
 final class CategoryGuesser
 {
@@ -34,6 +37,9 @@ final class CategoryGuesser
 
     /** @var array<string, string>|null a regular expression of the keywords of each category, by its value */
     private ?array $patterns = null;
+
+    /** @var array<string, string>|null a regular expression of the occasions of each category that has some, by its value */
+    private ?array $occasionPatterns = null;
 
     /**
      * @param iterable<string> $tagNames
@@ -69,7 +75,27 @@ final class CategoryGuesser
             }
         }
 
-        return $best;
+        return $best ?? $this->guessOccasion($name . self::fold($type) . $tags);
+    }
+
+    private function guessOccasion(string $text): ?Category
+    {
+        if (null === $this->occasionPatterns) {
+            $this->occasionPatterns = [];
+            foreach (Category::cases() as $case) {
+                if ([] !== $case->getOccasionKeywords()) {
+                    $this->occasionPatterns[$case->value] = self::wholeWords($case->getOccasionKeywords());
+                }
+            }
+        }
+
+        foreach ($this->occasionPatterns as $value => $pattern) {
+            if (1 === preg_match($pattern, $text)) {
+                return Category::from($value);
+            }
+        }
+
+        return null;
     }
 
     /**
@@ -92,11 +118,20 @@ final class CategoryGuesser
         if (null === $this->patterns) {
             $this->patterns = [];
             foreach (Category::cases() as $case) {
-                $words = array_map(static fn (string $keyword): string => preg_quote(trim(self::fold($keyword)), '/'), $case->getKeywords());
-                $this->patterns[$case->value] = \sprintf('/ (?:%s)[sx]? /', implode('|', $words));
+                $this->patterns[$case->value] = self::wholeWords($case->getKeywords());
             }
         }
 
         return $this->patterns[$category->value];
+    }
+
+    /**
+     * @param list<string> $keywords
+     */
+    private static function wholeWords(array $keywords): string
+    {
+        $words = array_map(static fn (string $keyword): string => preg_quote(trim(self::fold($keyword)), '/'), $keywords);
+
+        return \sprintf('/ (?:%s)[sx]? /', implode('|', $words));
     }
 }

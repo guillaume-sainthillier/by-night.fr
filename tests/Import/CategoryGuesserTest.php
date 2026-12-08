@@ -46,5 +46,10 @@ final class CategoryGuesserTest extends TestCase
         yield 'a tour is not a concert' => [null, 'Audrey Vernon - Comment épouser un milliardaire 2 - Tournée'];
         yield 'the venue the name is written with' => [Category::Comedy, 'Greg Duth - Coquilles - Théâtre de la Gaîté', 'Humour', [], 'Théâtre de la Gaîté'];
         yield 'nothing said' => [null, 'Le chevalier de Saint-George'];
+        yield 'an occasion, when no keyword names the event' => [Category::Celebration, 'Village de Noël de la Villette'];
+        yield 'an occasion in the tags' => [Category::Celebration, 'La crèche vivante', null, ['Noël']];
+        yield 'New Year' => [Category::Celebration, 'Dîner de la Saint-Sylvestre'];
+        yield 'an occasion never outweighs a keyword' => [Category::Market, 'Marché de Noël', null, ['Noël']];
+        yield 'not even in the tags of a workshop' => [Category::Workshop, 'Atelier : cartes de Noël', null, ['Noël', 'Arts et traditions populaires']];
     }
 }
