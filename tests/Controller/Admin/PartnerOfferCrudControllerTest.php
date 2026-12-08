@@ -11,6 +11,7 @@
 namespace App\Tests\Controller\Admin;
 
 use App\Enum\AffiliateNetwork;
+use App\Enum\Category;
 use App\Enum\PartnerOfferCategory;
 use App\Factory\CityFactory;
 use App\Factory\PartnerOfferFactory;
@@ -59,7 +60,7 @@ final class PartnerOfferCrudControllerTest extends AppWebTestCase
         self::assertSame([$toulouse->getId()], $offer->getCities()->map(static fn ($city) => $city->getId())->getValues());
     }
 
-    public function testAnOfferBookingThePartnersEventsNeedsOnlyItsSites(): void
+    public function testAnOfferBookingThePartnersEventsNeedsOnlyItsSitesAndNamesTheEventsItSuits(): void
     {
         $client = $this->createAdminClient();
 
@@ -74,10 +75,13 @@ final class PartnerOfferCrudControllerTest extends AppWebTestCase
         // The collection's rows are added by its JS: posted as it would add them
         $values = $form->getPhpValues();
         $values['PartnerOffer']['hosts'] = ['https://www.thefork.fr/', 'widget.thefork.com'];
+        $values['PartnerOffer']['eventCategories'] = [Category::Food->value, Category::Theatre->value];
         $client->request('POST', $form->getUri(), $values);
 
         self::assertResponseRedirects();
-        self::assertSame(['thefork.fr', 'widget.thefork.com'], PartnerOfferFactory::find(['name' => 'TheFork'])->getHosts());
+        $offer = PartnerOfferFactory::find(['name' => 'TheFork']);
+        self::assertSame(['thefork.fr', 'widget.thefork.com'], $offer->getHosts());
+        self::assertSame([Category::Food, Category::Theatre], $offer->getEventCategories());
     }
 
     public function testAnOfferShownNowhereIsRefused(): void

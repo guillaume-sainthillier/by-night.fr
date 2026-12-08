@@ -12,6 +12,7 @@ namespace App\Tests\Entity;
 
 use App\Entity\PartnerOffer;
 use App\Enum\AffiliateNetwork;
+use App\Enum\Category;
 use App\Enum\PartnerOfferCategory;
 use App\Tests\AppKernelTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -27,6 +28,16 @@ final class PartnerOfferTest extends AppKernelTestCase
         $offer = new PartnerOffer()->setHosts(['https://www.Nausicaa.fr/fr/billetterie', ' nausicaa.fr ', 'widget.thefork.com:443', '']);
 
         self::assertSame(['nausicaa.fr', 'widget.thefork.com'], $offer->getHosts());
+    }
+
+    public function testItSuitsTheCategoriesItNamesOrEveryOneWhenItNamesNone(): void
+    {
+        $offer = new PartnerOffer()->setEventCategories([Category::Food, Category::Concert, Category::Food]);
+
+        self::assertSame([Category::Food, Category::Concert], $offer->getEventCategories());
+        self::assertTrue($offer->suits(Category::Concert));
+        self::assertFalse($offer->suits(Category::Workshop));
+        self::assertTrue(new PartnerOffer()->suits(Category::Workshop));
     }
 
     public function testItOwnsItsSitesAndTheirSubdomainsOnly(): void
