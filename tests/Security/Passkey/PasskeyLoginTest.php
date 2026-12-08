@@ -79,6 +79,27 @@ final class PasskeyLoginTest extends AppWebTestCase
         self::assertSame(1, $key->counter);
     }
 
+    public function testAPasskeyLoginIsRemembered(): void
+    {
+        $user = UserFactory::createOne();
+        $passkey = $this->registerPasskey($user);
+
+        $this->logInWithPasskey($passkey, $user);
+
+        self::assertResponseIsSuccessful();
+        $cookies = $this->client->getCookieJar();
+        self::assertNotNull($cookies->get('REMEMBERME'));
+        // The cookie alone logs the member in again once the session is gone
+        foreach ($cookies->all() as $cookie) {
+            if ('REMEMBERME' !== $cookie->getName()) {
+                $cookies->expire($cookie->getName(), $cookie->getPath(), $cookie->getDomain());
+            }
+        }
+        $this->client->request('GET', '/espace-perso/abonnements');
+        self::assertResponseIsSuccessful();
+        self::assertSame($user->getId(), $this->getLoggedInUser()?->getId());
+    }
+
     public function testAPasskeyOnlyPresentIsRefused(): void
     {
         $user = UserFactory::createOne();
