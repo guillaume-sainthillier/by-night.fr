@@ -10,6 +10,7 @@ class FakeEventSource {
     url: string
     listeners: Record<string, Listener[]> = {}
     closed = false
+    readyState = 0
 
     constructor(url: string) {
         this.url = url
@@ -75,6 +76,20 @@ describe('followTransfers', () => {
         source().emit('open')
 
         expect(onChange).toHaveBeenCalledTimes(2)
+    })
+
+    it('catches up once more when the browser gives up reconnecting', () => {
+        const onChange = vi.fn()
+        followTransfers({ hub: '/hub', onChange, EventSourceImpl: FakeEventSource })
+
+        // A network error: the browser reconnects on its own
+        source().emit('error')
+        expect(onChange).not.toHaveBeenCalled()
+
+        // The hub refused the reconnection (an expired cookie): the stream is closed for good
+        source().readyState = 2
+        source().emit('error')
+        expect(onChange).toHaveBeenCalledExactlyOnceWith(null)
     })
 
     it('closes the stream on cleanup', () => {
