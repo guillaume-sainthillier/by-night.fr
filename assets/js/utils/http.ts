@@ -1,5 +1,8 @@
 import { HttpError } from '@silarhi/app-js/http'
 
+// The requests of the scripts, which read why they failed with getFailureMessage()
+export { errorBody, getHtml, getJson, postForm, request, sendJson, violationsOf } from '@silarhi/app-js/http'
+
 /** What a reverse proxy answers while the app is down or restarting (a deploy, a crash) */
 const UNAVAILABLE_STATUSES = [502, 503, 504]
 

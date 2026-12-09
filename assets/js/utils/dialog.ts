@@ -1,17 +1,11 @@
-import { getHtml, statusOf } from '@silarhi/app-js/http'
 import { Modal } from '@tabler/core'
+import { getFailureMessage, getHtml } from '@/js/utils/http'
 
 /**
- * The message the shared dialog shows when its content cannot be loaded.
- *
- * @param status the HTTP status of the response, 0 when there was none
+ * The message the shared dialog shows when its content cannot be loaded, or its form sent: why the request failed.
  */
-export function loadErrorMessage(status: number): string {
-    if (0 === status) {
-        return 'La connexion a échoué, veuillez réessayer.'
-    }
-
-    return `Le contenu n'a pas pu être chargé (erreur ${status}), veuillez réessayer.`
+export function loadErrorMessage(error: unknown): string {
+    return `Le contenu n'a pas pu être chargé. ${getFailureMessage(error)}`
 }
 
 /**
@@ -25,7 +19,7 @@ export async function loadIntoDialog(dialog: HTMLElement, url: string, onLoaded:
     } catch (error) {
         const modal = Modal.getOrCreateInstance(dialog)
         if (modal instanceof Modal) {
-            modal.setError(loadErrorMessage(statusOf(error)))
+            modal.setError(loadErrorMessage(error))
         }
 
         return

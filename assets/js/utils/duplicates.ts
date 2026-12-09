@@ -1,5 +1,5 @@
-import { request } from '@silarhi/app-js/http'
 import type ModalManager from '@/js/services/modals/ModalManager'
+import { request } from '@/js/utils/http'
 
 /**
  * Before an event goes online, asks for the events already online it likely repeats (EventController::renderDuplicates())

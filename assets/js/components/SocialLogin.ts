@@ -1,6 +1,6 @@
-import { postForm, statusOf } from '@silarhi/app-js/http'
 import { Modal } from '@tabler/core'
 import { loadErrorMessage, loadIntoDialog } from '@/js/utils/dialog'
+import { postForm } from '@/js/utils/http'
 import { popup } from '@/js/utils/utils'
 
 /**
@@ -66,7 +66,7 @@ export default class SocialLogin {
                 try {
                     await postForm(form instanceof HTMLFormElement ? form.action : '')
                 } catch (error) {
-                    dialog.setError(loadErrorMessage(statusOf(error)))
+                    dialog.setError(loadErrorMessage(error))
                     return
                 }
                 dialog.hide()

@@ -12,7 +12,10 @@ import { confirmPublication } from '@/js/utils/duplicates'
 
 const { sendJson } = vi.hoisted(() => ({ sendJson: vi.fn() }))
 
-vi.mock('@silarhi/app-js/http', () => ({ sendJson }))
+vi.mock('@silarhi/app-js/http', async (importOriginal) => ({
+    ...(await importOriginal<typeof import('@silarhi/app-js/http')>()),
+    sendJson,
+}))
 vi.mock('@/js/utils/duplicates', () => ({ confirmPublication: vi.fn() }))
 
 const URL = '/api/events/42'

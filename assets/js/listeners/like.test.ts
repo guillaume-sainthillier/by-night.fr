@@ -32,7 +32,10 @@ const { state, sendJson } = vi.hoisted(() => {
     return { state, sendJson }
 })
 
-vi.mock('@silarhi/app-js/http', () => ({ sendJson }))
+vi.mock('@silarhi/app-js/http', async (importOriginal) => ({
+    ...(await importOriginal<typeof import('@silarhi/app-js/http')>()),
+    sendJson,
+}))
 
 const connect = ({ intent, active = false }: { intent?: string; active?: boolean } = {}) => {
     const classes = new Set(active ? ['btn-primary'] : [])
@@ -115,7 +118,10 @@ describe('like listener', () => {
 
         expect(button.removeAttribute).toHaveBeenCalledWith('disabled')
         expect(button.classes.has('btn-primary')).toBe(false)
-        expect(toastManager.createToast).toHaveBeenCalledWith('error', 'Une erreur est survenue, veuillez réessayer.')
+        expect(toastManager.createToast).toHaveBeenCalledWith(
+            'error',
+            "Votre sortie n'a pas pu être enregistrée. La connexion au serveur a échoué : vérifiez votre réseau, puis réessayez."
+        )
     })
 
     test('records the click made before the login, once, and forgets the fragment', async () => {

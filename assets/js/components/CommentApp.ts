@@ -1,5 +1,4 @@
 import { formView, showViolations } from '@silarhi/app-js/form'
-import { getHtml, postForm, violationsOf } from '@silarhi/app-js/http'
 import { renderIcon } from '@silarhi/ux-icons-js'
 import type { SweetAlertIcon } from 'sweetalert2'
 import type { CommentForm } from '@/js/forms/CommentForm'
@@ -7,6 +6,7 @@ import { LucideLoader2Icon } from '@/js/icons'
 import { path } from '@/js/router'
 import type ToastManager from '@/js/services/modals/ToastManager'
 import { loadingButtons, resetButtons } from '@/js/utils/buttons'
+import { getFailureMessage, getHtml, postForm, violationsOf } from '@/js/utils/http'
 import { plural } from '@/js/utils/plural'
 
 /**
@@ -120,12 +120,12 @@ export default class CommentApp {
             let html: string
             try {
                 html = await getHtml(this.get_load_more_url(loadMore))
-            } catch {
+            } catch (error) {
                 if (btn) {
                     btn.innerHTML = originalText
                     btn.disabled = false
                 }
-                this.showToast('error', 'Une erreur est survenue')
+                this.showToast('error', `La suite n'a pas pu être chargée. ${getFailureMessage(error)}`)
                 return
             }
 
@@ -169,9 +169,9 @@ export default class CommentApp {
             try {
                 const thread = link.closest<HTMLElement>(this.options.css_main_reply_block)
                 html = await getHtml(path('app_comment_reponse_new', { id: thread?.dataset.commentId ?? '' }))
-            } catch {
+            } catch (error) {
                 link.innerHTML = originalHtml
-                this.showToast('error', 'Une erreur est survenue')
+                this.showToast('error', `Le formulaire de réponse n'a pas pu être chargé. ${getFailureMessage(error)}`)
                 return
             }
             postAnswerContainer.innerHTML = html
@@ -236,7 +236,7 @@ export default class CommentApp {
                     clearViolations = showViolations(formView(form), violations)
                     this.showToast('error', "Erreur lors de l'envoi de la réponse")
                 } else {
-                    this.showToast('error', 'Une erreur est survenue')
+                    this.showToast('error', `La réponse n'a pas pu être envoyée. ${getFailureMessage(error)}`)
                 }
                 return
             } finally {
@@ -303,7 +303,7 @@ export default class CommentApp {
                         clearViolations = showViolations(formView(form), violations)
                         this.showToast('error', "Erreur lors de l'envoi du commentaire")
                     } else {
-                        this.showToast('error', 'Une erreur est survenue')
+                        this.showToast('error', `Le commentaire n'a pas pu être envoyé. ${getFailureMessage(error)}`)
                     }
                     return
                 } finally {

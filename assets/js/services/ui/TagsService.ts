@@ -1,8 +1,7 @@
-import { getJson } from '@silarhi/app-js/http'
 import TomSelect from 'tom-select'
 import type { TomLoadCallback } from 'tom-select/dist/esm/types/core.js'
 import * as fr from '@/js/services/ui/tomSelectFr'
-import { getFailureMessage } from '@/js/utils/http'
+import { getFailureMessage, getJson } from '@/js/utils/http'
 
 import '@/scss/lazy-components/_selects.scss'
 import '@/scss/lazy-components/_tags.scss'

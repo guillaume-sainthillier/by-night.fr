@@ -1,7 +1,6 @@
-import { getJson } from '@silarhi/app-js/http'
 import autoComplete from '@tarekraafat/autocomplete.js'
 import { highlightMatch } from '@/js/utils/highlight'
-import { getFailureMessage } from '@/js/utils/http'
+import { getFailureMessage, getJson } from '@/js/utils/http'
 
 /** A result of the API: the fields named by `labelField` and `valueField` among others */
 export type AutocompleteRecord = Record<string, unknown>

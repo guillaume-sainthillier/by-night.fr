@@ -1,4 +1,4 @@
-import { getHtml } from '@silarhi/app-js/http'
+import { getFailureMessage, getHtml } from '@/js/utils/http'
 
 export default class Widgets {
     init(container: ParentNode = document) {
@@ -45,11 +45,14 @@ export default class Widgets {
                 let content: string
                 try {
                     content = await getHtml(moreContentLink.dataset.href ?? '')
-                } catch {
+                } catch (error) {
                     // The button is offered again
                     moreButton.querySelector('.spinner-border')?.remove()
                     moreButton.classList.remove('disabled')
-                    window.App.get('toastManager').createToast('error', "La suite n'a pas pu être chargée.")
+                    window.App.get('toastManager').createToast(
+                        'error',
+                        `La suite n'a pas pu être chargée. ${getFailureMessage(error)}`
+                    )
                     return
                 }
                 moreContentLink.remove()

@@ -1,5 +1,5 @@
 import { definePage } from '@silarhi/app-js'
-import { getHtml } from '@silarhi/app-js/http'
+import { getHtml } from '@/js/utils/http'
 import { coalesce, followTransfers } from '@/js/utils/transfers'
 
 /**
