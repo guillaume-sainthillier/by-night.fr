@@ -63,7 +63,7 @@ describe('confirmPublication', () => {
     test.each([
         ['a network failure', () => Promise.reject(new TypeError('Failed to fetch'))],
         ['an error', () => Promise.resolve(response(500, 'Erreur'))],
-        ['a lapsed session, redirected to the login page', () => Promise.resolve(response(200, '<form>', true))],
+        ['a redirect to another page', () => Promise.resolve(response(200, '<form>', true))],
     ])('publishes as before after %s: the check only advises', async (_, fetch) => {
         vi.stubGlobal('fetch', vi.fn(fetch))
         const modalManager = modal(false)

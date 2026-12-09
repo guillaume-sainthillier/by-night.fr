@@ -54,6 +54,7 @@ import transferToasts from '@/js/listeners/transfer-toasts'
 import videoFacade from '@/js/listeners/video-facade'
 // One-time modules (run once at boot)
 import autocomplete from '@/js/modules/autocomplete'
+import relogin from '@/js/modules/relogin'
 import scrollToTop from '@/js/modules/scroll-to-top'
 import viewTransitions from '@/js/modules/view-transitions'
 import { type Parameters, services } from '@/js/services'
@@ -107,7 +108,7 @@ const passkeyMessages: WebauthnMessages = {
  * imported on the first page that declares them. See @silarhi/app-js.
  */
 const app = new App({
-    modules: [autocomplete, scrollToTop, viewTransitions],
+    modules: [autocomplete, relogin, scrollToTop, viewTransitions],
     listeners: [
         actionBar,
         activeChip,

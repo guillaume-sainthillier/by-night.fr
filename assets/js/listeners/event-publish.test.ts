@@ -76,8 +76,8 @@ describe('event-publish listener', () => {
 
     test.each([
         ['a refusal', () => Promise.reject(new Error('Forbidden'))],
-        // The login page's HTML is no JSON answer
-        ['a lapsed session, redirected to the login page', () => Promise.resolve(null)],
+        // A page's HTML is no JSON answer
+        ["an answer that is not the API's", () => Promise.resolve(null)],
         ['a network failure', () => Promise.reject(new TypeError('Failed to fetch'))],
     ])('keeps the notice and lets the author retry after %s', async (_, response) => {
         sendJson.mockImplementation(response)

@@ -13,6 +13,7 @@ export const routes = {
     "api_tags": {"tokens":[["text","/api/tags"]],"defaults":{},"hostTokens":[],"schemes":[]},
     "app_search_index": {"tokens":[["text","/recherche/"]],"defaults":{},"hostTokens":[],"schemes":[]},
     "app_send_verification_email": {"tokens":[["text","/profile/mail-de-verification"]],"defaults":{},"hostTokens":[],"schemes":[]},
+    "app_login": {"tokens":[["text","/login"]],"defaults":{},"hostTokens":[],"schemes":[]},
     "app_event_edit_duplicates": {"tokens":[["text","/doublons"],["variable","/","\\p{Nd}+","id",true],["text","/evenements"],["variable","/","[^/]+","publisher",true],["text","/espace-perso/organisateurs"]],"defaults":{},"hostTokens":[],"schemes":[]},
     "app_comment_list": {"tokens":[["variable","/","[1-9](?:\\p{Nd}*)","page",true],["variable","/","\\p{Nd}+","id",true],["text","/commentaire"]],"defaults":{"page":1},"hostTokens":[],"schemes":[]},
     "app_comment_reponse_list": {"tokens":[["variable","/","[1-9](?:\\p{Nd}*)","page",true],["text","/reponses"],["variable","/","\\p{Nd}+","id",true],["text","/commentaire"]],"defaults":{"page":1},"hostTokens":[],"schemes":[]},

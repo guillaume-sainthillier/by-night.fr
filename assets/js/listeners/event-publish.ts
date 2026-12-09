@@ -7,7 +7,7 @@ import { getFailureMessage, sendJson } from '@/js/utils/http'
  * Puts the event online (PATCH /api/events/{id}), returning whether it worked.
  */
 async function publish(id: string): Promise<boolean> {
-    // A lapsed session is redirected to the login page, whose HTML is no answer
+    // A page's HTML (a redirect) is no answer
     const state = await sendJson<{ draft: boolean }>('PATCH', path('api_event_update', { id }), { draft: false })
 
     return state?.draft === false

@@ -4,7 +4,7 @@ import { request } from '@/js/utils/http'
 /**
  * Before an event goes online, asks for the events already online it likely repeats (EventController::renderDuplicates())
  * and, if there are some, lets the member confirm. The check only advises: whatever keeps it from answering (a network
- * failure, an error, a lapsed session redirected to the login page) publishes as before.
+ * failure, an error, a lapsed session, whose relogin prompt the request opens) publishes as before.
  *
  * @param init the event's form for a POST, none to search the draft as saved
  * @returns whether to publish

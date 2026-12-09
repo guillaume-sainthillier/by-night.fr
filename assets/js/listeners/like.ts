@@ -41,7 +41,7 @@ export default defineListener<HTMLElement>({
                 )
                 return
             }
-            // No answer of the API (a lapsed session led to the login page): the button stays disabled
+            // No answer of the API (a redirect to a page): the button stays disabled. A lapsed session fails above
             if (!msg) {
                 return
             }
