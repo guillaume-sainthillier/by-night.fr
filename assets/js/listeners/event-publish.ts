@@ -1,14 +1,15 @@
 import { defineListener } from '@silarhi/app-js'
+import { apiEventUpdate } from '@/js/api/generated'
 import { path } from '@/js/router'
 import { confirmPublication } from '@/js/utils/duplicates'
-import { getFailureMessage, sendJson } from '@/js/utils/http'
+import { getFailureMessage } from '@/js/utils/http'
 
 /**
  * Puts the event online (PATCH /api/events/{id}), returning whether it worked.
  */
 async function publish(id: string): Promise<boolean> {
     // A page's HTML (a redirect) is no answer
-    const state = await sendJson<{ draft: boolean }>('PATCH', path('api_event_update', { id }), { draft: false })
+    const state = await apiEventUpdate(id, { draft: false })
 
     return state?.draft === false
 }

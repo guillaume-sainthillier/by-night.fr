@@ -1,4 +1,5 @@
 import { defineListener } from '@silarhi/app-js'
+import { apiCities } from '@/js/api/generated'
 import { path } from '@/js/router'
 
 /**
@@ -23,8 +24,8 @@ export default defineListener<HTMLInputElement>({
             const { create: createAutocomplete } = await import('@/js/services/ui/AutocompleteService')
             createAutocomplete({
                 element: input,
-                url: (q: string) => path('api_cities', { _query: { q } }),
-                onSelection: (city: { slug: string }) => open(city.slug),
+                search: (q) => apiCities({ q }),
+                onSelection: (city) => open(city.slug),
             })
         }
 

@@ -6,7 +6,8 @@
     ],
     "ignore": [
         "assets/js/icons/**",
-        "assets/js/enums/**"
+        "assets/js/enums/**",
+        "assets/js/api/generated.ts"
     ],
     "paths": {
         "@/*": [
@@ -17,6 +18,9 @@
         "unlisted": "off",
         "unresolved": "off"
     },
+    "ignoreBinaries": [
+        "php"
+    ],
     "ignoreDependencies": [
         "glob-all",
         "@fontsource-variable/epilogue"

@@ -7,7 +7,8 @@
             "!assets/js/routes",
             "!assets/js/enums",
             "!assets/js/constants",
-            "!assets/js/forms"
+            "!assets/js/forms",
+            "!assets/js/api/generated.ts"
         ]
     },
     "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },

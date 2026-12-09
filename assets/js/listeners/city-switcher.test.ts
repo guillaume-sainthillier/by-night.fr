@@ -8,7 +8,9 @@ import { afterEach, describe, expect, test, vi } from 'vitest'
 import citySwitcher from '@/js/listeners/city-switcher'
 import { fake } from '@/js/test/fake'
 
-const { createAutocomplete } = vi.hoisted(() => ({ createAutocomplete: vi.fn() }))
+const { createAutocomplete, apiCities } = vi.hoisted(() => ({ createAutocomplete: vi.fn(), apiCities: vi.fn() }))
+
+vi.mock('@/js/api/generated', () => ({ apiCities }))
 
 vi.mock('@/js/services/ui/AutocompleteService', () => ({ create: createAutocomplete }))
 
@@ -61,7 +63,8 @@ describe('city-switcher listener', () => {
 
         expect(createAutocomplete).toHaveBeenCalledOnce()
         expect(createAutocomplete).toHaveBeenCalledWith(expect.objectContaining({ element: input }))
-        expect(createAutocomplete.mock.calls[0][0].url('saint é')).toBe('/api/cities?q=saint%20%C3%A9')
+        createAutocomplete.mock.calls[0][0].search('saint é')
+        expect(apiCities).toHaveBeenCalledWith({ q: 'saint é' })
     })
 
     test.each([

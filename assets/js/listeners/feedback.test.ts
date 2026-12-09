@@ -33,14 +33,13 @@ const { request, modal, alert, Modal, Alert } = vi.hoisted(() => {
     return { request, modal, alert, Modal, Alert }
 })
 
-vi.mock('@silarhi/app-js/http', async (importOriginal) => ({
-    ...(await importOriginal<typeof import('@silarhi/app-js/http')>()),
-    sendJson: async (method: string, url: string, data: unknown) => {
-        request.sent = { method, url, data }
+vi.mock('@/js/api/generated', () => ({
+    apiFeedback: async (body: unknown) => {
+        request.sent = { method: 'POST', url: '/api/feedback', data: body }
         if (request.outcome instanceof Error) {
             throw request.outcome
         }
-        return request.outcome
+        return request.outcome ?? undefined
     },
 }))
 
@@ -71,7 +70,6 @@ const connect = (message: string) => {
     const errorEl = element({ textContent: '' })
     const formParts: Record<string, object> = { '#feedback-message': messageInput, '#feedback-error': errorEl }
     const form = element({
-        dataset: { action: '/api/feedback' },
         reset: vi.fn(),
         querySelector: (selector: string) => formParts[selector],
     })

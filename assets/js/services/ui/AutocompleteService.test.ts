@@ -6,7 +6,7 @@
 import { HttpError } from '@silarhi/app-js/http'
 import type AutoComplete from '@tarekraafat/autocomplete.js'
 import { afterEach, beforeEach, describe, expect, type Mock, test, vi } from 'vitest'
-import { create } from '@/js/services/ui/AutocompleteService'
+import { type AutocompleteRecord, create } from '@/js/services/ui/AutocompleteService'
 import { fake } from '@/js/test/fake'
 
 type Config = ConstructorParameters<typeof AutoComplete>[0]
@@ -18,19 +18,10 @@ const { autoComplete, api } = vi.hoisted(() => ({
         this.config = config
         this.input = { value: '' }
     }),
-    api: { answer: [] as unknown[] | Error | Promise<unknown[]> },
+    api: { answer: [] as AutocompleteRecord[] | Error | Promise<AutocompleteRecord[]> },
 }))
 
 vi.mock('@tarekraafat/autocomplete.js', () => ({ default: autoComplete }))
-vi.mock('@silarhi/app-js/http', async (importOriginal) => ({
-    ...(await importOriginal<typeof import('@silarhi/app-js/http')>()),
-    getJson: async () => {
-        if (api.answer instanceof Error) {
-            throw api.answer
-        }
-        return api.answer
-    },
-}))
 
 /** Searches `query` as the library does: the API's answer, then the list it renders when nothing matched */
 async function search(query: string): Promise<{ className: string; textContent: string } | undefined> {
@@ -75,7 +66,13 @@ describe('AutocompleteService', () => {
         create({
             element: fake<HTMLInputElement>(element),
             valueInput: fake<HTMLInputElement>(valueInput),
-            url: (q) => `/api/cities?q=${q}`,
+            // The request of the API client: what the test set, or the error it fails with
+            search: async () => {
+                if (api.answer instanceof Error) {
+                    throw api.answer
+                }
+                return api.answer
+            },
             onSelection,
         })
     })

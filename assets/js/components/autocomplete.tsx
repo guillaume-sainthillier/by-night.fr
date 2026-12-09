@@ -7,6 +7,7 @@ import { createLocalStorageRecentSearchesPlugin } from '@algolia/autocomplete-pl
 import { Offcanvas } from '@tabler/core'
 import hotkeys from 'hotkeys-js'
 import groupBy from 'lodash/groupBy'
+import { apiSearch, apiSearchSuggestions, type Search } from '@/js/api/generated'
 import {
     LucideChevronRightIcon,
     LucideCrosshairIcon,
@@ -18,9 +19,8 @@ import {
     LucideTriangleAlertIcon,
     LucideUserIcon,
 } from '@/js/icons'
-import { path } from '@/js/router'
 import { splitHighlights } from '@/js/utils/highlight'
-import { getFailureMessage, getJson, isAbortError } from '@/js/utils/http'
+import { getFailureMessage, isAbortError } from '@/js/utils/http'
 import { createLatestRequest } from '@/js/utils/latestRequest'
 import { plural } from '@/js/utils/plural'
 import { searchPageHref } from '@/js/utils/searchPage'
@@ -30,24 +30,8 @@ type HighlightedAttribute = 'label' | 'shortDescription'
 /** The marks of the query in a hit's fields */
 type Highlights = Partial<Record<HighlightedAttribute, { value: string }>>
 
-/**
- * A hit of the global search (App\Api\ApiResource\SearchResult), from /api/search or /api/search/suggestions
- */
-type SearchResult = {
-    id: string
-    type: string
-    category: string
-    label: string
-    shortDescription: string
-    description?: string | null
-    url: string
-    highlightResult?: Highlights | null
-}
-
-/** API Platform's collection (JSON-LD) */
-type SearchCollection = {
-    member?: SearchResult[]
-}
+/** A hit of the global search (App\Api\ApiResource\SearchResult), from /api/search or /api/search/suggestions */
+type SearchResult = Search
 
 /**
  * An item the panel lists: a hit, or a recent search as the plugin stores it, which may be the query submitted
@@ -174,10 +158,8 @@ export default function init({
     // Fetched on the first opening only, and again after a failure
     let suggestions: Promise<SearchResult[]> | null = null
     const loadSuggestions = (): Promise<SearchResult[]> => {
-        suggestions ??= getJson<SearchCollection>(path('api_search_suggestions', { _query: { city } }), {
-            headers: { Accept: 'application/ld+json' },
-        })
-            .then((response) => response.member || [])
+        suggestions ??= apiSearchSuggestions({ city: city ?? undefined })
+            .then((results) => results ?? [])
             .catch((error) => {
                 console.error('Search suggestions error:', error)
                 suggestions = null
@@ -188,7 +170,7 @@ export default function init({
         return suggestions
     }
 
-    const searches = createLatestRequest<SearchCollection>()
+    const searches = createLatestRequest<SearchResult[]>()
     const { destroy } = autocomplete<Item>({
         container: autocompleteEl,
         placeholder: inputPlaceholder,
@@ -291,17 +273,12 @@ export default function init({
             // query cleared) is no failure
             return searches
                 .run((signal) =>
-                    getJson<SearchCollection>(path('api_search', { _query: { city } }), {
-                        params: { q: query },
-                        headers: { Accept: 'application/ld+json' },
-                        signal,
-                    })
+                    apiSearch({ q: query, city: city ?? undefined }, { signal }).then((results) => results ?? [])
                 )
                 .then(
-                    (response) => {
+                    (results) => {
                         setContext({ searchError: null })
-                        // Extract results from API Platform's 'member' array
-                        return toSources(response.member || [])
+                        return toSources(results)
                     },
                     (error: unknown) => {
                         setContext({ searchError: isAbortError(error) ? null : getFailureMessage(error) })

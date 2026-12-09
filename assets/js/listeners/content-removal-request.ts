@@ -1,15 +1,12 @@
 import { defineListener } from '@silarhi/app-js'
 import { Modal } from '@tabler/core'
+import { apiEventRemovalRequest, EventContentRemovalRequestInputType } from '@/js/api/generated'
 import { MESSAGE_MIN_LENGTH } from '@/js/constants/ContentRemovalRequestInput'
-import { path } from '@/js/router'
-import { errorBody, getFailureMessage, sendJson } from '@/js/utils/http'
+import { errorBody, getFailureMessage } from '@/js/utils/http'
 
-/**
- * What the removal request API answers once the request is recorded.
- */
-interface RemovalResponse {
-    message: string
-}
+/** The type picked in the list, if it is one the API knows (the server checks it again) */
+const removalType = (value: string): EventContentRemovalRequestInputType =>
+    Object.values(EventContentRemovalRequestInputType).find((type) => type === value) ?? null
 
 /**
  * The body of a refused request: the validation's violations, or the message of an HTTP error.
@@ -120,7 +117,7 @@ export default defineListener<HTMLElement>({
 
             const data = {
                 email: emailInput.value.trim(),
-                type: typeInput.value,
+                type: removalType(typeInput.value),
                 message: messageInput.value.trim(),
                 eventUrls: eventUrls,
             }
@@ -131,11 +128,7 @@ export default defineListener<HTMLElement>({
             alertEl.classList.add('d-none')
 
             try {
-                const response = await sendJson<RemovalResponse>(
-                    'POST',
-                    path('api_event_removal_request', { id: currentEventId ?? '' }),
-                    data
-                )
+                const response = await apiEventRemovalRequest(currentEventId ?? '', data)
                 if (response) {
                     alertEl.textContent = response.message
                     alertEl.classList.remove('d-none', 'alert-danger')

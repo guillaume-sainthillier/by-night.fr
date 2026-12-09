@@ -70,6 +70,9 @@ jobs:
                   cache: 'pnpm'
             - name: Install dependencies
               run: pnpm install --frozen-lockfile
+            # The API client is generated from the OpenAPI description of API Platform, and committed
+            - name: Check the API client is up to date
+              run: pnpm api:client --check
             - name: Biome
               run: pnpm lint-ci
             - name: TypeScript

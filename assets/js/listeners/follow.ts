@@ -1,13 +1,7 @@
 import { defineListener } from '@silarhi/app-js'
-import { path } from '@/js/router'
-import { getFailureMessage, sendJson } from '@/js/utils/http'
+import { apiPlaceFollow, apiPublisherFollow, type PublisherFollowOutput } from '@/js/api/generated'
+import { getFailureMessage } from '@/js/utils/http'
 import { plural } from '@/js/utils/plural'
-
-/** The answer of PUT /api/publishers/{id}/follow and /api/places/{id}/follow */
-interface FollowResponse {
-    following: boolean
-    followers: number
-}
 
 const ACTIVE_CLASS = 'btn-primary'
 
@@ -20,15 +14,14 @@ export default defineListener<HTMLButtonElement>({
     selector: '.btn-follow',
     connect(button, { app }) {
         const { follow: kind, followId: id = '', intent } = button.dataset
-        const route = kind === 'place' ? 'api_place_follow' : 'api_publisher_follow'
+        const setFollowing = kind === 'place' ? apiPlaceFollow : apiPublisherFollow
 
         const follow = async () => {
             button.disabled = true
-            let state: FollowResponse | null
+            // undefined: no answer of the API (the login page)
+            let state: PublisherFollowOutput | undefined
             try {
-                state = await sendJson<FollowResponse>('PUT', path(route, { id }), {
-                    following: !button.classList.contains(ACTIVE_CLASS),
-                })
+                state = await setFollowing(id, { following: !button.classList.contains(ACTIVE_CLASS) })
             } catch (error) {
                 button.disabled = false
                 app.get('toastManager').createToast(

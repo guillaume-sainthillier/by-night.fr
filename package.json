@@ -45,6 +45,7 @@
         "husky": "^9.1.7",
         "knip": "^6.52.0",
         "lint-staged": ">=17.6.0",
+        "orval": "^8.52.0",
         "postcss": "^8.5.34",
         "postcss-prefix-custom-properties": "^0.1.0",
         "prettier": "^3.10.2",
@@ -68,7 +69,8 @@
         "test": "vitest run",
         "test:watch": "vitest",
         "test:coverage": "vitest run --coverage",
-        "og-image": "node scripts/og-image.mjs"
+        "og-image": "node scripts/og-image.mjs",
+        "api:client": "node scripts/api-client.mjs"
     },
     "lint-staged": {
         "*.{js,jsx,ts,tsx,mjs,json,scss}": "biome check --write --no-errors-on-unmatched",
