@@ -1,7 +1,7 @@
 import { defineListener } from '@silarhi/app-js'
-import { errorBody, sendJson } from '@silarhi/app-js/http'
 import { Alert, Modal } from '@tabler/core'
 import { MESSAGE_MIN_LENGTH } from '@/js/constants/FeedbackInput'
+import { errorBody, getFailureMessage, sendJson } from '@/js/utils/http'
 
 /**
  * The body of a refused message: the message of an HTTP error, or the validation's violations.
@@ -57,7 +57,7 @@ export default defineListener<HTMLElement>({
                 }
             } catch (error) {
                 const body = errorBody<FeedbackError>(error)
-                let errorMessage = 'Une erreur est survenue'
+                let errorMessage = getFailureMessage(error)
                 if (body?.detail) {
                     errorMessage = body.detail
                 } else if (body?.violations) {

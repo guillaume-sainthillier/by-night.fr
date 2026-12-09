@@ -32,7 +32,10 @@ const { state, sendJson } = vi.hoisted(() => {
     return { state, sendJson }
 })
 
-vi.mock('@silarhi/app-js/http', () => ({ sendJson }))
+vi.mock('@silarhi/app-js/http', async (importOriginal) => ({
+    ...(await importOriginal<typeof import('@silarhi/app-js/http')>()),
+    sendJson,
+}))
 
 const connect = ({ active = false }: { active?: boolean } = {}) => {
     const classes = new Set(active ? ['btn-primary'] : [])

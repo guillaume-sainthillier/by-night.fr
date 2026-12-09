@@ -1,8 +1,8 @@
 import { defineListener } from '@silarhi/app-js'
-import { errorBody, sendJson } from '@silarhi/app-js/http'
 import { Modal } from '@tabler/core'
 import { MESSAGE_MIN_LENGTH } from '@/js/constants/ContentRemovalRequestInput'
 import { path } from '@/js/router'
+import { errorBody, getFailureMessage, sendJson } from '@/js/utils/http'
 
 /**
  * What the removal request API answers once the request is recorded.
@@ -156,7 +156,7 @@ export default defineListener<HTMLElement>({
                 }
             } catch (error) {
                 const body = errorBody<RemovalError>(error)
-                let errorMessage = 'Une erreur est survenue'
+                let errorMessage = getFailureMessage(error)
                 if (body?.violations) {
                     errorMessage = body.violations.map((v) => v.message).join('<br>')
                 } else if (body?.message || body?.detail) {

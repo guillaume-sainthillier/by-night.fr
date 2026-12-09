@@ -19,7 +19,7 @@ use Symfony\Component\Security\Http\Authentication\AuthenticationUtils;
 
 final class LoginFormController extends AbstractController
 {
-    #[Route(path: '/login', name: 'app_login', methods: ['GET', 'POST'])]
+    #[Route(path: '/login', name: 'app_login', options: ['expose' => true], methods: ['GET', 'POST'])]
     public function login(Request $request, AuthenticationUtils $authenticationUtils, LoginTargetPath $loginTargetPath): Response
     {
         // The page a "log in to…" link comes from ("J'y vais", comments): the login leads back to it

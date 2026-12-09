@@ -1,8 +1,8 @@
 import { definePage } from '@silarhi/app-js'
-import { getHtml } from '@silarhi/app-js/http'
 import { renderIcon } from '@silarhi/ux-icons-js'
 import { Tab } from '@tabler/core'
 import { LucideLoader2Icon } from '@/js/icons'
+import { getFailureMessage, getHtml } from '@/js/utils/http'
 
 export default definePage(({ app }) => {
     init()
@@ -52,12 +52,16 @@ export default definePage(({ app }) => {
             let html: string
             try {
                 html = await getHtml(loadMore.dataset.url ?? '')
-            } catch {
+            } catch (error) {
                 // Restore button on error
                 if (btn) {
                     btn.innerHTML = originalText
                     btn.disabled = false
                 }
+                app.get('toastManager').createToast(
+                    'error',
+                    `La suite n'a pas pu être chargée. ${getFailureMessage(error)}`
+                )
                 return
             }
 

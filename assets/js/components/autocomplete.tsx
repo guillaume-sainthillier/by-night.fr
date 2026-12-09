@@ -4,7 +4,6 @@ import { UXIcon } from '@silarhi/ux-icons-js/preact'
 import { Fragment, h, render } from 'preact'
 import '@algolia/autocomplete-theme-classic'
 import { createLocalStorageRecentSearchesPlugin } from '@algolia/autocomplete-plugin-recent-searches'
-import { getJson } from '@silarhi/app-js/http'
 import { Offcanvas } from '@tabler/core'
 import hotkeys from 'hotkeys-js'
 import groupBy from 'lodash/groupBy'
@@ -21,6 +20,8 @@ import {
 } from '@/js/icons'
 import { path } from '@/js/router'
 import { splitHighlights } from '@/js/utils/highlight'
+import { getFailureMessage, getJson, isAbortError } from '@/js/utils/http'
+import { createLatestRequest } from '@/js/utils/latestRequest'
 import { plural } from '@/js/utils/plural'
 import { searchPageHref } from '@/js/utils/searchPage'
 
@@ -187,25 +188,7 @@ export default function init({
         return suggestions
     }
 
-    // A new search aborts the previous one, and a replaced search settles with the response of the search that
-    // replaced it: autocomplete-core's `finally` of a query sets the status back to idle and clears the stall timer it
-    // shares with every query, so a replaced search settling on its own would end the loading state of the newest one
-    let searchAbort: AbortController | null = null
-    let search: Promise<SearchCollection> | null = null
-    const settleSearch = (request: Promise<SearchCollection>): Promise<SearchCollection> =>
-        request.catch((error: unknown) => (search && request !== search ? settleSearch(search) : Promise.reject(error)))
-    const searchResults = (query: string): Promise<SearchCollection> => {
-        searchAbort?.abort()
-        searchAbort = new AbortController()
-        search = getJson<SearchCollection>(path('api_search', { _query: { city } }), {
-            params: { q: query },
-            headers: { Accept: 'application/ld+json' },
-            signal: searchAbort.signal,
-        })
-
-        return settleSearch(search)
-    }
-
+    const searches = createLatestRequest<SearchCollection>()
     const { destroy } = autocomplete<Item>({
         container: autocompleteEl,
         placeholder: inputPlaceholder,
@@ -222,9 +205,11 @@ export default function init({
         // Build the panel with the app's Preact: autocomplete-js otherwise creates its vnodes with its own Preact,
         // and `render` below would mount another Preact's vnodes.
         renderer: { createElement: h, Fragment, render },
-        render({ children, state }, root) {
+        render({ children, state, refresh }, root) {
+            const searchError = getSearchError(state)
             render(
                 <Fragment>
+                    {searchError && <SearchError message={searchError} onRetry={refresh} inline />}
                     {children}
                     {state.query && state.status === 'idle' && state.collections.length > 0 && (
                         <div className="aa-PanelFooter">
@@ -237,9 +222,7 @@ export default function init({
                 root
             )
         },
-        renderNoResults({ state }, root) {
-            const { error } = state.context
-
+        renderNoResults({ state, refresh }, root) {
             if (state.status === 'loading') {
                 return render(
                     <div className="aa-PanelLayout">
@@ -248,21 +231,6 @@ export default function init({
                                 <span className="visually-hidden">Chargement…</span>
                             </div>
                             <h2 className="mt-4 h5">Recherche en cours…</h2>
-                        </div>
-                    </div>,
-                    root
-                )
-            }
-
-            if (error) {
-                return render(
-                    <div className="aa-PanelLayout">
-                        <div className="d-flex flex-column justify-content-center align-items-center text-center p-4">
-                            <UXIcon icon={LucideTriangleAlertIcon} className="icon-3x text-danger" />
-                            <h2 className="mt-4 h5 text-danger">Erreur de recherche</h2>
-                            <p className="text-muted">
-                                Une erreur est survenue lors de la recherche. Veuillez réessayer dans quelques instants.
-                            </p>
                         </div>
                     </div>,
                     root
@@ -290,6 +258,11 @@ export default function init({
                 return
             }
 
+            const searchError = getSearchError(state)
+            if (searchError) {
+                return render(<SearchError message={searchError} onRetry={refresh} />, root)
+            }
+
             return render(
                 <div className="aa-PanelLayout">
                     <div className="d-flex flex-column justify-content-center align-items-center text-center p-4">
@@ -307,24 +280,35 @@ export default function init({
         },
         getSources({ query, setContext }) {
             if (!query) {
-                setContext({ error: null })
+                // The query cleared: the search still on its way is of no use
+                searches.abort()
+                setContext({ searchError: null })
 
                 return loadSuggestions().then((results) => toSources(results, true))
             }
 
-            return searchResults(query)
-                .then((response) => {
-                    setContext({ error: null })
-                    // Extract results from API Platform's 'member' array
-                    return toSources(response.member || [])
-                })
-                .catch((error) => {
-                    console.error('Search API error:', error)
-                    setContext({ error: true })
+            // A failure shows in the panel (SearchError), with no results. An aborted request (the search closed, the
+            // query cleared) is no failure
+            return searches
+                .run((signal) =>
+                    getJson<SearchCollection>(path('api_search', { _query: { city } }), {
+                        params: { q: query },
+                        headers: { Accept: 'application/ld+json' },
+                        signal,
+                    })
+                )
+                .then(
+                    (response) => {
+                        setContext({ searchError: null })
+                        // Extract results from API Platform's 'member' array
+                        return toSources(response.member || [])
+                    },
+                    (error: unknown) => {
+                        setContext({ searchError: isAbortError(error) ? null : getFailureMessage(error) })
 
-                    // Return empty array on error, error state is handled in renderNoResults
-                    return []
-                })
+                        return []
+                    }
+                )
         },
     })
 
@@ -369,8 +353,47 @@ export default function init({
                 hotkeys.unbind('ctrl+k,cmd+k')
             }
         },
-        teardown: destroy,
+        teardown() {
+            searches.abort()
+            destroy()
+        },
     }
+}
+
+/** Why the search request failed, as getSources() keeps it in the context: none when it did not */
+function getSearchError({ context }: { context: Record<string, unknown> }): string | null {
+    return typeof context.searchError === 'string' ? context.searchError : null
+}
+
+/**
+ * The search request failed: in place of the results when nothing else is listed, as a line above the other
+ * suggestions (the recent searches) with `inline`. "Réessayer" runs the search again.
+ */
+function SearchError({ message, onRetry, inline = false }: { message: string; onRetry: () => void; inline?: boolean }) {
+    if (inline) {
+        return (
+            <div className="alert alert-danger d-flex align-items-center gap-2 m-2 py-2" role="alert">
+                <UXIcon icon={LucideTriangleAlertIcon} className="icon flex-shrink-0" />
+                <span className="flex-grow-1">{message}</span>
+                <button type="button" className="btn btn-sm btn-outline-danger" onClick={onRetry}>
+                    Réessayer
+                </button>
+            </div>
+        )
+    }
+
+    return (
+        <div className="aa-PanelLayout">
+            <div className="d-flex flex-column justify-content-center align-items-center text-center p-4" role="alert">
+                <UXIcon icon={LucideTriangleAlertIcon} className="icon-3x text-danger" />
+                <h2 className="mt-4 h5 text-danger">La recherche n'a pas pu aboutir</h2>
+                <p className="text-muted">{message}</p>
+                <button type="button" className="btn btn-outline-danger" onClick={onRetry}>
+                    Réessayer
+                </button>
+            </div>
+        </div>
+    )
 }
 
 const CHIP_TYPES = ['tags', 'cities']

@@ -4,6 +4,7 @@
  */
 
 import type { App } from '@silarhi/app-js'
+import { HttpError } from '@silarhi/app-js/http'
 import { connectListener } from '@silarhi/app-js/testing'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import feedback from '@/js/listeners/feedback'
@@ -11,7 +12,7 @@ import { fake } from '@/js/test/fake'
 
 // The Node environment has no DOM: the request and Tabler's widgets are faked. The widgets are classes, which the
 // listener checks its instances against
-const { request, modal, alert, Modal, Alert, HttpError } = vi.hoisted(() => {
+const { request, modal, alert, Modal, Alert } = vi.hoisted(() => {
     class Modal {
         hide = () => {}
         static getOrCreateInstance = () => modal
@@ -23,30 +24,24 @@ const { request, modal, alert, Modal, Alert, HttpError } = vi.hoisted(() => {
     const modal = new Modal()
     const alert = new Alert()
 
-    class HttpError extends Error {
-        constructor(readonly body: unknown) {
-            super('HTTP 422')
-        }
-    }
-
     // What the request was sent with, and what it answers: a body, or an HttpError it fails with
     const request: { sent: { method: string; url: string; data: unknown } | null; outcome: unknown } = {
         sent: null,
         outcome: null,
     }
 
-    return { request, modal, alert, Modal, Alert, HttpError }
+    return { request, modal, alert, Modal, Alert }
 })
 
-vi.mock('@silarhi/app-js/http', () => ({
+vi.mock('@silarhi/app-js/http', async (importOriginal) => ({
+    ...(await importOriginal<typeof import('@silarhi/app-js/http')>()),
     sendJson: async (method: string, url: string, data: unknown) => {
         request.sent = { method, url, data }
-        if (request.outcome instanceof HttpError) {
+        if (request.outcome instanceof Error) {
             throw request.outcome
         }
         return request.outcome
     },
-    errorBody: (error: unknown) => (error instanceof HttpError ? error.body : undefined),
 }))
 
 vi.mock('@tabler/core', () => ({
@@ -142,7 +137,7 @@ describe('feedback listener', () => {
     })
 
     test('shows the violations of a rejected message and re-enables the button', async () => {
-        request.outcome = new HttpError({ violations: [{ message: 'A' }, { message: 'B' }] })
+        request.outcome = new HttpError(422, { violations: [{ message: 'A' }, { message: 'B' }] })
         const { submit, errorEl, submitBtn } = connect('Un message assez long')
 
         await submit()

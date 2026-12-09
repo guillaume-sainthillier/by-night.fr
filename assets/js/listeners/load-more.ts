@@ -1,5 +1,5 @@
 import { defineListener } from '@silarhi/app-js'
-import { getHtml } from '@silarhi/app-js/http'
+import { getFailureMessage, getHtml } from '@/js/utils/http'
 
 /**
  * Load the next page of results and insert it before the button, then mount
@@ -24,12 +24,15 @@ export default defineListener<HTMLElement>({
             try {
                 // Without an href, the current page is read again, as jQuery did for an empty URL
                 html = await getHtml(element.getAttribute('href') ?? '')
-            } catch {
+            } catch (error) {
                 // The spinner and the space after it
                 spinner.nextSibling?.remove()
                 spinner.remove()
                 element.removeAttribute('disabled')
-                app.get('toastManager').createToast('error', "La suite n'a pas pu être chargée, veuillez réessayer.")
+                app.get('toastManager').createToast(
+                    'error',
+                    `La suite n'a pas pu être chargée. ${getFailureMessage(error)}`
+                )
                 return
             }
             const currentContainer = document.createElement('div')

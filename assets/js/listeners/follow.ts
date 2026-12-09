@@ -1,6 +1,6 @@
 import { defineListener } from '@silarhi/app-js'
-import { sendJson } from '@silarhi/app-js/http'
 import { path } from '@/js/router'
+import { getFailureMessage, sendJson } from '@/js/utils/http'
 import { plural } from '@/js/utils/plural'
 
 /** The answer of PUT /api/publishers/{id}/follow and /api/places/{id}/follow */
@@ -29,12 +29,15 @@ export default defineListener<HTMLButtonElement>({
                 state = await sendJson<FollowResponse>('PUT', path(route, { id }), {
                     following: !button.classList.contains(ACTIVE_CLASS),
                 })
-            } catch {
+            } catch (error) {
                 button.disabled = false
-                app.get('toastManager').createToast('error', 'Une erreur est survenue, veuillez réessayer.')
+                app.get('toastManager').createToast(
+                    'error',
+                    `L'abonnement n'a pas pu être enregistré. ${getFailureMessage(error)}`
+                )
                 return
             }
-            // No answer of the API (a lapsed session led to the login page): the button stays disabled
+            // No answer of the API (a redirect to a page): the button stays disabled. A lapsed session fails above
             if (!state) {
                 return
             }

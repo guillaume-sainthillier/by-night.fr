@@ -14,6 +14,7 @@ export declare const routes: {
     "api_tags": Route;
     "app_search_index": Route;
     "app_send_verification_email": Route;
+    "app_login": Route;
     "app_event_edit_duplicates": Route<{ "publisher": string | number; "id": string | number }>;
     "app_comment_list": Route<{ "id": string | number; "page"?: string | number }>;
     "app_comment_reponse_list": Route<{ "id": string | number; "page"?: string | number }>;

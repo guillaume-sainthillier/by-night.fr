@@ -1,13 +1,13 @@
 import { defineListener } from '@silarhi/app-js'
-import { sendJson } from '@silarhi/app-js/http'
 import { path } from '@/js/router'
 import { confirmPublication } from '@/js/utils/duplicates'
+import { getFailureMessage, sendJson } from '@/js/utils/http'
 
 /**
  * Puts the event online (PATCH /api/events/{id}), returning whether it worked.
  */
 async function publish(id: string): Promise<boolean> {
-    // A lapsed session is redirected to the login page, whose HTML is no answer
+    // A page's HTML (a redirect) is no answer
     const state = await sendJson<{ draft: boolean }>('PATCH', path('api_event_update', { id }), { draft: false })
 
     return state?.draft === false
@@ -35,7 +35,17 @@ export default defineListener<HTMLButtonElement>({
                 return
             }
 
-            const published = await publish(id).catch(() => false)
+            let published: boolean
+            try {
+                published = await publish(id)
+            } catch (error) {
+                button.disabled = false
+                app.get('toastManager').createToast(
+                    'error',
+                    `L'événement n'a pas pu être publié. ${getFailureMessage(error)}`
+                )
+                return
+            }
             if (!published) {
                 button.disabled = false
                 app.get('toastManager').createToast('error', "L'événement n'a pas pu être publié, veuillez réessayer.")

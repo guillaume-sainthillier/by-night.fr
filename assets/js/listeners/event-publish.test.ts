@@ -12,7 +12,10 @@ import { confirmPublication } from '@/js/utils/duplicates'
 
 const { sendJson } = vi.hoisted(() => ({ sendJson: vi.fn() }))
 
-vi.mock('@silarhi/app-js/http', () => ({ sendJson }))
+vi.mock('@silarhi/app-js/http', async (importOriginal) => ({
+    ...(await importOriginal<typeof import('@silarhi/app-js/http')>()),
+    sendJson,
+}))
 vi.mock('@/js/utils/duplicates', () => ({ confirmPublication: vi.fn() }))
 
 const URL = '/api/events/42'
@@ -73,8 +76,8 @@ describe('event-publish listener', () => {
 
     test.each([
         ['a refusal', () => Promise.reject(new Error('Forbidden'))],
-        // The login page's HTML is no JSON answer
-        ['a lapsed session, redirected to the login page', () => Promise.resolve(null)],
+        // A page's HTML is no JSON answer
+        ["an answer that is not the API's", () => Promise.resolve(null)],
         ['a network failure', () => Promise.reject(new TypeError('Failed to fetch'))],
     ])('keeps the notice and lets the author retry after %s', async (_, response) => {
         sendJson.mockImplementation(response)

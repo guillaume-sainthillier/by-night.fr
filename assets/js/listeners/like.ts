@@ -1,6 +1,6 @@
 import { defineListener } from '@silarhi/app-js'
-import { sendJson } from '@silarhi/app-js/http'
 import { path } from '@/js/router'
+import { getFailureMessage, sendJson } from '@/js/utils/http'
 
 const options = {
     css_selector_like: '.btn-like-event',
@@ -33,12 +33,15 @@ export default defineListener<HTMLElement>({
                 msg = await sendJson<ParticipationResponse>('PUT', path('api_event_participation', { id: eventId }), {
                     going: !element.classList.contains(options.css_active_class),
                 })
-            } catch {
+            } catch (error) {
                 element.removeAttribute('disabled')
-                app.get('toastManager').createToast('error', 'Une erreur est survenue, veuillez réessayer.')
+                app.get('toastManager').createToast(
+                    'error',
+                    `Votre sortie n'a pas pu être enregistrée. ${getFailureMessage(error)}`
+                )
                 return
             }
-            // No answer of the API (a lapsed session led to the login page): the button stays disabled
+            // No answer of the API (a redirect to a page): the button stays disabled. A lapsed session fails above
             if (!msg) {
                 return
             }

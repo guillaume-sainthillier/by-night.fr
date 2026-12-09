@@ -260,3 +260,22 @@ body {
         color: rgba(var(--aa-primary-color-rgb), 1);
     }
 }
+
+// The theme resets every `.aa-Panel button` (border, background, padding), which outranks `.btn`: the Bootstrap buttons
+// of the panel (the "Réessayer" of a failed search) get their own back
+.aa-Panel .btn {
+    padding: var(--btn-padding-y) var(--btn-padding-x);
+    border: var(--btn-border-width) solid var(--btn-border-color);
+    background-color: var(--btn-bg);
+
+    &:hover,
+    &:focus-visible {
+        border-color: var(--btn-hover-border-color);
+        background-color: var(--btn-hover-bg);
+    }
+
+    &:active {
+        border-color: var(--btn-active-border-color);
+        background-color: var(--btn-active-bg);
+    }
+}

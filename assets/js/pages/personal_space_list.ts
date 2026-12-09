@@ -1,6 +1,6 @@
 import { type App, definePage } from '@silarhi/app-js'
-import { sendJson } from '@silarhi/app-js/http'
 import { path } from '@/js/router'
+import { getFailureMessage, sendJson } from '@/js/utils/http'
 
 /**
  * Switches of the list of events: each patches the event when it changes (PATCH /api/events/{id}), and is disabled
@@ -16,9 +16,12 @@ function bindSwitches(app: App, selector: string, body: (checkbox: HTMLInputElem
                     path('api_event_update', { id: checkbox.dataset.eventId ?? '' }),
                     body(checkbox)
                 )
-            } catch {
+            } catch (error) {
                 checkbox.checked = !checkbox.checked
-                app.get('toastManager').createToast('error', "La modification n'a pas pu être enregistrée.")
+                app.get('toastManager').createToast(
+                    'error',
+                    `La modification n'a pas pu être enregistrée. ${getFailureMessage(error)}`
+                )
             } finally {
                 checkbox.disabled = false
             }
