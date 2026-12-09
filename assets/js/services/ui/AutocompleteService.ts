@@ -1,6 +1,7 @@
 import { getJson } from '@silarhi/app-js/http'
 import autoComplete from '@tarekraafat/autocomplete.js'
 import { highlightMatch } from '@/js/utils/highlight'
+import { getFailureMessage } from '@/js/utils/http'
 
 /** A result of the API: the fields named by `labelField` and `valueField` among others */
 export type AutocompleteRecord = Record<string, unknown>
@@ -18,7 +19,8 @@ export interface AutocompleteOptions<T extends AutocompleteRecord> {
     highlight?: boolean
     noResults?: boolean
     noResultsText?: string
-    errorText?: string
+    /** The message of a failed request; by default, why it failed */
+    errorText?: string | null
     placeholder?: string | null
     onSelection?: ((selection: T) => void) | null
     onInput?: ((value: string) => void) | null
@@ -60,7 +62,7 @@ export function create<T extends AutocompleteRecord = AutocompleteRecord>({
     highlight = true,
     noResults = true,
     noResultsText = 'Aucun résultat',
-    errorText = 'Une erreur est survenue',
+    errorText = null,
     placeholder = null,
     onSelection = null,
     onInput = null,
@@ -83,18 +85,20 @@ export function create<T extends AutocompleteRecord = AutocompleteRecord>({
     // Disable browser autocomplete to avoid conflicts
     inputElement.setAttribute('autocomplete', 'off')
 
-    let fetchError: unknown = null
+    // The request that failed, with the text it searched: a later text without results says so, not that an earlier
+    // one failed
+    let failure: { query: string; error: unknown } | null = null
 
     const ac = new autoComplete<T>({
         selector: () => inputElement,
         wrapper,
         data: {
             src: async (query) => {
-                fetchError = null
+                failure = null
                 try {
                     return transformResponse(await getJson<unknown>(url(query), fetchOptions))
                 } catch (error) {
-                    fetchError = error
+                    failure = { query, error }
                     if (onError) {
                         onError(error)
                     }
@@ -111,9 +115,10 @@ export function create<T extends AutocompleteRecord = AutocompleteRecord>({
             element: (list, data) => {
                 if (data.results.length === 0) {
                     const message = document.createElement('li')
-                    if (fetchError) {
+                    if (failure && failure.query === data.query) {
                         message.className = 'no_result error'
-                        message.textContent = errorText
+                        message.setAttribute('role', 'alert')
+                        message.textContent = errorText ?? getFailureMessage(failure.error)
                     } else if (noResults) {
                         message.className = 'no_result'
                         message.textContent = noResultsText
