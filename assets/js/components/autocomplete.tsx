@@ -187,6 +187,25 @@ export default function init({
         return suggestions
     }
 
+    // A new search aborts the previous one, and a replaced search settles with the response of the search that
+    // replaced it: autocomplete-core's `finally` of a query sets the status back to idle and clears the stall timer it
+    // shares with every query, so a replaced search settling on its own would end the loading state of the newest one
+    let searchAbort: AbortController | null = null
+    let search: Promise<SearchCollection> | null = null
+    const settleSearch = (request: Promise<SearchCollection>): Promise<SearchCollection> =>
+        request.catch((error: unknown) => (search && request !== search ? settleSearch(search) : Promise.reject(error)))
+    const searchResults = (query: string): Promise<SearchCollection> => {
+        searchAbort?.abort()
+        searchAbort = new AbortController()
+        search = getJson<SearchCollection>(path('api_search', { _query: { city } }), {
+            params: { q: query },
+            headers: { Accept: 'application/ld+json' },
+            signal: searchAbort.signal,
+        })
+
+        return settleSearch(search)
+    }
+
     const { destroy } = autocomplete<Item>({
         container: autocompleteEl,
         placeholder: inputPlaceholder,
@@ -293,10 +312,7 @@ export default function init({
                 return loadSuggestions().then((results) => toSources(results, true))
             }
 
-            return getJson<SearchCollection>(path('api_search', { _query: { city } }), {
-                params: { q: query },
-                headers: { Accept: 'application/ld+json' },
-            })
+            return searchResults(query)
                 .then((response) => {
                     setContext({ error: null })
                     // Extract results from API Platform's 'member' array
