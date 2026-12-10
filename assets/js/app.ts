@@ -141,7 +141,7 @@ const app = new App({
         like,
         loadMore,
         // Submits the form of an OTP input (components/OtpInput.html.twig) once Tabler says its code is complete
-        autoSubmit({ selector: '[data-otp-autosubmit]', event: 'complete.bs.otpInput' }),
+        autoSubmit({ selector: '[data-otp-autosubmit]', submitOn: ['complete.bs.otpInput'] }),
         passwordMeter,
         // The show / hide button of components/PasswordInput.html.twig
         passwordToggle(),

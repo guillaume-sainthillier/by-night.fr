@@ -216,11 +216,11 @@ importers:
         specifier: ^11.20.0
         version: 11.23.0
       '@silarhi/app-js':
-        specifier: ^0.14.0
-        version: 0.14.0
+        specifier: ^1.0
+        version: 1.0.0
       '@silarhi/ux-icons-js':
-        specifier: ^0.5.0
-        version: 0.5.0(preact@11.3.0)
+        specifier: ^1.0
+        version: 1.0.0(preact@11.3.0)
       '@tabler/core':
         specifier: ^1.8.1
         version: 1.8.1(vanilla-calendar-pro@3.4.2)
@@ -1477,8 +1477,8 @@ packages:
     resolution: {integrity: sha512-47KlYa22h8H2SDfxW9oZj/pwa3/L1i53bZvZ2oYo1Zl8P7LxtWYJeMfV4JXduZw77aer4vZmOoYtnBnPFJCAuA==}
     engines: {node: '>=20.19.0 <22.0.0 || >=22.12.0 <23.0.0 || >=23.2.0'}
 
-  '@silarhi/app-js@0.14.0':
-    resolution: {integrity: sha512-Z9BsbtitQvHRQWmvU1SoBV6NYwwebAwwgM/6flVHLevhV10aW/YPXu0uQP9Eod2ySwZAoXK5KxDEyqhr4hdTFQ==}
+  '@silarhi/app-js@1.0.0':
+    resolution: {integrity: sha512-6vs36vSnw7SsuhCcrQ5uiv9K2vBerx7b8NsI8LS6zQFTz9YI32ENAJ109ldEnR2PsosfYw5YkJxSjnB5ZwYikQ==}
 
   '@silarhi/cap-bundle@file:vendor/silarhi/cap-bundle/assets':
     resolution: {directory: vendor/silarhi/cap-bundle/assets, type: directory}
@@ -1488,8 +1488,8 @@ packages:
       '@hotwired/stimulus':
         optional: true
 
-  '@silarhi/ux-icons-js@0.5.0':
-    resolution: {integrity: sha512-dIG9OyDY9wW2Zas4dXmw1ezv0vHtmqNQtHkc/ynPLkwkYNxR0dJ3WItPmG6BCzyrYYOKnWsdZR3uHqf5haMacQ==}
+  '@silarhi/ux-icons-js@1.0.0':
+    resolution: {integrity: sha512-5xwOoLujq2Jkw1lFfCbewv+TQ4DXwjFKzMrg/kVSs88p5Z2AFE/QPWUHembhNRuM6uoaJ/q56jPseWKMQAZ4Fg==}
     peerDependencies:
       preact: ^10.0 || ^11.0
       react: ^18.0 || ^19.0
@@ -3501,13 +3501,13 @@ snapshots:
       '@sentry/browser-utils': 11.23.0
       '@sentry/core': 11.23.0
 
-  '@silarhi/app-js@0.14.0': {}
+  '@silarhi/app-js@1.0.0': {}
 
   '@silarhi/cap-bundle@file:vendor/silarhi/cap-bundle/assets(@hotwired/stimulus@3.2.2)':
     optionalDependencies:
       '@hotwired/stimulus': 3.2.2
 
-  '@silarhi/ux-icons-js@0.5.0(preact@11.3.0)':
+  '@silarhi/ux-icons-js@1.0.0(preact@11.3.0)':
     optionalDependencies:
       preact: 11.3.0
 
