@@ -10,65 +10,65 @@ framework:
             policy: 'fixed_window'
             limit: 5
             interval: '1 minute'
-            cache_pool: 'cache.rate_limiter'
+            cache_pool: 'app.rate_limiter'
         # The MCP server's requests per IP address (App\EventListener\McpRateLimitListener): an assistant asks a few
         # times a conversation, a scraper far more
         mcp:
             policy: 'sliding_window'
             limit: 60
             interval: '1 minute'
-            cache_pool: 'cache.rate_limiter'
+            cache_pool: 'app.rate_limiter'
         # Content removal requests per IP address (App\Api\Processor\ContentRemovalRequestProcessor):
         # each e-mails the moderators. Production receives a few a month
         content_removal_request:
             policy: 'sliding_window'
             limit: 10
             interval: '1 hour'
-            cache_pool: 'cache.rate_limiter'
+            cache_pool: 'app.rate_limiter'
         # Each code submitted while turning on the authenticator app (App\Controller\User\SecurityController): per
         # member, counted before the code is checked
         two_factor_totp_verification:
             policy: 'token_bucket'
             limit: 5
             rate: { interval: '15 minutes', amount: 5 }
-            cache_pool: 'cache.rate_limiter'
+            cache_pool: 'app.rate_limiter'
         # The second factor of a login (App\Security\TwoFactor\TwoFactorThrottlingListener): only failures count, per
         # member whatever the IP, and per IP
         two_factor_check_user:
             policy: 'sliding_window'
             limit: 5
             interval: '15 minutes'
-            cache_pool: 'cache.rate_limiter'
+            cache_pool: 'app.rate_limiter'
         two_factor_check_ip:
             policy: 'sliding_window'
             limit: 20
             interval: '15 minutes'
-            cache_pool: 'cache.rate_limiter'
+            cache_pool: 'app.rate_limiter'
         # Each recovery link e-mails the member (App\Controller\TwoFactorRecoveryController): per member and per IP
         two_factor_recovery_user:
             policy: 'sliding_window'
             limit: 3
             interval: '1 hour'
-            cache_pool: 'cache.rate_limiter'
+            cache_pool: 'app.rate_limiter'
         two_factor_recovery_ip:
             policy: 'sliding_window'
             limit: 10
             interval: '1 hour'
-            cache_pool: 'cache.rate_limiter'
+            cache_pool: 'app.rate_limiter'
         messenger_parser:
             policy: 'token_bucket'
             limit: '%env(int:MESSENGER_PARSER_RATE_LIMIT)%'
             rate:
                 interval: '1 second'
                 amount: '%env(int:MESSENGER_PARSER_RATE_LIMIT)%'
-            cache_pool: 'cache.rate_limiter'
+            cache_pool: 'app.rate_limiter'
         messenger_elastica:
             policy: 'token_bucket'
             limit: '%env(int:MESSENGER_ELASTICA_RATE_LIMIT)%'
             rate:
                 interval: '1 second'
                 amount: '%env(int:MESSENGER_ELASTICA_RATE_LIMIT)%'
-            cache_pool: 'cache.rate_limiter'
+            cache_pool: 'app.rate_limiter'
         # Cloudflare purge API quotas, applied to the "cloudflare.client" (tags, prefixes) and "cloudflare_files.client"
         # (URLs) scoped HTTP clients (see http_client.yaml). Cloudflare enforces them per account (shared by the zones
         # of the same plan) and each purge type has its own (https://developers.cloudflare.com/cache/how-to/purge-cache/).
@@ -84,7 +84,7 @@ framework:
             rate:
                 interval: '12 seconds'
                 amount: 1
-            cache_pool: 'cache.rate_limiter'
+            cache_pool: 'app.rate_limiter'
         # Single-file (URL) purges: 800 URLs/s on the Free plan (1,500 Pro and Business, 3,000 Enterprise), a moving
         # average, i.e. 8 requests of 100 URLs a second. Before they had this bucket, they spent the tag tokens above.
         cloudflare_purge_files:
@@ -93,7 +93,7 @@ framework:
             rate:
                 interval: '1 second'
                 amount: 8
-            cache_pool: 'cache.rate_limiter'
+            cache_pool: 'app.rate_limiter'
         # DATAtourisme API quotas (https://api.datatourisme.fr/v1/docs): 20-30 concurrent
         # requests, ~10 req/s sustained, 1000 req/hour. One token bucket covers all three:
         # the bucket size caps the burst (and our sequential pagination never has more
@@ -106,7 +106,7 @@ framework:
             rate:
                 interval: '18 seconds'
                 amount: 5
-            cache_pool: 'cache.rate_limiter'
+            cache_pool: 'app.rate_limiter'
         # Sowprog API v2 quotas (https://app.sowprog.com/docs/api/v2), per IP address: 10 req/s,
         # 100 req/min, 500 req/hour. The hourly one binds: 5 tokens every 36 s is exactly
         # 500/hour, and a bucket of 10 stays under the other two. A full import is a few pages
@@ -117,7 +117,7 @@ framework:
             rate:
                 interval: '36 seconds'
                 amount: 5
-            cache_pool: 'cache.rate_limiter'
+            cache_pool: 'app.rate_limiter'
 
 when@test:
     framework:
