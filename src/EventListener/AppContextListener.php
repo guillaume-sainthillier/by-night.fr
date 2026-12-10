@@ -18,7 +18,6 @@ use App\Entity\Country;
 use App\Exception\CityMovedException;
 use ReflectionClass;
 use RuntimeException;
-use Symfony\Bundle\FrameworkBundle\Controller\RedirectController;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Event\ExceptionEvent;
@@ -27,6 +26,7 @@ use Symfony\Component\HttpKernel\Exception\GoneHttpException;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\HttpKernel\KernelEvents;
+use Symfony\Component\Routing\Controller\RedirectController;
 
 /**
  * Populates AppContext with the location of the URL parameter; the pages without one take the member's city (AppContext).
