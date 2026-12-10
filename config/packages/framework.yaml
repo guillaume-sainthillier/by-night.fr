@@ -39,6 +39,13 @@ framework:
         # A page we deleted (410): known, nothing to fix, unlike the 404s of broken links Sentry is there for
         Symfony\Component\HttpKernel\Exception\GoneHttpException:
             log_level: info
+        # Symfony 8.2 logs the client errors as warnings: the 404s, 405s and 400s stay errors, for Sentry
+        Symfony\Component\HttpKernel\Exception\NotFoundHttpException:
+            log_level: error
+        Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException:
+            log_level: error
+        Symfony\Component\HttpKernel\Exception\BadRequestHttpException:
+            log_level: error
 
 when@test:
     framework:
