@@ -159,8 +159,8 @@ final class EventControllerTest extends AppWebTestCase
         // What a form posted from another site would send
         $client->request('POST', self::organizerPath($event->getUser(), 'evenements/' . $eventId), ['_method' => 'DELETE']);
 
-        // A token refused is an authentication failure (#[IsCsrfTokenValid]): back to the login
-        self::assertResponseRedirects('/login');
+        // Symfony 8.2 answers a failed #[IsCsrfTokenValid] with a 403, no longer with the login page
+        self::assertResponseStatusCodeSame(403);
         self::assertSame(1, EventFactory::count(['id' => $eventId]));
     }
 

@@ -67,8 +67,9 @@ final class TwoFactorRecoveryControllerTest extends AppWebTestCase
         WebauthnKeyFactory::assert()->empty();
         // The sessions opened before, in any browser, are logged out
         self::assertNotNull($user->getSessionsRevokedAt());
-        self::assertEmailCount(1);
-        self::assertEmailHeaderSame(self::getMailerMessage(), 'Subject', 'La double authentification de votre compte est désactivée - By Night');
+        // The recovery link, then the notice: the count covers every request of the client
+        self::assertEmailCount(2);
+        self::assertEmailHeaderSame(self::getMailerMessage(1), 'Subject', 'La double authentification de votre compte est désactivée - By Night');
 
         // The password is enough again
         $this->logInWithPassword();
