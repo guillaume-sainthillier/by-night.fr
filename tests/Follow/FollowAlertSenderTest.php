@@ -25,6 +25,7 @@ use App\Follow\FollowAlertUnsubscribeUrl;
 use App\Tests\AppKernelTestCase;
 use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\RequiresPhpExtension;
+use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use Symfony\Component\Mime\Email;
 
 use function Zenstruck\Foundry\Persistence\refresh;
@@ -36,11 +37,15 @@ use function Zenstruck\Foundry\Persistence\save;
 #[RequiresPhpExtension('mjml')]
 final class FollowAlertSenderTest extends AppKernelTestCase
 {
+    use ClockSensitiveTrait;
+
     private DateTimeImmutable $now;
 
     protected function setUp(): void
     {
         parent::setUp();
+        // The unsubscribe link expires a year after it is signed: the test signs it again, at the same second
+        self::mockTime();
         $this->now = new DateTimeImmutable('today 18:00');
     }
 
