@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "58dbaa21708da719ed60361f863bf260",
+    "content-hash": "3e6b06c613d301267580a95b8cd21fb7",
     "packages": [
         {
             "name": "api-platform/core",
@@ -17952,16 +17952,16 @@
         },
         {
             "name": "phpstan/phpstan-doctrine",
-            "version": "2.1.4",
+            "version": "2.1.5",
             "source": {
                 "type": "git",
                 "url": "https://github.com/phpstan/phpstan-doctrine.git",
-                "reference": "c4c6c9eacb515af241ada0552fc564428bded5ea"
+                "reference": "59d80f873646fb02aa100c63c7f178a9f3f98693"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/phpstan/phpstan-doctrine/zipball/c4c6c9eacb515af241ada0552fc564428bded5ea",
-                "reference": "c4c6c9eacb515af241ada0552fc564428bded5ea",
+                "url": "https://api.github.com/repos/phpstan/phpstan-doctrine/zipball/59d80f873646fb02aa100c63c7f178a9f3f98693",
+                "reference": "59d80f873646fb02aa100c63c7f178a9f3f98693",
                 "shasum": ""
             },
             "require": {
@@ -18023,10 +18023,10 @@
             ],
             "support": {
                 "issues": "https://github.com/phpstan/phpstan-doctrine/issues",
-                "source": "https://github.com/phpstan/phpstan-doctrine/tree/2.1.4"
+                "source": "https://github.com/phpstan/phpstan-doctrine/tree/2.1.5"
             },
-            "time": "2026-12-03T17:06:01+00:00",
-            "published-time": "2026-12-03T17:07:19+00:00"
+            "time": "2026-12-07T13:34:26+00:00",
+            "published-time": "2026-12-07T13:36:55+00:00"
         },
         {
             "name": "phpstan/phpstan-strict-rules",
