@@ -316,7 +316,9 @@ final class EventControllerTest extends AppWebTestCase
 
     public function testTryingTheIdOfADraftGivesNothingAway(): void
     {
-        $client = self::createClient();
+        // The page visitors get: since Symfony 8.2, the debug error page shows the context of the logs, the INSERT of
+        // the event and its slug among them
+        $client = self::createClient(['debug' => false]);
         $event = $this->createEvent(draft: true);
 
         $client->request('GET', \sprintf('/toulouse/soiree/x--%d', $event->getId()));

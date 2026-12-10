@@ -12,6 +12,7 @@ namespace App\Tests\Controller\User;
 
 use App\Entity\User;
 use App\Factory\UserFactory;
+use App\Security\UnsubscribeLink;
 use App\Tests\AppWebTestCase;
 use Symfony\Component\HttpFoundation\UriSigner;
 
@@ -71,6 +72,6 @@ final class OutingAlertsControllerTest extends AppWebTestCase
         /** @var UriSigner $signer */
         $signer = self::getContainer()->get(UriSigner::class);
 
-        return $signer->sign('https://by-night.test/alertes-sorties/' . $member->getId() . '/desabonnement');
+        return $signer->sign('https://by-night.test/alertes-sorties/' . $member->getId() . '/desabonnement', UnsubscribeLink::expiration());
     }
 }

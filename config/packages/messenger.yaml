@@ -1,91 +1,90 @@
-framework:
-    messenger:
-        # Uncomment this (and the failed transport below) to send failed messages to this transport for later handling.
-        failure_transport: failed
+# yaml-language-server: $schema=../schema.json
+messenger:
+    # Uncomment this (and the failed transport below) to send failed messages to this transport for later handling.
+    failure_transport: failed
 
-        # https://symfony.com/doc/current/messenger.html#transport-configuration
-        transports:
-            failed: '%env(MESSENGER_FAILED_TRANSPORT_DSN)%'
-            failed-event:
-                dsn: '%env(MESSENGER_FAILED_EVENT_TRANSPORT_DSN)%'
-            parser:
-                dsn: '%env(MESSENGER_PARSER_TRANSPORT_DSN)%'
-                failure_transport: failed-event
-                # Cap throughput so a big import does not saturate CPU (see rate_limiter.yaml).
-                rate_limiter: messenger_parser
-                retry_strategy:
-                    max_retries: 0
-            async:
-                dsn: '%env(MESSENGER_ASYNC_TRANSPORT_DSN)%'
-                retry_strategy:
-                    max_retries: 10
-                    delay: 10000
-            # Cloudflare purges, apart from the rest: the "cloudflare.client" throttle (rate_limiter.yaml) holds
-            # their worker up to 12 s per request, which held the Elasticsearch updates queued behind them on
-            # "async" for hours after a big import.
-            cdn:
-                dsn: '%env(MESSENGER_CDN_TRANSPORT_DSN)%'
-                retry_strategy:
-                    max_retries: 10
-                    delay: 10000
-            # The members' imports and exports: a 1000-row check or import holds its worker a minute or two, which
-            # the Elasticsearch updates queued on "async" should not wait for. Not retried: a job that failed says so
-            # on its page (CheckFailed, Failed), and a stuck one is failed by app:transfers:cleanup.
-            transfers:
-                dsn: '%env(MESSENGER_TRANSFERS_TRANSPORT_DSN)%'
-                retry_strategy:
-                    max_retries: 0
-            image:
-                dsn: '%env(MESSENGER_IMAGE_TRANSPORT_DSN)%'
-                retry_strategy:
-                    max_retries: 3
-                    delay: 10000
-            elastica:
-                dsn: '%env(MESSENGER_ELASTICA_TRANSPORT_DSN)%'
-                # Cap throughput so reindex bursts do not saturate CPU (see rate_limiter.yaml).
-                rate_limiter: messenger_elastica
-                # A restart of Elasticsearch takes a minute or two: the default retries (1, 2 then 4 s) give up on the
-                # pages of a populate long before, into the failed transport. 10 s, 30 s, 90 s, 4.5 then 13.5 min.
-                retry_strategy:
-                    max_retries: 5
-                    delay: 10000
-                    multiplier: 3
-            sync: 'sync://'
+    # https://symfony.com/doc/current/messenger.html#transport-configuration
+    transports:
+        failed: '%env(MESSENGER_FAILED_TRANSPORT_DSN)%'
+        failed-event:
+            dsn: '%env(MESSENGER_FAILED_EVENT_TRANSPORT_DSN)%'
+        parser:
+            dsn: '%env(MESSENGER_PARSER_TRANSPORT_DSN)%'
+            failure_transport: failed-event
+            # Cap throughput so a big import does not saturate CPU (see rate_limiter.yaml).
+            rate_limiter: messenger_parser
+            retry_strategy:
+                max_retries: 0
+        async:
+            dsn: '%env(MESSENGER_ASYNC_TRANSPORT_DSN)%'
+            retry_strategy:
+                max_retries: 10
+                delay: 10000
+        # Cloudflare purges, apart from the rest: the "cloudflare.client" throttle (rate_limiter.yaml) holds
+        # their worker up to 12 s per request, which held the Elasticsearch updates queued behind them on
+        # "async" for hours after a big import.
+        cdn:
+            dsn: '%env(MESSENGER_CDN_TRANSPORT_DSN)%'
+            retry_strategy:
+                max_retries: 10
+                delay: 10000
+        # The members' imports and exports: a 1000-row check or import holds its worker a minute or two, which
+        # the Elasticsearch updates queued on "async" should not wait for. Not retried: a job that failed says so
+        # on its page (CheckFailed, Failed), and a stuck one is failed by app:transfers:cleanup.
+        transfers:
+            dsn: '%env(MESSENGER_TRANSFERS_TRANSPORT_DSN)%'
+            retry_strategy:
+                max_retries: 0
+        image:
+            dsn: '%env(MESSENGER_IMAGE_TRANSPORT_DSN)%'
+            retry_strategy:
+                max_retries: 3
+                delay: 10000
+        elastica:
+            dsn: '%env(MESSENGER_ELASTICA_TRANSPORT_DSN)%'
+            # Cap throughput so reindex bursts do not saturate CPU (see rate_limiter.yaml).
+            rate_limiter: messenger_elastica
+            # A restart of Elasticsearch takes a minute or two: the default retries (1, 2 then 4 s) give up on the
+            # pages of a populate long before, into the failed transport. 10 s, 30 s, 90 s, 4.5 then 13.5 min.
+            retry_strategy:
+                max_retries: 5
+                delay: 10000
+                multiplier: 3
+        sync: 'sync://'
 
-        routing:
-            # Route your messages to the transports
-            App\Dto\EventDto: parser
-            App\Message\RemoveSourceEvents: parser
-            App\Message\PurgeCdnCacheUrl: cdn
-            App\Message\PurgeCdnCacheTags: cdn
-            App\Message\PurgeCdnCachePrefix: cdn
-            App\Message\RemoveImageThumbnails: async
-            App\Message\RecountUpcomingEvents: async
-            App\Message\DownloadEventImages: image
-            App\Message\CheckEventImport: transfers
-            App\Message\RunEventImport: transfers
-            App\Message\RunEventExport: transfers
-            # A search and an e-mail per member who asked for it, once a week: a fraction of a second each on the async worker
-            App\Message\SendWeekendDigest: async
-            App\Message\SendFollowAlert: async
-            FOS\ElasticaBundle\Message\AsyncPersistPage: elastica
-            App\Elasticsearch\Message\RefreshElasticaIndex: elastica
-            App\Elasticsearch\Message\InsertManyDocuments: async
-            App\Elasticsearch\Message\ReplaceManyDocuments: async
-            App\Elasticsearch\Message\DeleteManyDocumentsByIdentifiers: async
-            App\Elasticsearch\Message\RefreshEventDocuments: async
+    routing:
+        # Route your messages to the transports
+        App\Dto\EventDto: parser
+        App\Message\RemoveSourceEvents: parser
+        App\Message\PurgeCdnCacheUrl: cdn
+        App\Message\PurgeCdnCacheTags: cdn
+        App\Message\PurgeCdnCachePrefix: cdn
+        App\Message\RemoveImageThumbnails: async
+        App\Message\RecountUpcomingEvents: async
+        App\Message\DownloadEventImages: image
+        App\Message\CheckEventImport: transfers
+        App\Message\RunEventImport: transfers
+        App\Message\RunEventExport: transfers
+        # A search and an e-mail per member who asked for it, once a week: a fraction of a second each on the async worker
+        App\Message\SendWeekendDigest: async
+        App\Message\SendFollowAlert: async
+        FOS\ElasticaBundle\Message\AsyncPersistPage: elastica
+        App\Elasticsearch\Message\RefreshElasticaIndex: elastica
+        App\Elasticsearch\Message\InsertManyDocuments: async
+        App\Elasticsearch\Message\ReplaceManyDocuments: async
+        App\Elasticsearch\Message\DeleteManyDocumentsByIdentifiers: async
+        App\Elasticsearch\Message\RefreshEventDocuments: async
 
 when@test:
-    framework:
-        messenger:
-            #            # replace with your transport name here (e.g., my_transport: 'in-memory://')
-            #            # For more Messenger testing tools, see https://github.com/zenstruck/messenger-test
-            transports:
-                async: 'in-memory://'
-                cdn: 'in-memory://'
-                elastica: 'in-memory://'
-                image: 'in-memory://'
-                failed: 'in-memory://'
-                failed-event: 'in-memory://'
-                parser: 'in-memory://'
-                transfers: 'in-memory://'
+    messenger:
+        #            # replace with your transport name here (e.g., my_transport: 'in-memory://')
+        #            # For more Messenger testing tools, see https://github.com/zenstruck/messenger-test
+        transports:
+            async: 'in-memory://'
+            cdn: 'in-memory://'
+            elastica: 'in-memory://'
+            image: 'in-memory://'
+            failed: 'in-memory://'
+            failed-event: 'in-memory://'
+            parser: 'in-memory://'
+            transfers: 'in-memory://'

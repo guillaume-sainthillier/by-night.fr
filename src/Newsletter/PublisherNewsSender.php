@@ -17,6 +17,7 @@ use App\Enum\PublisherNewsEdition;
 use App\Manager\MailerManager;
 use App\Repository\PublisherRepository;
 use App\Repository\UserRepository;
+use App\Security\UnsubscribeLink;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Generator;
@@ -98,7 +99,7 @@ final readonly class PublisherNewsSender
     }
 
     /**
-     * Signed, so that it needs no login, and never expires: an old e-mail still unsubscribes.
+     * Signed, so that it needs no login, and valid for a year (UnsubscribeLink): an old e-mail still unsubscribes.
      */
     public function getUnsubscribeUrl(User $user): string
     {
@@ -106,6 +107,6 @@ final readonly class PublisherNewsSender
             'app_publisher_news_unsubscribe',
             ['id' => $user->getId()],
             UrlGeneratorInterface::ABSOLUTE_URL,
-        ));
+        ), UnsubscribeLink::expiration());
     }
 }

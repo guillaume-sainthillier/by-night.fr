@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=../schema.json
+# Enable stateless CSRF protection for logins/logouts, impersonation and the second factor
+framework:
+    csrf_protection:
+        stateless_token_ids:
+            - authenticate
+            - two_factor
+            - logout
+            - switch_user

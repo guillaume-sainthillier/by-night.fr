@@ -33,5 +33,4 @@ scheb_two_factor:
 
 when@dev:
     scheb_two_factor:
-        ip_whitelist:
-            - !php/const Symfony\Component\HttpFoundation\IpUtils::PRIVATE_SUBNETS
+        ip_whitelist: !php/const Symfony\Component\HttpFoundation\IpUtils::PRIVATE_SUBNETS

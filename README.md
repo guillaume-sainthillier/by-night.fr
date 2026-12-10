@@ -11,7 +11,7 @@ https://by-night.fr
 ## Stack technique
 
 - PHP 8.5 (FrankenPHP)
-- Symfony 8.1
+- Symfony 8.2
 - MySQL 8.0
 - Elasticsearch 9
 - Cloudflare (CDN, cache HTTP)

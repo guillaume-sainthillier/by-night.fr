@@ -1,3 +1,4 @@
+# yaml-language-server: $schema=../schema.json
 # Reprise works with zero configuration. Every option below is shown at its
 # default value; uncomment the block and tweak what you need.
 # See https://github.com/symfony/reprise/blob/main/doc/index.rst#configuration
@@ -8,7 +9,7 @@
 # Throw when entrypoints.json or a requested entry is missing, instead of rendering nothing.
 # strict_mode: true
 
-# A framework.assets package name used to resolve entry URLs. null uses the default package.
+# An asset package name used to resolve entry URLs. null uses the default package.
 # asset_package: null
 
 # crossorigin attribute set alongside SRI integrity: false, 'anonymous' or 'use-credentials'.
@@ -21,9 +22,8 @@
 # script_attributes: []
 # link_attributes: []
 
-framework:
-    assets:
-        json_manifest_path: '%kernel.project_dir%/public/build/manifest.json'
+asset:
+    json_manifest_path: '%kernel.project_dir%/public/build/manifest.json'
 
 when@prod:
     reprise:

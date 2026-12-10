@@ -1,3 +1,4 @@
+# yaml-language-server: $schema=../schema.json
 ux_router:
     # Committed (index.js, index.d.ts), so the frontend builds and type-checks without PHP (CI, Docker), as the icons.
     # Dumped again on every cache rebuild, or with `bin/console ux:router:warm-cache`: commit the changes after exposing

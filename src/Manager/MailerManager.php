@@ -24,6 +24,7 @@ use App\Outing\OutingChange;
 use App\Outing\OutingChangeWording;
 use App\Outing\OutingState;
 use App\Search\DateRange;
+use App\Security\UnsubscribeLink;
 use App\Utils\Utm;
 use DateTimeImmutable;
 use LogicException;
@@ -146,7 +147,7 @@ final readonly class MailerManager
         $user = $outing->getUser() ?? throw new LogicException('The outing has no member.');
         $event = $outing->getEvent() ?? throw new LogicException('The outing has no event.');
         $now = OutingState::fromEvent($event);
-        $unsubscribeUrl = $this->uriSigner->sign($this->generateUrl('app_outing_alerts_unsubscribe', ['id' => $user->getId()]));
+        $unsubscribeUrl = $this->uriSigner->sign($this->generateUrl('app_outing_alerts_unsubscribe', ['id' => $user->getId()]), UnsubscribeLink::expiration());
 
         $email = $this->createEmail('email/outing-changed')
             ->to((string) $user->getEmail())

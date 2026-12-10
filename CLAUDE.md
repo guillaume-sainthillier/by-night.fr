@@ -8,7 +8,7 @@ By Night is an event management platform for France (https://by-night.fr). It ag
 
 ## Tech Stack
 
-- **Backend**: PHP 8.5, Symfony 8.1
+- **Backend**: PHP 8.5, Symfony 8.2
 - **Database**: MySQL 8.0 with Doctrine ORM
 - **Search**: Elasticsearch 9 with FOSElasticaBundle
 - **Caching**: Redis (application cache), HTTP cache headers + Cloudflare CDN
