@@ -1,4 +1,5 @@
 import { definePage } from '@silarhi/app-js'
+import { apiCities } from '@/js/api/generated'
 import { path } from '@/js/router'
 import { create as createAutocomplete } from '@/js/services/ui/AutocompleteService'
 
@@ -31,7 +32,7 @@ export default definePage(() => {
 
         createAutocomplete({
             element: field,
-            url: (q) => path('api_cities', { _query: { q } }),
+            search: (q) => apiCities({ q }),
             valueInput: cityValue,
             throttle: 0,
             // No submit on selection: the "Quand ?" chips come after the city

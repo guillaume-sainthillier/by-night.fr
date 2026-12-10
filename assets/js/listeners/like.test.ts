@@ -11,7 +11,7 @@ import { fake } from '@/js/test/fake'
 
 // The Node environment has no DOM: the button is a stand-in recording its click handler, and the request answers
 // with the response the test sets
-const { state, sendJson } = vi.hoisted(() => {
+const { state, apiEventParticipation } = vi.hoisted(() => {
     interface Response {
         going: boolean
         participations: number
@@ -21,21 +21,18 @@ const { state, sendJson } = vi.hoisted(() => {
         requests: [],
         response: { going: true, participations: 1 },
     }
-    const sendJson = async (_method: string, url: string, data: unknown) => {
-        state.urls.push(url)
-        state.requests.push(data)
+    const apiEventParticipation = async (id: string, body: unknown) => {
+        state.urls.push(`/api/events/${id}/participation`)
+        state.requests.push(body)
         if (state.response instanceof Error) {
             throw state.response
         }
         return state.response
     }
-    return { state, sendJson }
+    return { state, apiEventParticipation }
 })
 
-vi.mock('@silarhi/app-js/http', async (importOriginal) => ({
-    ...(await importOriginal<typeof import('@silarhi/app-js/http')>()),
-    sendJson,
-}))
+vi.mock('@/js/api/generated', () => ({ apiEventParticipation }))
 
 const connect = ({ intent, active = false }: { intent?: string; active?: boolean } = {}) => {
     const classes = new Set(active ? ['btn-primary'] : [])

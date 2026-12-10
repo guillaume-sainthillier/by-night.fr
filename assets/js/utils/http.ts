@@ -36,10 +36,6 @@ export function getHtml(...args: Parameters<typeof http.getHtml>): Promise<strin
     return watchLogin(http.getHtml(...args))
 }
 
-export function getJson<T>(...args: Parameters<typeof http.getJson>): Promise<T> {
-    return watchLogin(http.getJson<T>(...args))
-}
-
 export function sendJson<T = unknown>(...args: Parameters<typeof http.sendJson>): Promise<T | null> {
     return watchLogin(http.sendJson<T>(...args))
 }

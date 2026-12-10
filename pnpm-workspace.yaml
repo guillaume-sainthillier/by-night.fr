@@ -2,6 +2,8 @@
 allowBuilds:
     # Ships prebuilt binaries; its install script is only a build-from-source fallback
     '@parcel/watcher': false
+    # orval's: ships its binary as an optional dependency per platform; its install script only checks it
+    esbuild: false
 
 # Our own packages, installed as soon as they are released: pnpm holds back any version younger than a day, even
 # with --frozen-lockfile (CI, the Docker build)

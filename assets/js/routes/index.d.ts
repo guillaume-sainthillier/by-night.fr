@@ -2,16 +2,6 @@
 import type { Route } from '@symfony/ux-router';
 
 export declare const routes: {
-    "api_cities": Route;
-    "api_event_update": Route<{ "id": string | number }>;
-    "api_event_participation": Route<{ "id": string | number }>;
-    "api_event_removal_request": Route<{ "id": string | number }>;
-    "api_publisher_follow": Route<{ "id": string | number }>;
-    "api_place_follow": Route<{ "id": string | number }>;
-    "api_search": Route;
-    "api_search_suggestions": Route;
-    "api_users_autocomplete": Route;
-    "api_tags": Route;
     "app_search_index": Route;
     "app_send_verification_email": Route;
     "app_login": Route;

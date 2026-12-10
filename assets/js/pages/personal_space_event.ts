@@ -3,12 +3,12 @@ import { definePage } from '@silarhi/app-js'
 import { FormDefinition, type FormView, formView } from '@silarhi/app-js/form'
 import TomSelect from 'tom-select'
 import type { TomLoadCallback, TomOption } from 'tom-select/dist/esm/types/core.js'
+import { apiTags } from '@/js/api/generated'
 import type { EventForm } from '@/js/forms/EventForm'
 import initEventDateMode from '@/js/listeners/event-date-mode'
 import initEventScheduler from '@/js/listeners/event-scheduler'
 import initTimesheetHoursSync from '@/js/listeners/timesheet-hours-sync'
 import initTimesheetRows from '@/js/listeners/timesheet-rows'
-import { path } from '@/js/router'
 import { create as createDatepicker } from '@/js/services/ui/DatepickerService'
 import { create as createTags } from '@/js/services/ui/TagsService'
 import { create as createTimepicker } from '@/js/services/ui/TimepickerService'
@@ -38,7 +38,7 @@ function initThemes(element: HTMLInputElement | null) {
 
     createTags({
         element,
-        url: (q) => path('api_tags', { _query: { q } }),
+        search: (q) => apiTags({ q }),
         allowNew: element.dataset.tagsAllowNew === 'true',
         maxItems: parseInt(element.dataset.tagsMaxItems ?? '', 10) || null,
         separator: element.dataset.tagsSeparator || ',',

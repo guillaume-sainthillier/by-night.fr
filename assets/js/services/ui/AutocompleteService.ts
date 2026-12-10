@@ -1,14 +1,14 @@
 import autoComplete from '@tarekraafat/autocomplete.js'
 import { highlightMatch } from '@/js/utils/highlight'
-import { getFailureMessage, getJson } from '@/js/utils/http'
+import { getFailureMessage } from '@/js/utils/http'
 
 /** A result of the API: the fields named by `labelField` and `valueField` among others */
 export type AutocompleteRecord = Record<string, unknown>
 
 export interface AutocompleteOptions<T extends AutocompleteRecord> {
     element: string | HTMLInputElement
-    /** The URL of the results of the text typed */
-    url: (query: string) => string
+    /** The results of the text typed (a request of the API client); a rejection shows `errorText` */
+    search: (query: string) => Promise<T[]>
     valueField?: string
     labelField?: string
     valueInput?: string | HTMLInputElement | null
@@ -27,8 +27,6 @@ export interface AutocompleteOptions<T extends AutocompleteRecord> {
     /** Wraps the input in a div of its own (the library's default); false leaves it in place */
     wrapper?: boolean | null
     inModal?: boolean
-    transformResponse?: (data: unknown) => T[]
-    fetchOptions?: RequestInit
 }
 
 export interface Autocomplete {
@@ -43,15 +41,9 @@ function resolveElement(element: string | HTMLInputElement): HTMLInputElement | 
     return element
 }
 
-// An API Platform collection (JSON-LD, older "hydra:" prefix or not), else the list itself
-function members<T>(data: unknown): T[] {
-    const collection = data as { 'hydra:member'?: T[]; member?: T[] }
-    return collection['hydra:member'] || collection.member || (data as T[])
-}
-
 export function create<T extends AutocompleteRecord = AutocompleteRecord>({
     element,
-    url,
+    search,
     valueField = 'slug',
     labelField = 'name',
     valueInput = null,
@@ -68,8 +60,6 @@ export function create<T extends AutocompleteRecord = AutocompleteRecord>({
     onError = null,
     wrapper = null,
     inModal = false,
-    transformResponse = members,
-    fetchOptions = { headers: { Accept: 'application/ld+json' } },
 }: AutocompleteOptions<T>): Autocomplete {
     const inputElement = resolveElement(element)
     if (!inputElement) {
@@ -95,7 +85,7 @@ export function create<T extends AutocompleteRecord = AutocompleteRecord>({
             src: async (query) => {
                 failure = null
                 try {
-                    return transformResponse(await getJson<unknown>(url(query), fetchOptions))
+                    return await search(query)
                 } catch (error) {
                     failure = { query, error }
                     if (onError) {

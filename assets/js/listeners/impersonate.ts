@@ -1,6 +1,6 @@
 import { defineListener } from '@silarhi/app-js'
 import Swal from 'sweetalert2'
-import { path } from '@/js/router'
+import { apiUsersAutocomplete } from '@/js/api/generated'
 import { create } from '@/js/services/ui/AutocompleteService'
 
 /**
@@ -26,7 +26,7 @@ export default defineListener<HTMLElement>({
                 didOpen() {
                     autocomplete = create({
                         element: '#swal2-input',
-                        url: (q) => path('api_users_autocomplete', { _query: { q } }),
+                        search: (q) => apiUsersAutocomplete({ q }),
                         valueField: 'username',
                         labelField: 'username',
                         minLength: 2,

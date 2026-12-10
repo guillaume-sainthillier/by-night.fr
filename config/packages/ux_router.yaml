@@ -4,19 +4,8 @@ ux_router:
     # a route or changing an exposed one
     dump_directory: '%kernel.project_dir%/assets/js/routes'
 
-    # The app's own routes are exposed by their `expose` option; these are the API Platform operations the scripts call,
-    # whose routes take no option
-    routes:
-        - 'api_cities'
-        - 'api_event_participation'
-        - 'api_event_removal_request'
-        - 'api_event_update'
-        - 'api_place_follow'
-        - 'api_publisher_follow'
-        - 'api_search'
-        - 'api_search_suggestions'
-        - 'api_tags'
-        - 'api_users_autocomplete'
+    # The app's own routes are exposed by their `expose` option. The scripts call the API Platform operations through
+    # the functions orval generates (assets/js/api/generated.ts): none is exposed
 
 when@prod:
     ux_router:

@@ -1,7 +1,7 @@
 import TomSelect from 'tom-select'
 import type { TomLoadCallback } from 'tom-select/dist/esm/types/core.js'
 import * as fr from '@/js/services/ui/tomSelectFr'
-import { getFailureMessage, getJson } from '@/js/utils/http'
+import { getFailureMessage } from '@/js/utils/http'
 
 import '@/scss/lazy-components/_selects.scss'
 import '@/scss/lazy-components/_tags.scss'
@@ -13,8 +13,8 @@ type TagRecord = Record<string, unknown>
 
 export interface TagsOptions {
     element: string | HTMLInputElement | HTMLSelectElement
-    /** The URL of the tags matching the text typed; none: only the tags typed */
-    url?: ((query: string) => string) | null
+    /** The tags matching the text typed (a request of the API client); none: only the tags typed */
+    search?: ((query: string) => Promise<TagRecord[]>) | null
     allowNew?: boolean
     maxItems?: number | null
     separator?: string
@@ -22,8 +22,6 @@ export interface TagsOptions {
     plugins?: TomSelectSettings['plugins']
     valueField?: string
     labelField?: string
-    fetchOptions?: RequestInit
-    transformResponse?: (data: unknown) => TagRecord[]
 }
 
 export interface Tags {
@@ -42,15 +40,9 @@ function resolveElement(
     return element
 }
 
-// An API Platform collection (JSON-LD, older "hydra:" prefix or not), else the list itself
-function members(data: unknown): TagRecord[] {
-    const collection = data as { 'hydra:member'?: TagRecord[]; member?: TagRecord[] }
-    return collection['hydra:member'] || collection.member || (data as TagRecord[])
-}
-
 export function create({
     element,
-    url = null,
+    search = null,
     allowNew = false,
     maxItems = null,
     separator = ',',
@@ -58,8 +50,6 @@ export function create({
     plugins = fr.plugins,
     valueField = 'id',
     labelField = 'text',
-    fetchOptions = { headers: { Accept: 'application/ld+json' } },
-    transformResponse = members,
 }: TagsOptions): Tags {
     const el = resolveElement(element)
     if (!el) {
@@ -90,7 +80,7 @@ export function create({
         },
     }
 
-    if (url) {
+    if (search) {
         options.valueField = valueField
         options.labelField = labelField
         options.searchField = []
@@ -101,8 +91,8 @@ export function create({
         let loadedQuery: string | null = null
         options.score = (query: string) => () => (query === loadedQuery ? 1 : 0)
         options.load = function (this: TomSelect, query: string, callback: TomLoadCallback) {
-            getJson<unknown>(url(query), fetchOptions)
-                .then((data) => {
+            search(query)
+                .then((tags) => {
                     // A slower answer to text typed since
                     if (query !== this.lastValue) {
                         callback([], [])
@@ -112,7 +102,7 @@ export function create({
                     failure = null
                     // Keeps the selected options; addOption() would not update an option loaded before
                     this.clearOptions()
-                    callback(transformResponse(data), [])
+                    callback(tags, [])
                 })
                 .catch((error: unknown) => {
                     failure = { query, message: getFailureMessage(error) }

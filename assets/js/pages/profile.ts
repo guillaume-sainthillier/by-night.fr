@@ -1,8 +1,8 @@
 import { definePage } from '@silarhi/app-js'
 import { formView } from '@silarhi/app-js/form'
 import { Tab } from '@tabler/core'
+import { apiCities } from '@/js/api/generated'
 import SocialLogin from '@/js/components/SocialLogin'
-import { path } from '@/js/router'
 import { create as createAutocomplete } from '@/js/services/ui/AutocompleteService'
 
 export default definePage(() => {
@@ -103,7 +103,7 @@ function initCityPicker() {
         createAutocomplete({
             element,
             valueInput: slug instanceof HTMLInputElement ? slug : null,
-            url: (q) => path('api_cities', { _query: { q } }),
+            search: (q) => apiCities({ q }),
         })
     }
 }

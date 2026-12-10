@@ -1,16 +1,10 @@
 import { defineListener } from '@silarhi/app-js'
-import { path } from '@/js/router'
-import { getFailureMessage, sendJson } from '@/js/utils/http'
+import { apiEventParticipation, type EventEventParticipationOutput } from '@/js/api/generated'
+import { getFailureMessage } from '@/js/utils/http'
 
 const options = {
     css_selector_like: '.btn-like-event',
     css_active_class: 'btn-primary',
-}
-
-/** The answer of PUT /api/events/{id}/participation */
-interface ParticipationResponse {
-    going: boolean
-    participations: number
 }
 
 /**
@@ -28,9 +22,9 @@ export default defineListener<HTMLElement>({
         const like = async () => {
             // A button, or a link styled as one: the attribute disables both
             element.setAttribute('disabled', 'disabled')
-            let msg: ParticipationResponse | null
+            let msg: EventEventParticipationOutput | undefined
             try {
-                msg = await sendJson<ParticipationResponse>('PUT', path('api_event_participation', { id: eventId }), {
+                msg = await apiEventParticipation(eventId, {
                     going: !element.classList.contains(options.css_active_class),
                 })
             } catch (error) {

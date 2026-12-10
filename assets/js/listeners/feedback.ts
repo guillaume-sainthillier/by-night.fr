@@ -1,7 +1,8 @@
 import { defineListener } from '@silarhi/app-js'
 import { Alert, Modal } from '@tabler/core'
+import { apiFeedback } from '@/js/api/generated'
 import { MESSAGE_MIN_LENGTH } from '@/js/constants/FeedbackInput'
-import { errorBody, getFailureMessage, sendJson } from '@/js/utils/http'
+import { errorBody, getFailureMessage } from '@/js/utils/http'
 
 /**
  * The body of a refused message: the message of an HTTP error, or the validation's violations.
@@ -45,7 +46,7 @@ export default defineListener<HTMLElement>({
             submitBtn.disabled = true
 
             try {
-                const response = await sendJson<{ message: string }>('POST', form.dataset.action ?? '', { message })
+                const response = await apiFeedback({ message })
                 app.get('toastManager').createToast('success', response?.message ?? '')
                 modal.hide()
                 const banner = document.getElementById('feedback-banner')
