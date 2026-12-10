@@ -57,18 +57,18 @@ final class PublisherType extends AbstractType
                 'label' => 'Logo',
                 'attr' => ['data-max-size' => ImageFormats::MAX_SIZE],
                 'delete_label' => 'Supprimer le logo',
-                'layout' => 'horizontal',
                 'help' => "Une image carrée (ex.\u{a0}: 512\u{a0}×\u{a0}512 pixels).",
-                'thumb_params' => ['height' => 200],
+                // As its avatars crop it
+                'thumb_params' => ['width' => 200, 'height' => 200, 'fit' => 'crop'],
             ])
             ->add('coverFile', VichImageType::class, [
                 'required' => false,
                 'label' => 'Image de couverture',
                 'attr' => ['data-max-size' => ImageFormats::MAX_SIZE],
                 'delete_label' => "Supprimer l'image de couverture",
-                'layout' => 'horizontal',
                 'help' => "Une image large (ex.\u{a0}: 1600\u{a0}×\u{a0}500 pixels).",
-                'thumb_params' => ['height' => 200],
+                // As the top of its page crops it (publisher/index.html.twig)
+                'thumb_params' => ['width' => 800, 'height' => 200, 'fit' => 'crop'],
             ]);
     }
 

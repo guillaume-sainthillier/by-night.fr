@@ -79,6 +79,35 @@ final class PublisherControllerTest extends AppWebTestCase
         self::assertSelectorExists('aside .avatar img[alt="Le Bikini"]');
     }
 
+    public function testTheFormShowsTheLogoAndDeletesIt(): void
+    {
+        $client = self::createClient();
+        $user = UserFactory::createOne();
+        $publisher = PublisherFactory::createOne(['owner' => $user, 'name' => 'Le Bikini']);
+        $client->loginUser($user);
+        $path = tempnam(sys_get_temp_dir(), 'png');
+        imagepng(imagecreatetruecolor(64, 64), $path);
+
+        $crawler = $client->request('GET', self::organizerPath($user, 'page'));
+        self::assertSelectorNotExists('.image-field-current');
+        $form = $crawler->selectButton('Enregistrer')->form();
+        $logo = $form['publisher[logoFile][file]'];
+        self::assertInstanceOf(FileFormField::class, $logo);
+        $logo->upload($path);
+        $client->submit($form);
+
+        $crawler = $client->request('GET', self::organizerPath($user, 'page'));
+        self::assertCount(1, $crawler->filter('.image-field-current'));
+        self::assertSelectorExists('.image-field-current img[src*="/publisher_image/"]');
+        self::assertSelectorExists('input.image-field-delete[name="publisher[logoFile][delete]"]');
+        $client->submit($crawler->selectButton('Enregistrer')->form(), [
+            'publisher[logoFile][delete]' => '1',
+        ]);
+
+        self::assertResponseRedirects(self::organizerPath($user, 'page'));
+        self::assertFalse(PublisherFactory::find(['id' => $publisher->getId()])->hasLogo());
+    }
+
     public function testALinkToAnotherNetworkIsRefused(): void
     {
         $client = self::createClient();

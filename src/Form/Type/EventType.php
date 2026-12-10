@@ -72,7 +72,8 @@ final class EventType extends AbstractType
                 'label' => 'Affiche / Flyer',
                 'required' => false,
                 'attr' => ['data-max-size' => ImageFormats::MAX_SIZE],
-                'thumb_params' => ['h' => 200, 'w' => 400, 'thumb' => 1],
+                // As the event cards show it: whole, in a 16:9 frame
+                'thumb_params' => ['width' => 400, 'height' => 225, 'fit' => 'contain'],
             ])
             // The default slot of the dates: the dates without times of their own take it (onSubmit)
             ->add('startTime', TimeType::class, [
