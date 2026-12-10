@@ -53,7 +53,7 @@ final class OutingChangeNotifierTest extends AppKernelTestCase
         self::assertEmailHtmlBodyContains($email, 'L&#039;événement est annulé.');
         self::assertEmailHeaderSame($email, 'List-Unsubscribe-Post', 'List-Unsubscribe=One-Click');
         self::assertMatchesRegularExpression(
-            \sprintf('#^<https://by-night\.test/alertes-sorties/%d/desabonnement\?_hash=[^>]+>$#', $member->getId()),
+            \sprintf('#^<https://by-night\.test/alertes-sorties/%d/desabonnement\?_expiration=\d+&_hash=[^>]+>$#', $member->getId()),
             (string) $email->getHeaders()->get('List-Unsubscribe')?->getBodyAsString(),
         );
 
