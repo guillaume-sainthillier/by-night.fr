@@ -1,48 +1,46 @@
-framework:
-    cache:
-        # Unique name of your app: used to compute stable namespaces for cache keys.
-        #prefix_seed: your_vendor_name/app_name
+# yaml-language-server: $schema=../schema.json
+cache:
+    # Unique name of your app: used to compute stable namespaces for cache keys.
+    #prefix_seed: your_vendor_name/app_name
 
-        # The "app" cache stores to the filesystem by default.
-        # The data in this cache should persist between deploys.
-        # Other options include:
+    # The "app" cache stores to the filesystem by default.
+    # The data in this cache should persist between deploys.
+    # Other options include:
 
-        # Redis
-        app: cache.adapter.redis
-        default_redis_provider: 'redis://%env(REDIS_HOST)%'
+    # Redis
+    app: cache.adapter.redis
+    default_redis_provider: 'redis://%env(REDIS_HOST)%'
 
-        # APCu (not recommended with heavy random-write workloads as memory fragmentation can cause perf issues)
-        #app: cache.adapter.apcu
+    # APCu (not recommended with heavy random-write workloads as memory fragmentation can cause perf issues)
+    #app: cache.adapter.apcu
 
-        # Namespaced pools use the above "app" backend by default
-        pools:
-            redis.app_cache_pool:
-                adapter: cache.app
-            # Shared (Redis) storage for the Messenger rate limiters. It MUST be shared
-            # across processes so a transport's limit is global, not per-consumer. The
-            # Redis adapter connects lazily, so booting without Redis (e.g. tests) is fine.
-            cache.rate_limiter:
-                adapter: cache.app
-            # The 2FA codes already accepted (config/packages/scheb_2fa.yaml): Redis, which every container of a
-            # rollout shares, so a code accepted by one is refused by the other
-            app.two_factor_code_cache:
-                adapter: cache.app
+    # Namespaced pools use the above "app" backend by default
+    pools:
+        redis.app_cache_pool:
+            adapter: cache.app
+        # Shared (Redis) storage for the Messenger rate limiters. It MUST be shared
+        # across processes so a transport's limit is global, not per-consumer. The
+        # Redis adapter connects lazily, so booting without Redis (e.g. tests) is fine.
+        cache.rate_limiter:
+            adapter: cache.app
+        # The 2FA codes already accepted (config/packages/scheb_2fa.yaml): Redis, which every container of a
+        # rollout shares, so a code accepted by one is refused by the other
+        app.two_factor_code_cache:
+            adapter: cache.app
 
 when@dev:
-    framework:
-        cache:
-            app: cache.adapter.filesystem
+    cache:
+        app: cache.adapter.filesystem
 
 when@test:
-    framework:
-        cache:
-            # In memory: the tests need no Redis, and a new kernel starts from an empty cache
-            app: cache.adapter.array
-            pools:
-                # The login throttling counts every attempt: no Redis needed to run the tests, and
-                # unlike an array pool, the count outlives the request
-                cache.rate_limiter:
-                    adapter: cache.adapter.filesystem
-                # A code accepted must still be refused by the next request's kernel
-                app.two_factor_code_cache:
-                    adapter: cache.adapter.filesystem
+    cache:
+        # In memory: the tests need no Redis, and a new kernel starts from an empty cache
+        app: cache.adapter.array
+        pools:
+            # The login throttling counts every attempt: no Redis needed to run the tests, and
+            # unlike an array pool, the count outlives the request
+            cache.rate_limiter:
+                adapter: cache.adapter.filesystem
+            # A code accepted must still be refused by the next request's kernel
+            app.two_factor_code_cache:
+                adapter: cache.adapter.filesystem

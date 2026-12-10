@@ -1,3 +1,4 @@
+# yaml-language-server: $schema=../schema.json
 security:
     # https://symfony.com/doc/current/security.html#registering-the-user-hashing-passwords
     password_hashers:
@@ -29,7 +30,8 @@ security:
 
     firewalls:
         dev:
-            pattern: ^/(_(profiler|wdt)|bundles|thumb|thumb-asset|media|uploads|p/image)/
+            # Ensure dev tools and static assets are always allowed
+            pattern: ^/(_profiler(/|$)|(_wdt|assets|build|bundles|thumb|thumb-asset|media|uploads|p/image)/)
             security: false
         # The MCP server (config/packages/mcp.yaml): public, its clients carry no cookie
         mcp:
@@ -39,6 +41,7 @@ security:
             lazy: true
             provider: users
             user_checker: App\Security\UserChecker
+            user_checker_on_refresh: true
             pattern: ^/
 
             entry_point: App\Security\UserFormAuthenticator
@@ -69,13 +72,13 @@ security:
                 limiter: App\Security\LoginRateLimiter
 
             logout:
-                delete_cookies: ['PHPSESSID']
+                delete_cookies: { PHPSESSID: ~ }
             # Opt-in: only a member who turned on a second factor goes through /2fa (config/packages/scheb_2fa.yaml)
             two_factor:
                 auth_form_path: 2fa_login
                 check_path: 2fa_login_check
-                # Like the login form: a stateless token (config/packages/csrf.yaml), checked on every code, passkey and
-                # recovery code
+                # Like the login form: a stateless token (config/packages/csrf_protection.yaml), checked on every code,
+                # passkey and recovery code
                 enable_csrf: true
                 # Lands like a login by the form: the page the member logged in from (LoginTargetPath)
                 success_handler: App\Security\TwoFactor\TwoFactorSuccessHandler

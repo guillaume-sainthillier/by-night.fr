@@ -64,12 +64,9 @@ services:
             - '../src/Admin/Field'
             - '../src/Annotation'
             - '../src/Dependency'
-            - '../src/DependencyInjection'
             - '../src/Dto'
-            - '../src/Entity'
             - '../src/Exception'
             - '../src/File'
-            - '../src/Kernel.php'
             - '../src/Migrations'
             - '../src/Reject'
             - '../src/Search'
@@ -82,10 +79,6 @@ services:
     app.image_download_client:
         class: Symfony\Component\HttpClient\NoPrivateNetworkHttpClient
         arguments: ['@http_client']
-
-    App\Controller\:
-        resource: '../src/Controller'
-        tags: ['controller.service_arguments']
 
     App\Request\ParamConverter\:
         resource: '../src/Request/ParamConverter'

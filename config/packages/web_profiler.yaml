@@ -1,12 +1,16 @@
+# yaml-language-server: $schema=../schema.json
 when@dev:
     # Only in debug mode: the Messenger workers run with --no-debug, and the profiler's collectors
     # (the serializer's keeps every object it serializes) are never reset in a long-running process
     web_profiler:
-        toolbar: '%kernel.debug%'
+        toolbar: { enabled: '%kernel.debug%' }
 
     framework:
         profiler:
             enabled: '%kernel.debug%'
+            excluded_paths:
+                - '^/\.well-known/'
+                - '^/favicon\.ico$'
 
 when@test:
     framework:
