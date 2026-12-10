@@ -28,6 +28,7 @@ use App\Tests\AppKernelTestCase;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\RequiresPhpExtension;
+use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use Symfony\Component\Mime\Email;
 
 use function Zenstruck\Foundry\Persistence\refresh;
@@ -38,6 +39,7 @@ use function Zenstruck\Foundry\Persistence\refresh;
 #[RequiresPhpExtension('mjml')]
 final class WeekendDigestSenderTest extends AppKernelTestCase
 {
+    use ClockSensitiveTrait;
     use StubsWeekendSearch;
 
     private City $toulouse;
@@ -45,6 +47,8 @@ final class WeekendDigestSenderTest extends AppKernelTestCase
     protected function setUp(): void
     {
         parent::setUp();
+        // The unsubscribe link expires a year after it is signed: the test signs it again, at the same second
+        self::mockTime();
         $this->toulouse = CityFactory::toulouse()->create();
     }
 
