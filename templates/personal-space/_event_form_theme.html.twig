@@ -66,7 +66,7 @@
                 </div>
                 {% if not disabled and allow_delete %}
                     <div class="col-auto">
-                        <twig:Tabler:Button variant="danger" appearance="ghost" iconOnly icon="lucide:trash-2" tooltip="Supprimer cette date" class="remove-collection" data-item=".collection-item" data-confirm-message="{{ 'Supprimer cette date ?' }}" />
+                        <twig:Tabler:Button variant="danger" appearance="ghost" iconOnly icon="lucide:trash-2" tooltip="Supprimer cette date" class="remove-collection" data-collection-item=".collection-item" data-collection-confirm-message="{{ 'Supprimer cette date ?' }}" />
                     </div>
                 {% endif %}
             </div>

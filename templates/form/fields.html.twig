@@ -144,7 +144,7 @@
         </div>
         {% if not disabled and allow_delete %}
             <div class="col-auto">
-                <twig:Tabler:Button variant="danger" appearance="ghost" iconOnly icon="lucide:trash-2" tooltip="Supprimer" class="remove-collection" data-item=".collection-item" data-confirm-message="{{ delete_entry_confirm_label|default('Supprimer la ligne ?') }}" />
+                <twig:Tabler:Button variant="danger" appearance="ghost" iconOnly icon="lucide:trash-2" tooltip="Supprimer" class="remove-collection" data-collection-item=".collection-item" data-collection-confirm-message="{{ delete_entry_confirm_label|default('Supprimer la ligne ?') }}" />
             </div>
         {% endif %}
     </div>
@@ -157,7 +157,7 @@
                 {% with child.vars %}{{ label }}{% endwith %}
             </button>
             {% if not disabled and allow_delete %}
-                <twig:Tabler:Button variant="danger" appearance="outline" size="sm" iconOnly icon="lucide:x" tooltip="Supprimer" class="remove-collection me-2" data-item=".collection-item" data-confirm-message="{{ delete_entry_confirm_label|default('Supprimer la ligne ?') }}" />
+                <twig:Tabler:Button variant="danger" appearance="outline" size="sm" iconOnly icon="lucide:x" tooltip="Supprimer" class="remove-collection me-2" data-collection-item=".collection-item" data-collection-confirm-message="{{ delete_entry_confirm_label|default('Supprimer la ligne ?') }}" />
             {% endif %}
         </div>
         <div id="collapse-{{ child.vars.id }}" class="accordion-collapse collapse show">

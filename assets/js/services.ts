@@ -24,7 +24,7 @@ export const services = defineServices({
         new CollectionManager({
             app: container.get('app'),
             selectors: { collection: '.collection' },
-            // Only remove buttons with a data-confirm-message ask
+            // Only remove buttons with a data-collection-confirm-message ask
             confirm: async (message) => {
                 const confirmed = await container
                     .get('modalManager')
