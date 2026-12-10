@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "48aeacfd758c3bf3f31a51b9bbc5b02c",
+    "content-hash": "6ac3e3dd11011aa595c99dc484af687e",
     "packages": [
         {
             "name": "api-platform/core",
@@ -7669,16 +7669,16 @@
         },
         {
             "name": "silarhi/picasso-bundle",
-            "version": "v2.10.0",
+            "version": "v2.10.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/silarhi/picasso-bundle.git",
-                "reference": "9e8f9fa826a8fc491c6008f5fa9f6325f551496b"
+                "reference": "26a3c29bcdf27df769e30d08b8e02f9f5f638a96"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/silarhi/picasso-bundle/zipball/9e8f9fa826a8fc491c6008f5fa9f6325f551496b",
-                "reference": "9e8f9fa826a8fc491c6008f5fa9f6325f551496b",
+                "url": "https://api.github.com/repos/silarhi/picasso-bundle/zipball/26a3c29bcdf27df769e30d08b8e02f9f5f638a96",
+                "reference": "26a3c29bcdf27df769e30d08b8e02f9f5f638a96",
                 "shasum": ""
             },
             "require": {
@@ -7704,7 +7704,7 @@
             "require-dev": {
                 "ergebnis/composer-normalize": "^2.59.0",
                 "ext-gd": "*",
-                "friendsofphp/php-cs-fixer": "^3.95.32",
+                "friendsofphp/php-cs-fixer": "^3.95.33",
                 "imagine/imagine": "^1.5.2",
                 "intervention/image": "^2.7 || ^3.0 || ^4.0",
                 "jms/metadata": "^2.9.0",
@@ -7712,9 +7712,9 @@
                 "league/flysystem": "^2.0 || ^3.0",
                 "league/flysystem-bundle": "^2.1 || ^3.0",
                 "league/glide": "^2.3 || ^3.0 || ^4.0",
-                "phpstan/extension-installer": "^1.4.3",
-                "phpstan/phpstan": "^2.3.7",
-                "phpstan/phpstan-strict-rules": "^2.1.2",
+                "phpstan/extension-installer": "^1.4.4",
+                "phpstan/phpstan": "^2.4.0",
+                "phpstan/phpstan-strict-rules": "^2.1.3",
                 "phpstan/phpstan-symfony": "^2.1.3",
                 "phpunit/phpunit": "^11.5.58 || ^12.5.38 || ^13.4.1",
                 "psr/cache": "^1.0 || ^2.0 || ^3.0",
@@ -7723,7 +7723,7 @@
                 "psr/http-message": "^1.1 || ^2.0",
                 "psr/link": "^1.1 || ^2.0",
                 "psr/log": "^1.0 || ^2.0 || ^3.0",
-                "rector/rector": "^2.9.2",
+                "rector/rector": "^2.9.3",
                 "symfony/asset-mapper": "^6.4 || ^7.0 || ^8.0",
                 "symfony/cache": "^6.4 || ^7.0 || ^8.0",
                 "symfony/config": "^6.4 || ^7.0 || ^8.0",
@@ -7802,8 +7802,8 @@
                 "issues": "https://github.com/silarhi/picasso-bundle/issues",
                 "source": "https://github.com/silarhi/picasso-bundle"
             },
-            "time": "2026-12-01T15:52:44+00:00",
-            "published-time": "2026-12-01T15:52:52+00:00"
+            "time": "2026-12-07T15:45:37+00:00",
+            "published-time": "2026-12-07T15:51:27+00:00"
         },
         {
             "name": "silarhi/tabler-ux-components",
