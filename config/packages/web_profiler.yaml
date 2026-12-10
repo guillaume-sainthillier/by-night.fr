@@ -3,7 +3,7 @@ when@dev:
     # Only in debug mode: the Messenger workers run with --no-debug, and the profiler's collectors
     # (the serializer's keeps every object it serializes) are never reset in a long-running process
     web_profiler:
-        toolbar: { enabled: '%kernel.debug%' }
+        toolbar: '%kernel.debug%'
 
     framework:
         profiler:

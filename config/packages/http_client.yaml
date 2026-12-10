@@ -1,52 +1,51 @@
-framework:
-    http_client:
-        scoped_clients:
-            # Cloudflare API clients used by App\Cdn\CloudflareCdnPurger, one per purge quota. The
-            # "rate_limiter" option wraps each in Symfony's ThrottlingHttpClient, which waits for a
-            # token (see rate_limiter.yaml) before every request, so the per-account purge quotas
-            # are enforced whatever code sends the request. Tag and prefix purges:
-            cloudflare.client:
-                base_uri: 'https://api.cloudflare.com/client/v4/'
-                auth_bearer: '%env(CLOUDFLARE_API_TOKEN)%'
-                rate_limiter: 'cloudflare_purge'
-            # URL purges, whose quota is far larger
-            cloudflare_files.client:
-                base_uri: 'https://api.cloudflare.com/client/v4/'
-                auth_bearer: '%env(CLOUDFLARE_API_TOKEN)%'
-                rate_limiter: 'cloudflare_purge_files'
+http_client:
+    scoped_clients:
+        # Cloudflare API clients used by App\Cdn\CloudflareCdnPurger, one per purge quota. The
+        # "rate_limiter" option wraps each in Symfony's ThrottlingHttpClient, which waits for a
+        # token (see rate_limiter.yaml) before every request, so the per-account purge quotas
+        # are enforced whatever code sends the request. Tag and prefix purges:
+        cloudflare.client:
+            base_uri: 'https://api.cloudflare.com/client/v4/'
+            auth_bearer: '%env(CLOUDFLARE_API_TOKEN)%'
+            rate_limiter: 'cloudflare_purge'
+        # URL purges, whose quota is far larger
+        cloudflare_files.client:
+            base_uri: 'https://api.cloudflare.com/client/v4/'
+            auth_bearer: '%env(CLOUDFLARE_API_TOKEN)%'
+            rate_limiter: 'cloudflare_purge_files'
 
-            # DATAtourisme API client used by App\Parser\Common\DataTourismeParser. Same
-            # mechanism: every request first takes a "datatourisme_api" token (see
-            # rate_limiter.yaml), so the published quotas hold whatever the caller does.
-            datatourisme.client:
-                base_uri: 'https://api.datatourisme.fr/v1/'
-                headers:
-                    X-API-Key: '%env(DATATOURISME_API_KEY)%'
-                rate_limiter: 'datatourisme_api'
+        # DATAtourisme API client used by App\Parser\Common\DataTourismeParser. Same
+        # mechanism: every request first takes a "datatourisme_api" token (see
+        # rate_limiter.yaml), so the published quotas hold whatever the caller does.
+        datatourisme.client:
+            base_uri: 'https://api.datatourisme.fr/v1/'
+            headers:
+                X-API-Key: '%env(DATATOURISME_API_KEY)%'
+            rate_limiter: 'datatourisme_api'
 
-            # Sowprog API v2 client used by App\Parser\Common\SowProgParser
-            # (https://app.sowprog.com/docs/api/v2). Same mechanism: every request first takes a
-            # "sowprog_api" token (see rate_limiter.yaml).
-            sowprog.client:
-                base_uri: 'https://app.sowprog.com/api/v2/'
-                auth_bearer: '%env(SOWPROG_API_KEY)%'
-                headers:
-                    Accept: 'application/json'
-                rate_limiter: 'sowprog_api'
+        # Sowprog API v2 client used by App\Parser\Common\SowProgParser
+        # (https://app.sowprog.com/docs/api/v2). Same mechanism: every request first takes a
+        # "sowprog_api" token (see rate_limiter.yaml).
+        sowprog.client:
+            base_uri: 'https://app.sowprog.com/api/v2/'
+            auth_bearer: '%env(SOWPROG_API_KEY)%'
+            headers:
+                Accept: 'application/json'
+            rate_limiter: 'sowprog_api'
 
-            # Impact's Partner API (https://integrations.impact.com/partner-api-reference), used by
-            # App\Parser\Common\FeverImpactParser to download Fever's catalogue (~140 MB unzipped).
-            impact.client:
-                base_uri: 'https://api.impact.com/'
-                auth_basic: '%env(IMPACT_ACCOUNT_SID)%:%env(IMPACT_AUTH_TOKEN)%'
-                headers:
-                    Accept: 'application/json'
-                timeout: 120
+        # Impact's Partner API (https://integrations.impact.com/partner-api-reference), used by
+        # App\Parser\Common\FeverImpactParser to download Fever's catalogue (~140 MB unzipped).
+        impact.client:
+            base_uri: 'https://api.impact.com/'
+            auth_basic: '%env(IMPACT_ACCOUNT_SID)%:%env(IMPACT_AUTH_TOKEN)%'
+            headers:
+                Accept: 'application/json'
+            timeout: 120
 
-            # Umami's API (App\Analytics\UmamiClient): https://analytics.silarhi.fr/ in production, which the worker
-            # reaches (unlike the "web" network). A day's metrics of every page take a while: no default 30 s idle timeout.
-            umami.client:
-                base_uri: '%env(UMAMI_API_URL)%'
-                headers:
-                    Accept: 'application/json'
-                timeout: 120
+        # Umami's API (App\Analytics\UmamiClient): https://analytics.silarhi.fr/ in production, which the worker
+        # reaches (unlike the "web" network). A day's metrics of every page take a while: no default 30 s idle timeout.
+        umami.client:
+            base_uri: '%env(UMAMI_API_URL)%'
+            headers:
+                Accept: 'application/json'
+            timeout: 120
