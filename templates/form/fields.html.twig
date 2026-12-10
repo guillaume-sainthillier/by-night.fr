@@ -13,49 +13,88 @@
     <input type="hidden" {{ block('widget_attributes') }} data-controller="csrf-protection" value="{{ value }}" />
 {%- endblock csrf_token_widget -%}
 
+{#
+    An image field: the current image inside the dropzone, at the shape the site shows it (its thumb's width and height,
+    cropped or contained as its `fit` says), then the picked one in its place; under it, the buttons to pick another, to
+    delete it on save (a toggle, without JS) and to put the picked one back (assets/js/listeners/image-field.ts).
+    Its custom properties bear the --bs- prefix the build gives those of assets/scss (vite.config.ts).
+#}
 {% block vich_image_widget %}
-    {% set has_existing_image = download_uri is defined and download_uri %}
-    {% set is_horizontal = layout is defined and layout == 'horizontal' %}
+    {% set thumb = image_thumb ?? {} %}
+    {% set has_existing_image = download_uri is defined and download_uri and image_thumb is not null %}
+    {% set can_delete = has_uploaded_image and form.delete is defined %}
+    {% set shape_style = thumb.width is defined and thumb.width and thumb.height is defined and thumb.height
+        ? '--bs-image-field-ratio: ' ~ thumb.width ~ ' / ' ~ thumb.height ~ '; --bs-image-field-ratio-value: ' ~ (thumb.width / thumb.height)|round(4) ~ ';'
+        : '' %}
 
-    <div class="vich-image-wrapper {{ is_horizontal and has_existing_image ? 'vich-image-horizontal' }}">
-        {% if has_existing_image and image_thumb is not null %}
-            <div class="vich-image-existing">
-                <a class="image-gallery" href="{{ download_uri }}">
+    <div class="image-field" style="{{ shape_style }} --bs-image-field-fit: {{ (thumb.fit ?? 'contain') == 'crop' ? 'cover' : 'contain' }};">
+        <div class="dropzone image-field-zone">
+            {% if has_existing_image %}
+                <div class="image-field-current">
                     <twig:Picasso:Image
-                        loader="{{ image_thumb.loader }}"
-                        src="{{ image_thumb.src }}"
-                        context="{{ image_thumb.context }}"
-                        unoptimized="{{ image_thumb.unoptimized|default(false) }}"
-                        width="{{ image_thumb.width|default(null) }}"
-                        height="{{ image_thumb.height|default(null) }}"
+                        class="image-field-media"
+                        loader="{{ thumb.loader }}"
+                        src="{{ thumb.src }}"
+                        context="{{ thumb.context }}"
+                        unoptimized="{{ thumb.unoptimized|default(false) }}"
+                        width="{{ thumb.width|default(null) }}"
+                        height="{{ thumb.height|default(null) }}"
+                        fit="{{ thumb.fit ?? 'contain' }}"
+                        alt="Image actuelle"
                     />
-                </a>
-                {% if has_uploaded_image is defined and has_uploaded_image and form.delete is defined %}
-                    <div class="delete-image mt-2">
-                        {{ form_row(form.delete) }}
-                    </div>
-                {% endif %}
-            </div>
-        {% endif %}
+                </div>
+            {% endif %}
 
-        <div class="dropzone">
             <div class="dropzone-preview d-none"></div>
 
-            <div class="dropzone-placeholder">
-                <div class="dropzone-icon">
-                    <twig:Tabler:Icon name="{{ has_existing_image ? 'lucide:replace' : 'lucide:image-up' }}" />
+            {% if not has_existing_image %}
+                <div class="dropzone-placeholder">
+                    <div class="dropzone-icon">
+                        <twig:Tabler:Icon name="lucide:image-up" />
+                    </div>
+                    <div class="dropzone-text">Glissez-déposez une image ou cliquez pour parcourir</div>
                 </div>
-                <div class="dropzone-text">
-                    {% if has_existing_image %}
-                        Glissez une nouvelle image pour remplacer l'actuelle
-                    {% else %}
-                        Glissez-déposez une image ou cliquez pour parcourir
-                    {% endif %}
-                </div>
-                <div class="dropzone-hint text-muted">PNG, JPG ou GIF</div>
-            </div>
+            {% endif %}
 
             {{ form_widget(form.file) }}
+        </div>
+
+        <div class="image-field-toolbar">
+            <span class="image-field-status text-secondary small" data-image-field-status="">
+                {{ has_existing_image ? 'PNG, JPG ou GIF : glissez-en une sur l’image pour la remplacer' : 'PNG, JPG ou GIF' }}
+            </span>
+            <div class="btn-list">
+                <button type="button" class="btn btn-sm image-field-reset" data-image-field-reset="">
+                    <twig:Tabler:Icon name="lucide:undo-2" />
+                    Annuler
+                </button>
+                <label class="btn btn-sm mb-0 image-field-pick" for="{{ form.file.vars.id }}">
+                    <twig:Tabler:Icon name="{{ has_existing_image ? 'lucide:replace' : 'lucide:upload' }}" />
+                    {{ has_existing_image ? 'Remplacer' : 'Parcourir' }}
+                </label>
+                {% if can_delete %}
+                    <input
+                        type="checkbox"
+                        class="btn-check image-field-delete"
+                        id="{{ form.delete.vars.id }}"
+                        name="{{ form.delete.vars.full_name }}"
+                        value="{{ form.delete.vars.value }}"
+                        data-image-field-delete=""
+                        {{ form.delete.vars.checked ? 'checked' }}
+                    />
+                    <label class="btn btn-sm btn-outline-danger mb-0" for="{{ form.delete.vars.id }}">
+                        <span class="image-field-delete-off">
+                            <twig:Tabler:Icon name="lucide:trash-2" />
+                            Supprimer
+                        </span>
+                        <span class="image-field-delete-on">
+                            <twig:Tabler:Icon name="lucide:undo-2" />
+                            Garder l’image
+                        </span>
+                    </label>
+                    {% do form.delete.setRendered() %}
+                {% endif %}
+            </div>
         </div>
     </div>
 {% endblock %}

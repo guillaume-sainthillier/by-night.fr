@@ -62,52 +62,87 @@
     }
 }
 
-// Wrapper for vich image widget layouts
-.vich-image-wrapper {
-    // Vertical layout (default): stacked elements
-    &:not(.vich-image-horizontal) {
-        .vich-image-existing {
-            margin-bottom: $spacer;
+// An image field (vich_image_widget, form/fields.html.twig): the current image, then the picked one, inside the
+// dropzone at the shape the site shows it: its width over its height (--image-field-ratio, 12rem high at most) and
+// cropped or contained (--image-field-fit); under it the status and the buttons (assets/js/listeners/image-field.ts)
+.image-field {
+    .image-field-zone {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 9rem;
+        padding: 1rem;
+    }
+
+    .image-field-current,
+    .dropzone-preview {
+        position: relative;
+        width: min(100%, calc(12rem * var(--image-field-ratio-value, 1.7778)));
+    }
+
+    .image-field-current img,
+    .dropzone-preview img {
+        display: block;
+        width: 100%;
+        height: auto;
+        max-height: none;
+        aspect-ratio: var(--image-field-ratio, 16 / 9);
+        object-fit: var(--image-field-fit, contain);
+        border-radius: $border-radius;
+        background-color: var(--bg-surface);
+        box-shadow: var(--box-shadow-sm);
+        transition:
+            opacity 0.2s ease,
+            filter 0.2s ease;
+    }
+
+    .dropzone .custom-file {
+        margin: 0;
+    }
+
+    .image-field-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem 1rem;
+        margin-top: 0.5rem;
+    }
+
+    // Shown once a file is picked
+    .image-field-reset,
+    .image-field-delete-on {
+        display: none;
+    }
+
+    // To be deleted on save: the image fades, the button keeps it
+    &:has(.image-field-delete:checked) {
+        .image-field-current img {
+            opacity: 0.35;
+            filter: grayscale(1);
+        }
+
+        .image-field-delete-off {
+            display: none;
+        }
+
+        .image-field-delete-on {
+            display: inline;
         }
     }
 
-    // Horizontal layout: side by side on md+
-    &.vich-image-horizontal {
-        @include media-breakpoint-up(md) {
-            display: flex;
-            gap: $spacer;
-            align-items: stretch;
-
-            // The image on top, its delete checkbox level with the bottom of the dropzone
-            .vich-image-existing {
-                flex: 0 0 auto;
-                max-width: 200px;
-                display: flex;
-                flex-direction: column;
-                justify-content: space-between;
-            }
-
-            .dropzone {
-                flex: 1;
-                min-width: 0; // Allow shrinking below content size
-                display: flex;
-                flex-direction: column;
-                justify-content: center;
-            }
+    // A file picked: it takes the current image's place until put back
+    &:has(.dropzone-preview:not(.d-none)) {
+        .image-field-current,
+        .image-field-delete,
+        .image-field-delete + label {
+            display: none;
         }
 
-        @include media-breakpoint-down(md) {
-            .vich-image-existing {
-                margin-bottom: $spacer;
-            }
+        .image-field-reset {
+            display: inline-flex;
         }
-    }
-}
-
-.vich-image-existing {
-    img {
-        max-height: 200px;
-        object-fit: contain;
     }
 }
 

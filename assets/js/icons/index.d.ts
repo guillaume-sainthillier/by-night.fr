@@ -181,6 +181,7 @@ export declare const LucideTreesIcon: UXIconData<"lucide:trees">;
 export declare const LucideTrendingUpIcon: UXIconData<"lucide:trending-up">;
 export declare const LucideTriangleAlertIcon: UXIconData<"lucide:triangle-alert">;
 export declare const LucideTrophyIcon: UXIconData<"lucide:trophy">;
+export declare const LucideUndo2Icon: UXIconData<"lucide:undo-2">;
 export declare const LucideUploadIcon: UXIconData<"lucide:upload">;
 export declare const LucideUserIcon: UXIconData<"lucide:user">;
 export declare const LucideUserPlusIcon: UXIconData<"lucide:user-plus">;

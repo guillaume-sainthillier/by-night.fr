@@ -90,7 +90,6 @@ final class ProfileFormType extends AbstractType
                 'label' => 'Photo de profil',
                 'attr' => ['data-max-size' => ImageFormats::MAX_SIZE],
                 'delete_label' => "Supprimer l'image de profil",
-                'layout' => 'horizontal',
                 'help' => "Pour un meilleur rendu, préférez une image au format 1:1 (ex.\u{a0}: 1024\u{a0}×\u{a0}1024 pixels).",
                 'thumb_params' => [
                     'height' => 200,

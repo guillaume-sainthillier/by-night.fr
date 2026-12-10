@@ -22,12 +22,14 @@ use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Form\FormView;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Vich\UploaderBundle\Form\Type\VichImageType;
+use Vich\UploaderBundle\Mapping\PropertyMappingFactoryInterface;
 
 final class ImageTypeExtension extends AbstractTypeExtension
 {
     public function __construct(
         private readonly UserProfilePicture $userProfilePicture,
         private readonly EventProfilePicture $eventProfilePicture,
+        private readonly PropertyMappingFactoryInterface $propertyMappingFactory,
     ) {
     }
 
@@ -39,23 +41,25 @@ final class ImageTypeExtension extends AbstractTypeExtension
         $object = $form->getParent()->getData();
         $view->vars['image_thumb'] = null;
         $view->vars['has_uploaded_image'] = false;
-        $view->vars['layout'] = $options['layout'];
 
         if (null !== $object) {
             if ($object instanceof Event || $object instanceof EventDto) {
-                // The form edits the event's own picture, never one its page borrows from its family
+                // The form edits the event's own picture, never one its page borrows from its family, nor the
+                // site's placeholder (an empty field)
                 $pictureData = $this->eventProfilePicture->getPicturePathAndSource($object, own: true);
-                $view->vars['download_uri'] = $this->eventProfilePicture->getOriginalPicture($object, own: true);
-                $view->vars['has_uploaded_image'] = 'upload' === $pictureData['source'];
-                $view->vars['image_thumb'] = [
-                    'loader' => $pictureData['loader'],
-                    'src' => 'filesystem' === $pictureData['loader'] ? $pictureData['path'] : null,
-                    'context' => [
-                        'entity' => $pictureData['entity'],
-                        'field' => $pictureData['field'],
-                    ],
-                    ...$options['thumb_params'],
-                ];
+                if ('upload' === $pictureData['source']) {
+                    $view->vars['download_uri'] = $this->eventProfilePicture->getOriginalPicture($object, own: true);
+                    $view->vars['has_uploaded_image'] = true;
+                    $view->vars['image_thumb'] = [
+                        'loader' => $pictureData['loader'],
+                        'src' => null,
+                        'context' => [
+                            'entity' => $pictureData['entity'],
+                            'field' => $pictureData['field'],
+                        ],
+                        ...$options['thumb_params'],
+                    ];
+                }
             } elseif ($object instanceof User || $object instanceof UserDto) {
                 $pictureData = $this->userProfilePicture->getPicturePathAndSource($object);
                 $view->vars['download_uri'] = $this->userProfilePicture->getOriginalProfilePicture($object);
@@ -70,6 +74,19 @@ final class ImageTypeExtension extends AbstractTypeExtension
                     ],
                     ...$options['thumb_params'],
                 ];
+            } elseif (null !== ($mapping = $this->propertyMappingFactory->fromField($object, $form->getName())) && null !== $mapping->getFileName($object)) {
+                // Any other upload field (a publisher's logo and cover): its own file, which it may delete, read by the
+                // Picasso loader named after its mapping (config/packages/picasso.yaml)
+                $view->vars['has_uploaded_image'] = true;
+                $view->vars['image_thumb'] = [
+                    'loader' => $mapping->getMappingName(),
+                    'src' => null,
+                    'context' => [
+                        'entity' => $object,
+                        'field' => $form->getName(),
+                    ],
+                    ...$options['thumb_params'],
+                ];
             }
         }
     }
@@ -81,11 +98,9 @@ final class ImageTypeExtension extends AbstractTypeExtension
     {
         $resolver->setDefaults([
             'translation_domain' => 'messages',
-            'layout' => 'vertical',
         ]);
         $resolver->setRequired(['thumb_params']);
         $resolver->setAllowedTypes('thumb_params', 'array');
-        $resolver->setAllowedValues('layout', ['vertical', 'horizontal']);
     }
 
     /**

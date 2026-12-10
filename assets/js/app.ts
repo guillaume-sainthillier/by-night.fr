@@ -39,6 +39,7 @@ import follow from '@/js/listeners/follow'
 import formConfirm from '@/js/listeners/form-confirm'
 import formErrors from '@/js/listeners/form-errors'
 import formTarget from '@/js/listeners/form-target'
+import imageField from '@/js/listeners/image-field'
 import imagePreviews from '@/js/listeners/image-previews'
 import impersonate from '@/js/listeners/impersonate'
 import like from '@/js/listeners/like'
@@ -134,6 +135,7 @@ const app = new App({
         formConfirm,
         formErrors,
         formTarget,
+        imageField,
         imagePreviews,
         impersonate,
         like,
