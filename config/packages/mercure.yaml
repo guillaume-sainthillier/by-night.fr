@@ -1,4 +1,9 @@
 mercure:
+    # The subscriber cookie, and the token it carries, would otherwise last as long as the session cookie: until the
+    # browser closes, with a token valid for 1 hour. A page left open longer then reconnects with an expired token,
+    # which the hub refuses for good. Every page of the personal space refreshes it (user_channel_hub()), so only a tab
+    # left idle for a day loses its stream.
+    default_cookie_lifetime: 86400
     hubs:
         default:
             url: '%env(default::MERCURE_URL)%'

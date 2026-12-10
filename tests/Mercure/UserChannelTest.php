@@ -40,9 +40,12 @@ final class UserChannelTest extends AppKernelTestCase
         self::assertSame('__Secure-mercure_access_token', $cookie->getName());
         self::assertSame('/.well-known/mercure', $cookie->getPath());
         self::assertTrue($cookie->isHttpOnly());
+        // Not the session's: a page left open past the hour must still reconnect (mercure.default_cookie_lifetime)
+        self::assertEqualsWithDelta(time() + 86400, $cookie->getExpiresTime(), 60);
 
         $claims = json_decode(base64_decode(strtr(explode('.', (string) $cookie->getValue())[1], '-_', '+/'), true), true);
         self::assertSame('https://by-night.fr', $claims['iss']);
+        self::assertEqualsWithDelta(time() + 86400, $claims['exp'], 60);
         self::assertContains('https://by-night.test/.well-known/mercure', (array) $claims['aud']);
         self::assertSame([[
             'type' => 'https://mercure.rocks/authorization-detail',

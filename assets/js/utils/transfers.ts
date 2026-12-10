@@ -38,19 +38,23 @@ export type TransferState = ImportState | ExportState
 
 /** What followTransfers() reads the updates from: an EventSource, or a double of it */
 interface TransferSource {
+    readonly readyState: number
     addEventListener(type: string, listener: (event: MessageEvent<string>) => void): void
     close(): void
 }
 
+/** EventSource.CLOSED: the browser gave up reconnecting (a refused token, a hub answering anything but 200) */
+const CLOSED = 2
+
 export interface FollowTransfersOptions {
     /**
-     * the hub's URL, matching the member's channel (the Twig mercure() function, which sets the cookie the browser
-     * sends along)
+     * the hub's URL, matching the member's channel (the Twig user_channel_hub() function, which sets the cookie the
+     * browser sends along)
      */
     hub: string
     /** only the updates of this job; every job of the member when null */
     iri?: string | null
-    /** the job's new state, null when the stream (re)opens */
+    /** the job's new state, null when the stream (re)opens or stops for good: the page's state is to read again */
     onChange: (state: TransferState | null) => void
     EventSourceImpl?: new (url: string) => TransferSource
 }
@@ -59,8 +63,12 @@ export interface FollowTransfersOptions {
 const TRANSFER_EVENTS = ['event-import', 'event-export']
 
 /**
- * Calls `onChange` when a job changes, and each time the stream (re)opens: the hub keeps no history, so what
- * happened before the subscription or while it was down is caught up by reading the page's state again.
+ * Calls `onChange` when a job changes, and each time the stream (re)opens: what happened before the subscription is
+ * caught up by reading the page's state again, as what happened while it was down when the hub's history no longer
+ * holds the Last-Event-ID the browser reconnects with.
+ *
+ * The browser gives up reconnecting when the hub refuses it (an expired subscriber cookie): the state is read one last
+ * time, the next page load opens a new stream.
  *
  * @returns closes the stream
  */
@@ -88,6 +96,11 @@ export function followTransfers({
         source.addEventListener(type, onUpdate)
     }
     source.addEventListener('open', () => onChange(null))
+    source.addEventListener('error', () => {
+        if (CLOSED === source.readyState) {
+            onChange(null)
+        }
+    })
 
     return () => source.close()
 }
