@@ -218,9 +218,11 @@
     {%- else -%}
         {{- form_label(form) -}}
         {% if icon_prepend or icon_append %}
-            <twig:InputIcon iconPrepend="{{ icon_prepend }}" iconAppend="{{ icon_append }}">
+            <twig:Tabler:InputIcon>
+                {% if icon_prepend %}<twig:Tabler:InputIcon:Addon icon="{{ icon_prepend }}" />{% endif %}
                 {{- form_widget(form, widget_attr) -}}
-            </twig:InputIcon>
+                {% if icon_append %}<twig:Tabler:InputIcon:Addon icon="{{ icon_append }}" />{% endif %}
+            </twig:Tabler:InputIcon>
         {% else %}
             {{- form_widget(form, widget_attr) -}}
         {% endif %}
@@ -272,8 +274,9 @@
 {# CityPickerType: the name typed in the autocomplete of the cities (pages/profile.js reads data-city-picker), and the
    slug of the city chosen in the list. The label and the error state go to the name, the only field the member sees #}
 {%- block city_picker_row -%}
-    {%- set name = form.name -%}
-    {%- set name_attr = name.vars.attr -%}
+    {#- Not "name": inside <twig:Tabler:InputIcon>, its prop of that name would hide it #}
+    {%- set nameField = form.name -%}
+    {%- set name_attr = nameField.vars.attr -%}
     {%- if help is not empty -%}
         {%- set name_attr = name_attr|merge({'aria-describedby': id ~ '_help'}) -%}
     {%- endif -%}
@@ -281,10 +284,10 @@
         {%- set name_attr = name_attr|merge({class: (name_attr.class|default('') ~ ' is-invalid')|trim}) -%}
     {%- endif -%}
     <div class="form-group" data-city-picker>
-        {{- form_label(name, label) -}}
-        <twig:InputIcon iconPrepend="lucide:map-pin">
-            {{- form_widget(name, {attr: name_attr}) -}}
-        </twig:InputIcon>
+        {{- form_label(nameField, label) -}}
+        <twig:Tabler:InputIcon icon="lucide:map-pin" position="start">
+            {{- form_widget(nameField, {attr: name_attr}) -}}
+        </twig:Tabler:InputIcon>
         {{- form_widget(form.slug) -}}
         {{- form_help(form) -}}
         {{- form_errors(form) -}}

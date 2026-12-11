@@ -60,10 +60,10 @@
                     {{ form_start(form, {action: path('app_event_stats', {id: event.id}), attr: {class: 'ms-md-auto flex-shrink-0', style: 'min-width: 15rem', id: 'event-stats-dates'}}) }}
                     {{ form_widget(form.period) }}
                     <div class="d-flex align-items-center gap-2">
-                        <twig:InputIcon class="flex-grow-1" iconPrepend="lucide:calendar-range">
+                        <twig:Tabler:InputIcon class="flex-grow-1" icon="lucide:calendar-range" position="start">
                             {# Its own attributes kept ("shorcuts_date" styles it); the picker reads the dates through the form's view (pages/event_stats.ts) #}
                             {{ form_widget(form.dateRange.range, {attr: form.dateRange.range.vars.attr|merge({class: 'form-control form-control-sm shorcuts_date' ~ (query.preset ? '' : ' border-primary'), 'aria-label': 'Choisir des dates'})}) }}
-                        </twig:InputIcon>
+                        </twig:Tabler:InputIcon>
                         {{ form_widget(form.dateRange.from) }}
                         {{ form_widget(form.dateRange.to) }}
                         <noscript><twig:Tabler:Button variant="default" size="sm" type="submit">Afficher</twig:Tabler:Button></noscript>

@@ -96,9 +96,9 @@
                                         {%- endif -%}
                                     {% endset %}
                                     {{ form_label(form.email, form.email.vars.label ~ email_status, {label_html: true}) }}
-                                    <twig:InputIcon iconPrepend="lucide:mail">
+                                    <twig:Tabler:InputIcon icon="lucide:mail" position="start">
                                         {{ form_widget(form.email) }}
-                                    </twig:InputIcon>
+                                    </twig:Tabler:InputIcon>
                                     {% if user.verified %}
                                         <div class="form-text">Les rappels de vos sorties et vos liens de connexion arrivent ici.</div>
                                     {% else %}

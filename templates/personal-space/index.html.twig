@@ -78,9 +78,9 @@
                         <input type="hidden" name="{{ name }}" value="{{ value }}">
                     {% endfor %}
                     <div class="col">
-                        <twig:InputIcon iconPrepend="lucide:search">
+                        <twig:Tabler:InputIcon icon="lucide:search" position="start">
                             <input name="q" type="search" class="form-control" placeholder="{{ 'Rechercher un événement par nom, lieu ou ville…'|trans }}" aria-label="{{ 'Rechercher un événement'|trans }}" value="{{ q }}">
-                        </twig:InputIcon>
+                        </twig:Tabler:InputIcon>
                     </div>
                     {% if q or filter %}
                         <div class="col-auto">
