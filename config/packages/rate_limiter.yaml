@@ -10,6 +10,13 @@ rate_limiter:
         limit: 5
         interval: '1 minute'
         cache_pool: 'app.rate_limiter'
+    # Login attempts per address, whichever accounts they try (same limiter): a login that succeeds gives its
+    # token back, so only the failures add up
+    login_ip:
+        policy: 'fixed_window'
+        limit: 30
+        interval: '15 minutes'
+        cache_pool: 'app.rate_limiter'
     # The MCP server's requests per IP address (App\EventListener\McpRateLimitListener): an assistant asks a few
     # times a conversation, a scraper far more
     mcp:
@@ -123,6 +130,9 @@ when@test:
         # The 2FA limiters are keyed by member id, which the rolled-back tests hand out again: kept in memory with
         # the kernel (the test client reboots it on each request, unless disableReboot()), no test inherits the
         # failures of another
+        # Every test logs in from the same address: counted with the kernel, as the 2FA limiters below
+        login_ip:
+            storage_service: rate_limiter.storage.test
         two_factor_totp_verification:
             storage_service: rate_limiter.storage.test
         two_factor_check_user:
