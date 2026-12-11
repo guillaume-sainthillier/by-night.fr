@@ -28,6 +28,7 @@ use App\Manager\MemberEventPublisher;
 use App\Repository\EventRepository;
 use App\SearchRepository\DuplicateEventFinder;
 use App\Security\Voter\EventVoter;
+use App\Utils\LocalPath;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\Form\ClickableInterface;
@@ -127,7 +128,7 @@ final class EventController extends BaseController
         $payload = $request->getPayload();
         $target = $payload->getString('_target_path');
         // A local page of the personal space only: never another site
-        $target = str_starts_with($target, '/espace-perso/') && !str_contains($target, '\\') ? $target : $this->generateUrl('app_event_list');
+        $target = LocalPath::isLocal($target, '/espace-perso/') ? $target : $this->generateUrl('app_event_list');
 
         $action = EventBulkAction::tryFrom($payload->getString('action'));
         $ids = array_map(intval(...), $payload->all('ids'));

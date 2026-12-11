@@ -10,6 +10,7 @@
 
 namespace App\Security;
 
+use App\Utils\LocalPath;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\SessionInterface;
 use Symfony\Component\Security\Http\Util\TargetPathTrait;
@@ -32,7 +33,7 @@ final class LoginTargetPath
     public function saveFromQuery(Request $request): void
     {
         $path = $request->query->getString('_target_path');
-        if ($this->isLocalPath($path) && $request->hasSession()) {
+        if (LocalPath::isLocal($path) && $request->hasSession()) {
             $this->saveTargetPath($request->getSession(), self::FIREWALL, $path);
         }
     }
@@ -46,13 +47,5 @@ final class LoginTargetPath
         $this->removeTargetPath($session, self::FIREWALL);
 
         return $path;
-    }
-
-    private function isLocalPath(string $path): bool
-    {
-        return str_starts_with($path, '/')
-            && !str_starts_with($path, '//')
-            && !str_contains($path, '\\')
-            && !preg_match('/[\x00-\x1F\x7F]/', $path);
     }
 }
