@@ -1,4 +1,5 @@
-{# Reading app.flashes uses the session, which makes Symfony mark the response private: without a session cookie
+{# The messages are text: a name a member or a feed wrote (a publisher, a venue) shows as typed, never as markup.
+   Reading app.flashes uses the session, which makes Symfony mark the response private: without a session cookie
    there cannot be any flash message, so a visitor's pages stay cacheable #}
 {% if app.request.hasPreviousSession %}
     {% for key, messages in app.flashes %}
@@ -12,7 +13,7 @@
                     {% elseif key == 'success' %}
                         <twig:Tabler:Icon name="lucide:check" />
                     {% endif %}
-                    {{ message|trans|raw }}
+                    {{ message|trans }}
                 </div>
             </twig:Tabler:Alert>
         {% endfor %}
