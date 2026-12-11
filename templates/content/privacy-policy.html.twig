@@ -9,7 +9,7 @@
 {% block meta_description 'Les données personnelles que By Night collecte, dont celles reçues de Google, Facebook et X à la connexion, leur usage, leurs destinataires, leur durée de conservation et vos droits.' %}
 
 {% set legal_lead = 'Les données personnelles que By Night collecte, ce qu\'il en fait, combien de temps il les garde et comment exercer vos droits.' %}
-{% set legal_updated = '2026-10-29' %}
+{% set legal_updated = '2026-12-11' %}
 {% set legal_sections = [
     {id: 'responsable', title: 'Responsable du traitement', number: 1},
     {id: 'donnees-collectees', title: 'Données collectées', number: 2},
@@ -53,13 +53,21 @@
                 <a href="#connexion-reseaux-sociaux">ci-dessous</a>.
             </li>
             <li>
-                <strong>Votre activité</strong> : les événements que vous publiez, importez ou exportez, vos favoris et vos
+                <strong>Votre activité</strong> : les événements que vous publiez, importez ou exportez, vos favoris, les
+                sorties où vous allez («&nbsp;J'y vais&nbsp;»), les organisateurs et les lieux que vous suivez, et vos
                 commentaires.
             </li>
             <li>
                 <strong>La sélection du week-end</strong>, si vous la demandez depuis votre compte : votre ville, la date de
                 votre demande et la dernière semaine envoyée. Elle vous est envoyée chaque jeudi par e-mail ; vous pouvez
                 vous désinscrire à tout moment par le lien de chaque envoi ou depuis votre compte.
+            </li>
+            <li>
+                <strong>Les alertes de votre compte</strong> : un e-mail quand une sortie où vous allez ou que vous gardez en
+                favori est annulée, change de dates ou de lieu, et quand un organisateur ou un lieu que vous suivez annonce
+                un événement ; si vous gérez une page organisateur, nos nouveautés pour les organisateurs, une fois par mois
+                au plus. Nous gardons ce que vous savez de chaque sortie et la date du dernier envoi, pour ne pas vous
+                écrire deux fois. Vous pouvez arrêter chacune par le lien de chaque envoi ou depuis votre compte.
             </li>
             <li>
                 <strong>Vos messages</strong> : les avis que vous nous envoyez depuis votre espace, les e-mails que vous
@@ -198,6 +206,14 @@
                         </td>
                     </tr>
                     <tr>
+                        <td>Les alertes de vos sorties et de vos abonnements, les nouveautés pour les organisateurs</td>
+                        <td>Intérêt légitime : vous tenir au courant de ce que vous suivez, chaque alerte s'arrête à votre demande</td>
+                        <td>
+                            Tant que le compte existe ; vos abonnements, jusqu'à ce que vous ne suiviez plus l'organisateur ou
+                            le lieu.
+                        </td>
+                    </tr>
+                    <tr>
                         <td>Vos avis et vos e-mails à support@by-night.fr</td>
                         <td>Intérêt légitime : vous répondre</td>
                         <td>
@@ -255,7 +271,7 @@
         <ul>
             <li>OVH (hébergement des serveurs et des fichiers, en France), où sont aussi installés nos journaux techniques, notre outil de suivi des erreurs (Sentry) et notre contrôle anti-robots (Cap) ;</li>
             <li>Cloudflare (diffusion des pages et protection du site) ;</li>
-            <li>Mailjet (envoi des e-mails : confirmation d'adresse, mot de passe oublié, suite donnée à un signalement, sélection du week-end) ;</li>
+            <li>Mailjet (envoi des e-mails : confirmation d'adresse, mot de passe oublié, suite donnée à un signalement, sélection du week-end, alertes de vos sorties et de vos abonnements, nouveautés pour les organisateurs) ;</li>
             <li>Google (cartes, vidéos YouTube, mesure d'audience et publicité) ;</li>
             <li>Meta (page Facebook, si vous l'affichez) ;</li>
             <li>Hyperknot (OpenFreeMap, en Hongrie : la carte des agendas, si vous l'affichez) ;</li>
