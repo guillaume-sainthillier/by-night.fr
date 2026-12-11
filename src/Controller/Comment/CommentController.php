@@ -11,9 +11,9 @@
 namespace App\Controller\Comment;
 
 use App\Controller\AbstractController as BaseController;
-use App\Entity\Comment;
 use App\Entity\Event;
 use App\Form\Type\CommentType;
+use App\Manager\CommentManager;
 use App\Repository\CommentRepository;
 use App\Security\Voter\EventVoter;
 use Silarhi\AppJsBundle\Http\FormViolationsResponse;
@@ -52,21 +52,15 @@ final class CommentController extends BaseController
 
     #[Route(path: '/{id<%patterns.id%>}/nouveau', name: 'app_comment_new', methods: ['GET', 'POST'])]
     #[IsGranted('ROLE_USER')]
-    public function new(Request $request, Event $event, CommentRepository $commentRepository): Response
+    public function new(Request $request, Event $event, CommentRepository $commentRepository, CommentManager $commentManager): Response
     {
-        $user = $this->getAppUser();
-        $comment = new Comment();
-        $comment->setUser($user);
-        $comment->setEvent($event);
-
+        $comment = $commentManager->create($this->getAppUser(), $event);
         $form = $this->createForm(CommentType::class, $comment, [
             'action' => $this->generateUrl('app_comment_new', ['id' => $event->getId()]),
         ]);
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
-            $em = $this->getEntityManager();
-            $em->persist($comment);
-            $em->flush();
+            $commentManager->publish($comment);
 
             $comments = $this->createMultipleEagerLoadingPaginator(
                 $commentRepository->findAllByEventQueryBuilder($event),

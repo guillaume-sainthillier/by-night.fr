@@ -13,6 +13,7 @@ namespace App\Controller\Comment;
 use App\Controller\AbstractController as BaseController;
 use App\Entity\Comment;
 use App\Form\Type\CommentType;
+use App\Manager\CommentManager;
 use App\Repository\CommentRepository;
 use App\Security\Voter\EventVoter;
 use Silarhi\AppJsBundle\Http\FormViolationsResponse;
@@ -51,27 +52,20 @@ final class ReplyController extends BaseController
 
     #[Route(path: '/{id<%patterns.id%>}/repondre', name: 'app_comment_reponse_new', options: ['expose' => true], methods: ['GET', 'POST'])]
     #[IsGranted('ROLE_USER')]
-    public function new(Request $request, Comment $comment): Response
+    public function new(Request $request, Comment $comment, CommentManager $commentManager): Response
     {
-        $user = $this->getAppUser();
-        $reponse = new Comment();
-        $reponse->setUser($user);
-        $reponse->setEvent($comment->getEvent());
-
-        $form = $this->createForm(CommentType::class, $reponse, [
+        $reply = $commentManager->createReply($this->getAppUser(), $comment);
+        $form = $this->createForm(CommentType::class, $reply, [
             'action' => $this->generateUrl('app_comment_reponse_new', ['id' => $comment->getId()]),
         ]);
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
-            $comment->addChild($reponse);
-            $em = $this->getEntityManager();
-            $em->persist($comment);
-            $em->flush();
+            $commentManager->publish($reply);
 
             return new JsonResponse([
                 'success' => true,
                 'comment' => $this->renderView('comment/reply/item.html.twig', [
-                    'comment' => $reponse,
+                    'comment' => $reply,
                 ]),
                 'reply_count' => \count($comment->getChildren()),
             ]);
