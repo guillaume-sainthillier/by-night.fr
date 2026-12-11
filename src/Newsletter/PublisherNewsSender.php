@@ -12,18 +12,17 @@ namespace App\Newsletter;
 
 use App\Entity\PublisherNewsDelivery;
 use App\Entity\User;
+use App\Enum\EmailList;
 use App\Enum\PublisherNewsAudience;
 use App\Enum\PublisherNewsEdition;
 use App\Manager\MailerManager;
 use App\Repository\PublisherRepository;
 use App\Repository\UserRepository;
-use App\Security\UnsubscribeLink;
+use App\Security\UnsubscribeUrl;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Generator;
-use Symfony\Component\HttpFoundation\UriSigner;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
-use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 /**
  * Sends an edition of the publishers' news (App\Enum\PublisherNewsEdition) to its audience, a member at a time, each
@@ -38,8 +37,7 @@ final readonly class PublisherNewsSender
         private PublisherRepository $publisherRepository,
         private MailerManager $mailerManager,
         private EntityManagerInterface $entityManager,
-        private UriSigner $uriSigner,
-        private UrlGeneratorInterface $urlGenerator,
+        private UnsubscribeUrl $unsubscribeUrl,
     ) {
     }
 
@@ -93,20 +91,8 @@ final readonly class PublisherNewsSender
             $user,
             $this->publisherRepository->findOneByOwner($user),
             $edition,
-            $this->getUnsubscribeUrl($user),
+            $this->unsubscribeUrl->generate($user, EmailList::PublisherNews),
             $to,
         );
-    }
-
-    /**
-     * Signed, so that it needs no login, and valid for a year (UnsubscribeLink): an old e-mail still unsubscribes.
-     */
-    public function getUnsubscribeUrl(User $user): string
-    {
-        return $this->uriSigner->sign($this->urlGenerator->generate(
-            'app_publisher_news_unsubscribe',
-            ['id' => $user->getId()],
-            UrlGeneratorInterface::ABSOLUTE_URL,
-        ), UnsubscribeLink::expiration());
     }
 }

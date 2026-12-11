@@ -18,19 +18,19 @@ use App\Entity\Publisher;
 use App\Entity\User;
 use App\Entity\UserEvent;
 use App\Enum\ContentRemovalType;
+use App\Enum\EmailList;
 use App\Enum\PublisherNewsEdition;
 use App\Enum\TwoFactorEvent;
 use App\Outing\OutingChange;
 use App\Outing\OutingChangeWording;
 use App\Outing\OutingState;
 use App\Search\DateRange;
-use App\Security\UnsubscribeLink;
+use App\Security\UnsubscribeUrl;
 use App\Utils\Utm;
 use DateTimeImmutable;
 use LogicException;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
-use Symfony\Component\HttpFoundation\UriSigner;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
@@ -46,7 +46,7 @@ final readonly class MailerManager
         private MailerInterface $mailer,
         private UrlGeneratorInterface $urlGenerator,
         private TranslatorInterface $translator,
-        private UriSigner $uriSigner,
+        private UnsubscribeUrl $unsubscribeUrl,
         #[Autowire(env: 'SUPPORT_BCC_EMAIL')]
         private string $supportBccEmail,
     ) {
@@ -147,7 +147,7 @@ final readonly class MailerManager
         $user = $outing->getUser() ?? throw new LogicException('The outing has no member.');
         $event = $outing->getEvent() ?? throw new LogicException('The outing has no event.');
         $now = OutingState::fromEvent($event);
-        $unsubscribeUrl = $this->uriSigner->sign($this->generateUrl('app_outing_alerts_unsubscribe', ['id' => $user->getId()]), UnsubscribeLink::expiration());
+        $unsubscribeUrl = $this->unsubscribeUrl->generate($user, EmailList::OutingAlerts);
 
         $email = $this->createEmail('email/outing-changed')
             ->to((string) $user->getEmail())

@@ -12,8 +12,10 @@ namespace App\Digest;
 
 use App\App\Location;
 use App\Entity\User;
+use App\Enum\EmailList;
 use App\Manager\MailerManager;
 use App\Search\DateRange;
+use App\Security\UnsubscribeUrl;
 use Doctrine\ORM\EntityManagerInterface;
 
 /**
@@ -28,7 +30,7 @@ final readonly class WeekendDigestSender
     public function __construct(
         private WeekendDigestSelector $selector,
         private MailerManager $mailerManager,
-        private WeekendDigestUnsubscribeUrl $unsubscribeUrl,
+        private UnsubscribeUrl $unsubscribeUrl,
         private EntityManagerInterface $entityManager,
     ) {
     }
@@ -58,7 +60,7 @@ final readonly class WeekendDigestSender
             return false;
         }
 
-        $this->mailerManager->sendWeekendDigestEmail($user, new Location()->setCity($city), $weekend, $events, $this->unsubscribeUrl->generate($user));
+        $this->mailerManager->sendWeekendDigestEmail($user, new Location()->setCity($city), $weekend, $events, $this->unsubscribeUrl->generate($user, EmailList::WeekendDigest));
         $user->setWeekendDigestSentWeek($week);
         $this->entityManager->flush();
 
