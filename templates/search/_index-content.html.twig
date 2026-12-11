@@ -1,10 +1,4 @@
-{% set currentType = type %}
-{% set options = {
-    '': 'Tout le site',
-    evenements: 'Les événements',
-    lieux: 'Les lieux',
-    membres: 'Les membres',
-} %}
+{% set types = enum('App\\Enum\\SearchType') %}
 
 {%- block search -%}
     <div class="row">
@@ -33,8 +27,9 @@
                                 <div class="mb-3">
                                     <label for="type">Parmi</label>
                                     <select id="type" name="type" class="form-select">
-                                        {% for value, label in options %}
-                                            <option value="{{ value }}" {{ value == currentType ? 'selected' }}>{{ label }}</option>
+                                        <option value="">Tout le site</option>
+                                        {% for case in enum_cases('App\\Enum\\SearchType') %}
+                                            <option value="{{ case.value }}" {{ case is same as(type) ? 'selected' }}>{{ case.label }}</option>
                                         {% endfor %}
                                     </select>
                                 </div>
@@ -53,9 +48,9 @@
         {# Nothing found: other words, or the whole site when the search kept to events, venues or members #}
         <twig:Tabler:Empty>
             <twig:Tabler:Empty:Img><twig:Illustration name="no-results" width="{{ 200 }}" /></twig:Tabler:Empty:Img>
-            <h2 class="empty-title">{{ result.message|trans({count: result.count}, 'messages+intl-icu') }}</h2>
+            <twig:Tabler:Empty:Title tag="h2">{{ result.message|trans({count: result.count}, 'messages+intl-icu') }}</twig:Tabler:Empty:Title>
             <twig:Tabler:Empty:Subtitle>Vérifiez l'orthographe, ou essayez un mot plus court ou plus courant.</twig:Tabler:Empty:Subtitle>
-            {% if currentType %}
+            {% if type %}
                 <twig:Tabler:Empty:Action>
                     <a class="btn" href="{{ path('app_search_index', {q: term}) }}">
                         <twig:Tabler:Icon name="lucide:search" />
@@ -68,23 +63,23 @@
         <h2>
             {{ result.message|trans({count: result.count}, 'messages+intl-icu') }}
         </h2>
-        {% if events.nbResults > 0 and (not type or type == 'evenements') %}
-            {% if type != 'evenements' %}
+        {% if events.nbResults > 0 and (not type or type is same as(types.Events)) %}
+            {% if type is not same as(types.Events) %}
                 <h3>{{ '{count, plural, one {Événement} other {Événements}}'|trans({count: events.nbResults}, 'messages+intl-icu') }} <twig:Tabler:Badge variant="info" class="number number-sm">{{ events.nbResults }}</twig:Tabler:Badge>
                 </h3>
             {% endif %}
             {{ include('search/content-events.html.twig') }}
         {% endif %}
 
-        {% if places.nbResults > 0 and (not type or type == 'lieux') %}
-            {% if type != 'lieux' %}
+        {% if places.nbResults > 0 and (not type or type is same as(types.Places)) %}
+            {% if type is not same as(types.Places) %}
                 <h3>{{ '{count, plural, one {Lieu} other {Lieux}}'|trans({count: places.nbResults}, 'messages+intl-icu') }} <twig:Tabler:Badge variant="info" class="number number-sm">{{ places.nbResults }}</twig:Tabler:Badge></h3>
             {% endif %}
             {{ include('search/content-places.html.twig') }}
         {% endif %}
 
-        {% if users.nbResults > 0 and (not type or type == 'membres') %}
-            {% if type != 'membres' %}
+        {% if users.nbResults > 0 and (not type or type is same as(types.Members)) %}
+            {% if type is not same as(types.Members) %}
                 <h3>{{ '{count, plural, one {Membre} other {Membres}}'|trans({count: users.nbResults}, 'messages+intl-icu') }} <twig:Tabler:Badge variant="info" class="number number-sm">{{ users.nbResults }}</twig:Tabler:Badge></h3>
             {% endif %}
             {{ include('search/content-users.html.twig') }}

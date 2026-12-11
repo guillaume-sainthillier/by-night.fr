@@ -112,7 +112,7 @@ final class PublisherFeedControllerTest extends AppWebTestCase
         $client->request('GET', '/organisateurs/le-bikini/widget');
 
         self::assertResponseIsSuccessful();
-        self::assertSelectorTextContains('.card-body', 'Aucun événement à venir');
+        self::assertSelectorTextContains('.empty-title', 'Aucun événement à venir');
     }
 
     public function testTheFeedsOfADeletedPublisherLeadToTheOneThatTookItsEvents(): void

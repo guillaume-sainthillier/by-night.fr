@@ -1,0 +1,14 @@
+{#
+    The link to the next page of a list: assets/js/listeners/load-more.ts loads that page in its place, where its own
+    LoadMore leads to the page after. The page it links to answers a script with the list's next page alone.
+
+    <twig:LoadMore href="{{ path('app_search_index', {q: term, page: events.nextPage}) }}">Plus de sorties</twig:LoadMore>
+#}
+{# @var href string the next page #}
+{# @var nofollow bool whether search engines should not follow it: a fragment of a page, not a page #}
+{% props href, nofollow = false %}
+<div {{ attributes.defaults({class: 'text-center my-4'}) }}>
+    <a class="btn btn-outline-primary more" href="{{ href }}"{% if nofollow %} rel="nofollow"{% endif %}>
+        {%- block content %}{% endblock -%}
+    </a>
+</div>

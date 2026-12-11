@@ -182,7 +182,7 @@ final class PublisherControllerTest extends AppWebTestCase
         }
 
         $crawler = $client->request('GET', '/organisateurs/le-bikini');
-        self::assertSelectorExists('#a-venir .load-more[data-url="/organisateurs/le-bikini/a-venir/2"]');
+        self::assertSelectorExists('#a-venir a.more[href="/organisateurs/le-bikini/a-venir/2"][rel="nofollow"]');
 
         $crawler = $client->request('GET', '/organisateurs/le-bikini/a-venir/2');
 
