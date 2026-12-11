@@ -61,6 +61,7 @@ final class CommentController extends BaseController
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
             $commentManager->publish($comment);
+            $this->getEntityManager()->flush();
 
             $comments = $this->createMultipleEagerLoadingPaginator(
                 $commentRepository->findAllByEventQueryBuilder($event),

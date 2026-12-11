@@ -227,7 +227,7 @@ final class SecurityController extends AbstractController
         $form = $this->createForm(PasskeyType::class, $key);
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
-            $this->twoFactorManager->renamePasskey($key);
+            $this->getEntityManager()->flush();
             $this->addFlash('success', "La clé d'accès est renommée.");
 
             return $this->redirectToSecurityTab();

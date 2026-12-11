@@ -31,7 +31,7 @@ final readonly class CommentManager
     }
 
     /**
-     * A member's new comment on an event, for its form: saved by publish().
+     * A member's new comment on an event, for its form: persisted by publish().
      */
     public function create(User $user, Event $event): Comment
     {
@@ -41,7 +41,7 @@ final readonly class CommentManager
     }
 
     /**
-     * A member's new reply to a comment, on the same event: saved by publish().
+     * A member's new reply to a comment, on the same event: persisted by publish().
      */
     public function createReply(User $user, Comment $comment): Comment
     {
@@ -52,7 +52,7 @@ final readonly class CommentManager
     }
 
     /**
-     * Saves a comment or a reply the member wrote. Flushes.
+     * Persists a comment or a reply the member wrote: its caller flushes.
      *
      * @throws TooManyRequestsHttpException when the member wrote too many in a short while
      */
@@ -65,6 +65,5 @@ final readonly class CommentManager
 
         $comment->getParent()?->addChild($comment);
         $this->entityManager->persist($comment);
-        $this->entityManager->flush();
     }
 }

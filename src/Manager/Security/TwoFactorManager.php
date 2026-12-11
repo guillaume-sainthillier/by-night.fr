@@ -20,7 +20,10 @@ use Webauthn\CredentialRecord;
 
 /**
  * The changes a member makes to their second factors: each is saved, then e-mailed to them (TwoFactorNotifier). The
- * recovery codes go with the last factor (User::dropBackupCodesWithoutSecondFactor()). Every method flushes.
+ * recovery codes go with the last factor (User::dropBackupCodesWithoutSecondFactor()).
+ *
+ * Every method flushes, rather than its caller: the e-mail must only leave once the change is saved, or a member would
+ * be told of a factor that a failed flush never turned on or off.
  */
 final readonly class TwoFactorManager
 {
@@ -68,14 +71,6 @@ final readonly class TwoFactorManager
     {
         WebauthnKey::register($record, $user, $name);
         $this->save($user, TwoFactorEvent::PasskeyAdded, ['name' => $name]);
-    }
-
-    /**
-     * Its new name: no e-mail, the factor stays the same.
-     */
-    public function renamePasskey(WebauthnKey $key): void
-    {
-        $this->entityManager->flush();
     }
 
     public function removePasskey(User $user, WebauthnKey $key): void

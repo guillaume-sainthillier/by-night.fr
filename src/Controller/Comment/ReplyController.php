@@ -61,6 +61,7 @@ final class ReplyController extends BaseController
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
             $commentManager->publish($reply);
+            $this->getEntityManager()->flush();
 
             return new JsonResponse([
                 'success' => true,

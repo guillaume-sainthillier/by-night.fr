@@ -16,6 +16,8 @@ use App\Factory\UserFactory;
 use App\Manager\CommentManager;
 use App\Tests\AppKernelTestCase;
 
+use function Zenstruck\Foundry\Persistence\flush_after;
+
 final class CommentManagerTest extends AppKernelTestCase
 {
     public function testACommentIsTheMembersOnTheEvent(): void
@@ -24,7 +26,7 @@ final class CommentManagerTest extends AppKernelTestCase
         $event = EventFactory::createOne();
 
         $comment = $this->manager()->create($user, $event)->setComment('Qui vient ce soir ?');
-        $this->manager()->publish($comment);
+        flush_after(fn () => $this->manager()->publish($comment));
 
         $saved = CommentFactory::find(['comment' => 'Qui vient ce soir ?']);
         self::assertSame($user->getId(), $saved->getUser()?->getId());
@@ -38,7 +40,7 @@ final class CommentManagerTest extends AppKernelTestCase
         $user = UserFactory::createOne();
 
         $reply = $this->manager()->createReply($user, $comment)->setComment('Moi, avec plaisir');
-        $this->manager()->publish($reply);
+        flush_after(fn () => $this->manager()->publish($reply));
 
         $saved = CommentFactory::find(['comment' => 'Moi, avec plaisir']);
         self::assertSame($comment->getId(), $saved->getParent()?->getId());
