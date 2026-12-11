@@ -13,9 +13,11 @@ namespace App\Follow;
 use App\Entity\Event;
 use App\Entity\Follow;
 use App\Entity\User;
+use App\Enum\EmailList;
 use App\Manager\MailerManager;
 use App\Repository\EventRepository;
 use App\Repository\FollowRepository;
+use App\Security\UnsubscribeUrl;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 
@@ -33,7 +35,7 @@ final readonly class FollowAlertSender
         private FollowRepository $followRepository,
         private EventRepository $eventRepository,
         private MailerManager $mailerManager,
-        private FollowAlertUnsubscribeUrl $unsubscribeUrl,
+        private UnsubscribeUrl $unsubscribeUrl,
         private EntityManagerInterface $entityManager,
     ) {
     }
@@ -63,7 +65,7 @@ final readonly class FollowAlertSender
             return false;
         }
 
-        $this->mailerManager->sendFollowAlertEmail($user, \array_slice($events, 0, self::MAX_EVENTS), \count($events), $this->unsubscribeUrl->generate($user));
+        $this->mailerManager->sendFollowAlertEmail($user, \array_slice($events, 0, self::MAX_EVENTS), \count($events), $this->unsubscribeUrl->generate($user, EmailList::FollowAlerts));
         $this->entityManager->flush();
 
         return true;

@@ -14,6 +14,8 @@ use App\Entity\User;
 use App\Stats\MemberStats;
 use DateTimeImmutable;
 
+use function Symfony\Component\Clock\now;
+
 /**
  * The badges a member earns on their profile (/membres/{slug}--{id}), from what their calendar and their account say.
  * Each threshold rewards a few dozen of the ~1,300 members with a calendar (measured on 2026-09-26): enough to be seen,
@@ -71,8 +73,10 @@ enum MemberDistinction: string
     /**
      * @return list<self> the distinctions the member has earned, in the order of the cases
      */
-    public static function earnedBy(User $user, MemberStats $stats, DateTimeImmutable $today = new DateTimeImmutable('today')): array
+    public static function earnedBy(User $user, MemberStats $stats, ?DateTimeImmutable $today = null): array
     {
+        $today ??= now()->setTime(0, 0);
+
         $total = $stats->activity->getTotal();
         $byWeekday = $stats->activity->getByWeekday();
         $createdAt = $user->getCreatedAt();

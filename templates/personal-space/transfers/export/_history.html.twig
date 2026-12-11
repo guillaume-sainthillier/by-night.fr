@@ -5,7 +5,9 @@
         <twig:Tabler:Card:Title>Vos derniers exports</twig:Tabler:Card:Title>
     </twig:Tabler:Card:Header>
     {% if exports is empty %}
-        <twig:Tabler:Card:Body class="text-secondary">Aucun export pour l’instant&nbsp;: vos fichiers apparaîtront ici, prêts à télécharger.</twig:Tabler:Card:Body>
+        <twig:Tabler:Empty title="Aucun export pour l’instant" subtitle="Vos fichiers apparaîtront ici, prêts à télécharger.">
+            <twig:block name="icon"><twig:Tabler:Empty:Icon><twig:Tabler:Icon name="lucide:download" /></twig:Tabler:Empty:Icon></twig:block>
+        </twig:Tabler:Empty>
     {% else %}
         <twig:Tabler:ListGroup flush>
             {% for export in exports %}

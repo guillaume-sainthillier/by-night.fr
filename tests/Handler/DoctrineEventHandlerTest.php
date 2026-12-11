@@ -41,6 +41,7 @@ use App\Tests\AppKernelTestCase;
 use DateTimeImmutable;
 use Doctrine\Bundle\DoctrineBundle\Middleware\BacktraceDebugDataHolder;
 use Override;
+use Psr\Clock\ClockInterface;
 use RuntimeException;
 use Symfony\Component\Messenger\Transport\InMemory\InMemoryTransport;
 
@@ -1212,6 +1213,7 @@ final class DoctrineEventHandlerTest extends AppKernelTestCase
             $container->get(EventImageDownloadScheduler::class),
             $container->get(EventContentHasher::class),
             $container->get(EventCategoryResolver::class),
+            $container->get(ClockInterface::class),
         )));
         $imageTransport = $container->get('messenger.transport.image');
         $this->assertInstanceOf(InMemoryTransport::class, $imageTransport);
@@ -1322,6 +1324,7 @@ final class DoctrineEventHandlerTest extends AppKernelTestCase
             $container->get(EventImageDownloadScheduler::class),
             $container->get(EventContentHasher::class),
             $container->get(EventCategoryResolver::class),
+            $container->get(ClockInterface::class),
         )));
 
         $dto = $this->createRetriedEventDto();

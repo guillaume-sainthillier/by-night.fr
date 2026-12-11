@@ -15,6 +15,7 @@ use App\Entity\EventImport;
 use App\Entity\User;
 use App\Mercure\UserChannel;
 use Psr\Log\LoggerInterface;
+use Silarhi\AppJsBundle\Attribute\ConstantsToJs;
 use Symfony\Component\Mercure\HubInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Throwable;
@@ -24,8 +25,10 @@ use Throwable;
  * under the job's own IRI. A page that missed an update catches up with the next one, or reads the state again
  * when it reconnects (the job's JSON route).
  *
- * The hub being down only costs the live progress: the job goes on, its page shows it on the next load.
+ * The hub being down only costs the live progress: the job goes on, its page shows it on the next load. The event
+ * types are those the pages listen to (assets/js/constants/TransferNotifier.ts).
  */
+#[ConstantsToJs]
 final readonly class TransferNotifier
 {
     public const string IMPORT_EVENT = 'event-import';

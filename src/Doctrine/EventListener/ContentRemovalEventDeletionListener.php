@@ -15,10 +15,10 @@ use App\Entity\Event;
 use App\Enum\ContentRemovalRequestStatus;
 use App\Manager\MailerManager;
 use App\Repository\ContentRemovalRequestRepository;
-use DateTimeImmutable;
 use Doctrine\Bundle\DoctrineBundle\Attribute\AsDoctrineListener;
 use Doctrine\ORM\Event\OnFlushEventArgs;
 use Doctrine\ORM\Events;
+use Psr\Clock\ClockInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -43,6 +43,7 @@ final class ContentRemovalEventDeletionListener
         private readonly ContentRemovalRequestRepository $contentRemovalRequestRepository,
         private readonly MailerManager $mailerManager,
         private readonly LoggerInterface $logger,
+        private readonly ClockInterface $clock,
     ) {
     }
 
@@ -71,7 +72,7 @@ final class ContentRemovalEventDeletionListener
                 // is considered handled: close it in the same transaction as the deletion.
                 if (ContentRemovalRequestStatus::Pending === $contentRemovalRequest->getStatus()) {
                     $contentRemovalRequest->setStatus(ContentRemovalRequestStatus::Processed);
-                    $contentRemovalRequest->setProcessedAt(new DateTimeImmutable());
+                    $contentRemovalRequest->setProcessedAt($this->clock->now());
                     $unitOfWork->computeChangeSet($metadata, $contentRemovalRequest);
                 }
             }

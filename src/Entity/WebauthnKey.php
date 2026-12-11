@@ -23,6 +23,9 @@ use Doctrine\ORM\Mapping\Table;
 use Doctrine\ORM\Mapping\UniqueConstraint;
 use Symfony\Bridge\Doctrine\Types\UuidType;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
+
+use function Symfony\Component\Clock\now;
+
 use Symfony\Component\Uid\Uuid;
 use Symfony\Component\Validator\Constraints as Assert;
 use Webauthn\CredentialRecord;
@@ -99,7 +102,7 @@ final class WebauthnKey extends PublicKeyCredentialSource
             $uvInitialized,
         );
         $this->uuid = Uuid::v4();
-        $this->createdAt = new DateTimeImmutable();
+        $this->createdAt = now();
     }
 
     public static function register(CredentialRecord $record, User $user, string $name): self
@@ -175,7 +178,7 @@ final class WebauthnKey extends PublicKeyCredentialSource
      */
     public function markAsUsed(): self
     {
-        $this->lastUsedAt = new DateTimeImmutable();
+        $this->lastUsedAt = now();
 
         return $this;
     }

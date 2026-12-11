@@ -7,12 +7,12 @@ import { describe, expect, test } from 'vitest'
 import { leafLines } from '@/js/utils/dateLeaf'
 
 describe('leafLines', () => {
-    test('gives the month, the day and the weekday of the date, as the Twig component does', () => {
-        expect(leafLines('2026-03-27')).toEqual(['mars', '27', 'Vendredi'])
+    test('gives the weekday, the day and the month of the date, in the order of the Twig component', () => {
+        expect(leafLines('2026-03-27')).toEqual(['Vendredi', '27', 'mars'])
     })
 
     test('drops the dot of an abbreviated month, like the trim of the Twig component', () => {
-        expect(leafLines('2026-09-26')).toEqual(['sept', '26', 'Samedi'])
+        expect(leafLines('2026-09-26')).toEqual(['Samedi', '26', 'sept'])
     })
 
     test('gives a dash while the row has no date', () => {

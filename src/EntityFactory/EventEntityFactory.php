@@ -25,7 +25,7 @@ use App\Import\EventContentHasher;
 use App\Utils\ImageUrl;
 use App\Utils\ObjectKey;
 use App\Utils\UnitOfWorkOptimizer;
-use DateTimeImmutable;
+use Psr\Clock\ClockInterface;
 
 /**
  * @implements EntityFactoryInterface<EventDto, Event>
@@ -37,6 +37,7 @@ final readonly class EventEntityFactory implements EntityFactoryInterface
         private EventImageDownloadScheduler $imageDownloadScheduler,
         private EventContentHasher $contentHasher,
         private EventCategoryResolver $categoryResolver,
+        private ClockInterface $clock,
     ) {
     }
 
@@ -58,7 +59,7 @@ final readonly class EventEntityFactory implements EntityFactoryInterface
         // Sync timesheets from DTO. Sessions are indexed and the search listener only
         // watches the event row: a timesheet change alone must still mark it updated.
         if ($this->syncTimesheets($entity, $dto)) {
-            $entity->setUpdatedAt(new DateTimeImmutable());
+            $entity->setUpdatedAt($this->clock->now());
         }
 
         $entity->setStartDate($dto->startDate);

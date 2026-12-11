@@ -11,7 +11,7 @@
 namespace App\Command;
 
 use App\Elasticsearch\AgendaTypeClassifier;
-use DateTimeImmutable;
+use Psr\Clock\ClockInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -27,6 +27,7 @@ final class EventsClassifyAgendaTypesCommand extends Command
 {
     public function __construct(
         private readonly AgendaTypeClassifier $classifier,
+        private readonly ClockInterface $clock,
     ) {
         parent::__construct();
     }
@@ -35,7 +36,7 @@ final class EventsClassifyAgendaTypesCommand extends Command
     {
         $io = new SymfonyStyle($input, $output);
 
-        $written = $this->classifier->refresh(new DateTimeImmutable('today'));
+        $written = $this->classifier->refresh($this->clock->now()->setTime(0, 0));
 
         $io->success(\sprintf('Agenda types of %d events updated.', $written));
 

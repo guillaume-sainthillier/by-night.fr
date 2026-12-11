@@ -11,7 +11,7 @@
     {% set others = managed_publishers()|filter(publisher => publisher.id != currentPublisher.id) %}
     <li class="nav-item dropdown publisher-switcher">
         <a href="#" class="nav-link d-flex align-items-center lh-1 active" data-bs-toggle="dropdown" role="button" aria-expanded="false" aria-label="Page organisateur {{ currentPublisher.name }}">
-            <twig:Publisher:Avatar publisher="{{ currentPublisher }}" size="{{ 32 }}" class="avatar-sm" />
+            <twig:Publisher:Avatar publisher="{{ currentPublisher }}" width="{{ 32 }}" class="avatar-sm" />
             {% if show_name %}
                 <span class="d-none d-xl-block ps-2">{{ currentPublisher.name }}</span>
             {% endif %}
@@ -42,7 +42,7 @@
                 <twig:Tabler:Dropdown:Header>Changer de page organisateur</twig:Tabler:Dropdown:Header>
                 {% for publisher in others %}
                     <twig:Tabler:Dropdown:Item href="{{ publisher_switch_url(publisher) }}" class="d-flex align-items-center gap-2">
-                        <twig:Publisher:Avatar publisher="{{ publisher }}" size="{{ 24 }}" class="avatar-xs" />
+                        <twig:Publisher:Avatar publisher="{{ publisher }}" width="{{ 24 }}" class="avatar-xs" />
                         {{ publisher.name }}
                     </twig:Tabler:Dropdown:Item>
                 {% endfor %}

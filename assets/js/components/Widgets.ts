@@ -72,7 +72,7 @@ export default class Widgets {
         const offset = elem.getBoundingClientRect()
         const origin = container.getBoundingClientRect()
         // A row of cards scrolls sideways on a phone (.row-scroll-mobile) and wraps on wider screens
-        if (container.classList.contains('scroll-area-horizontal') || container.scrollWidth > container.clientWidth) {
+        if (container.scrollWidth > container.clientWidth) {
             container.scrollBy({ left: offset.left - origin.left + 1, behavior: 'smooth' })
         } else {
             container.scrollBy({ top: offset.top - origin.top, behavior: 'smooth' })

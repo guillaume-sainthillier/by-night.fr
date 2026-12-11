@@ -14,6 +14,7 @@ use App\Entity\Event;
 use App\Repository\EventVisitStatRepository;
 use App\Search\DateRange;
 use DateTimeImmutable;
+use Psr\Clock\ClockInterface;
 
 /**
  * The audience of the member's events, read from what EventVisitSync copied. An event that turned out to be a
@@ -27,6 +28,7 @@ final readonly class EventAudienceReport
 
     public function __construct(
         private EventVisitStatRepository $eventVisitStatRepository,
+        private ClockInterface $clock,
     ) {
     }
 
@@ -36,7 +38,7 @@ final readonly class EventAudienceReport
     public function forEvent(Event $event, DateRange $range): EventAudience
     {
         $id = (int) $event->getCanonicalEvent()->getId();
-        $to = $range->to ?? new DateTimeImmutable('today');
+        $to = $range->to ?? $this->clock->now()->setTime(0, 0);
         $daily = $this->eventVisitStatRepository->findDaily($id, $range);
 
         $days = [];

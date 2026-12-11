@@ -2,24 +2,24 @@
     A country portal. "featured": the big card (badge, count box, a sentence about its cities, a button); otherwise the
     side card (flag, name, count, cities, and a footer with its tagline and a link).
 
-    <twig:Location:CountryCard country="{{ france }}" events="{{ 202259 }}" cities="{{ ['Paris', 'Marseille', 'Lyon'] }}" featured="{{ true }}" />
+    <twig:Location:CountryCard country="{{ france }}" eventCount="{{ 202259 }}" cities="{{ ['Paris', 'Marseille', 'Lyon'] }}" featured="{{ true }}" />
 #}
 {# @var country \App\Entity\Country #}
 {# @var cities list<string> its busiest cities, the busiest first #}
-{% props country, events = 0, cities = [], featured = false %}
+{% props country, eventCount = 0, cities = [], featured = false %}
 {% set url = path('app_location_index', {location: country.slug}) %}
 {% if featured %}
     <a href="{{ url }}" title="Que faire {{ country.atDisplayName }}&nbsp;?" {{ attributes.defaults({class: 'card card-lg card-layout text-reset h-100 mb-0'}) }}>
         <twig:Tabler:Card:Body class="d-flex flex-column justify-content-between gap-4">
             <div class="d-flex flex-column flex-sm-row align-items-sm-start justify-content-between gap-3">
                 <div class="d-flex align-items-center gap-3">
-                    <twig:Flag code="{{ country.id }}" size="{{ 52 }}" />
+                    <twig:Flag code="{{ country.id }}" width="{{ 52 }}" />
                     <h3 class="h1 mb-0">{{ country.displayName }}</h3>
                 </div>
                 <twig:Tabler:Card size="sm" class="bg-light flex-shrink-0 text-sm-end mb-0">
                     <div class="card-body">
-                        <div class="h2 text-primary mb-0">{{ events|format_number() }}</div>
-                        <div class="subheader">{{ '{count, plural, one {sortie à venir} other {sorties à venir}}'|trans({count: events}, 'messages+intl-icu') }}</div>
+                        <div class="h2 text-primary mb-0">{{ eventCount|format_number() }}</div>
+                        <div class="subheader">{{ '{count, plural, one {sortie à venir} other {sorties à venir}}'|trans({count: eventCount}, 'messages+intl-icu') }}</div>
                     </div>
                 </twig:Tabler:Card>
             </div>
@@ -46,14 +46,14 @@
     <a href="{{ url }}" title="Que faire {{ country.atDisplayName }}&nbsp;?" {{ attributes.defaults({class: 'card card-layout card-link-pop text-reset h-100 mb-0'}) }}>
         <twig:Tabler:Card:Body>
             <div class="d-flex align-items-start gap-3">
-                <twig:Flag code="{{ country.id }}" size="{{ 32 }}" class="mt-1" />
+                <twig:Flag code="{{ country.id }}" width="{{ 32 }}" class="mt-1" />
                 <div class="min-w-0 flex-fill">
                     {# The count goes under the name when both do not fit: beside it, it broke "La Réunion" in two and ran
                        off a narrow card #}
                     <div class="d-flex flex-wrap align-items-start justify-content-between gap-1">
                         <h3 class="h2 mb-0">{{ country.displayName }}</h3>
                         <twig:Tabler:Badge variant="secondary" light class="flex-shrink-0">
-                            {{- '{count, plural, one {# sortie} other {# sorties}}'|trans({count: events}, 'messages+intl-icu') -}}
+                            {{- '{count, plural, one {# sortie} other {# sorties}}'|trans({count: eventCount}, 'messages+intl-icu') -}}
                         </twig:Tabler:Badge>
                     </div>
                     {% if cities %}

@@ -1,9 +1,5 @@
 <twig:Event:ListGridVertical events="{{ events }}" />
 
 {% if events.hasNextPage() %}
-    <div class="text-center my-4">
-        <a class="btn btn-outline-primary more" href="{{ path('app_search_index', {q: term, page: events.getNextPage(), type: 'evenements', city: near?.slug}) }}">
-            Plus de sorties
-        </a>
-    </div>
+    <twig:LoadMore href="{{ path('app_search_index', {q: term, page: events.getNextPage(), type: enum('App\\Enum\\SearchType').Events.value, city: near?.slug}) }}">Plus de sorties</twig:LoadMore>
 {% endif %}

@@ -16,6 +16,8 @@ use DateTimeImmutable;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
+use function Symfony\Component\Clock\now;
+
 /**
  * The page of a deleted event, member, publisher or venue, which answers 410 Gone rather than 404 (DeletedPageListener
  * writes it). Kept when another one takes the slug: the page is found first, and answers again.
@@ -38,7 +40,7 @@ final class DeletedPage
         #[ORM\Column(type: Types::STRING, length: 255)]
         private string $identifier,
     ) {
-        $this->deletedAt = new DateTimeImmutable();
+        $this->deletedAt = now();
     }
 
     public function getKind(): DeletedPageKind

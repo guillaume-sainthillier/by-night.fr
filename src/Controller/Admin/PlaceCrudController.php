@@ -138,7 +138,9 @@ final class PlaceCrudController extends AbstractCrudController
             }
 
             $target = $chosen[0];
-            $name = (string) $target;
+            // EasyAdmin prints its flash messages as HTML (flash_messages.html.twig): a venue's name comes from a
+            // feed or a member, so it is escaped here
+            $name = htmlspecialchars((string) $target, \ENT_QUOTES | \ENT_SUBSTITUTE);
             $result = $this->placeMerger->merge($target, $places);
             $this->addFlash('success', \sprintf(
                 '%d lieu(x) fusionné(s) dans %s : %d événement(s), %d identité(s) source et %d slug(s) repris.',

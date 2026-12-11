@@ -1,9 +1,5 @@
 <twig:Event:ListGridVertical events="{{ events }}" stretched="{{ true }}" />
 
 {% if events.hasNextPage %}
-    <div class="load-more text-center my-3" data-url="{{ path(isNext ? 'app_user_events_next' : 'app_user_events_previous', {id: user.id, slug: user.slug, page: events.nextPage}) }}">
-        <twig:Tabler:Button variant="primary" appearance="outline" type="button">
-            Plus de sorties
-        </twig:Tabler:Button>
-    </div>
+    <twig:LoadMore href="{{ path(isNext ? 'app_user_events_next' : 'app_user_events_previous', {id: user.id, slug: user.slug, page: events.nextPage}) }}" nofollow="{{ true }}">Plus de sorties</twig:LoadMore>
 {% endif %}

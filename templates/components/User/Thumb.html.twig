@@ -1,10 +1,9 @@
 {# @var user \App\Entity\User #}
 {# @var width int #}
 {# @var height int|null #}
-{# @var lazy bool #}
 {# @var fit string #}
 {# @var priority bool #}
-{% props user, width, height = null, lazy = false, fit = 'crop', priority = false %}
+{% props user, width, height = null, fit = 'crop', priority = false %}
 {% set picture = user_picture(user) %}
 <twig:Picasso:Image
     loader="{{ picture.loader }}"

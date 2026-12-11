@@ -28,7 +28,7 @@
                     {% set place = follow.place %}
                     <twig:Tabler:ListGroup:Item class="d-flex flex-wrap align-items-center gap-3">
                         {% if publisher %}
-                            <twig:Publisher:Avatar publisher="{{ publisher }}" size="{{ 40 }}" class="flex-shrink-0" />
+                            <twig:Publisher:Avatar publisher="{{ publisher }}" width="{{ 40 }}" class="flex-shrink-0" />
                         {% else %}
                             <twig:Tabler:Avatar color="teal" class="flex-shrink-0"><twig:Tabler:Icon name="lucide:landmark" /></twig:Tabler:Avatar>
                         {% endif %}
@@ -41,7 +41,7 @@
                                 <div class="small text-secondary text-truncate">Lieu{% if place.cityName %} · {{ place.cityName }}{% endif %}</div>
                             {% endif %}
                         </div>
-                        <twig:FollowButton target="{{ follow.target }}" small="{{ true }}" />
+                        <twig:FollowButton target="{{ follow.target }}" size="sm" />
                     </twig:Tabler:ListGroup:Item>
                 {% endfor %}
             </twig:Tabler:ListGroup>

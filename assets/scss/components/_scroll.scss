@@ -2,23 +2,4 @@
 
 .scroll-area {
     display: flex;
-
-    &.scroll-area-horizontal {
-        flex-direction: row;
-        flex-wrap: nowrap;
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
-        padding-bottom: 0.5rem;
-
-        .scroll-item {
-            flex: 0 0 auto;
-        }
-
-        .card {
-            width: 100%;
-            max-width: 17.5rem;
-            margin-right: 1rem;
-            margin-bottom: 0;
-        }
-    }
 }

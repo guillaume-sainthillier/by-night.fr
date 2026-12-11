@@ -1,3 +1,5 @@
+import { EXPORT_EVENT, IMPORT_EVENT } from '@/js/constants/TransferNotifier'
+
 /**
  * The live progress of a member's imports and exports. Their worker publishes each step on the member's Mercure
  * channel (TransferNotifier): the whole state of the job, under the job's IRI ("@id"). The pages render that
@@ -60,7 +62,7 @@ export interface FollowTransfersOptions {
 }
 
 /** The SSE event types of the channel's updates */
-const TRANSFER_EVENTS = ['event-import', 'event-export']
+const TRANSFER_EVENTS = [IMPORT_EVENT, EXPORT_EVENT]
 
 /**
  * Calls `onChange` when a job changes, and each time the stream (re)opens: what happened before the subscription is

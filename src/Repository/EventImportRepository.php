@@ -17,6 +17,7 @@ use App\Enum\EventImportStatus;
 use DateTimeImmutable;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
+use Psr\Clock\ClockInterface;
 
 /**
  * @extends ServiceEntityRepository<EventImport>
@@ -28,7 +29,7 @@ use Doctrine\Persistence\ManagerRegistry;
  */
 final class EventImportRepository extends ServiceEntityRepository
 {
-    public function __construct(ManagerRegistry $registry)
+    public function __construct(ManagerRegistry $registry, private readonly ClockInterface $clock)
     {
         parent::__construct($registry, EventImport::class);
     }
@@ -72,7 +73,7 @@ final class EventImportRepository extends ServiceEntityRepository
             ->where('t.id = :id')
             ->andWhere('t.status IN (:from)')
             ->setParameter('to', $to->value)
-            ->setParameter('now', new DateTimeImmutable())
+            ->setParameter('now', $this->clock->now())
             ->setParameter('id', $entity->getId())
             ->setParameter('from', array_map(static fn (EventImportStatus $status): string => $status->value, $from))
             ->getQuery()

@@ -11,10 +11,10 @@
 namespace App\Tests\Digest;
 
 use App\Digest\WeekendDigestSender;
-use App\Digest\WeekendDigestUnsubscribeUrl;
 use App\Entity\City;
 use App\Entity\Event;
 use App\Entity\User;
+use App\Enum\EmailList;
 use App\Factory\CityFactory;
 use App\Factory\EventFactory;
 use App\Factory\PlaceFactory;
@@ -24,10 +24,12 @@ use App\Message\SendWeekendDigest;
 use App\MessageHandler\SendWeekendDigestHandler;
 use App\Repository\UserRepository;
 use App\Search\DateRange;
+use App\Security\UnsubscribeUrl;
 use App\Tests\AppKernelTestCase;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\RequiresPhpExtension;
+use Psr\Clock\ClockInterface;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use Symfony\Component\Mime\Email;
 
@@ -72,7 +74,7 @@ final class WeekendDigestSenderTest extends AppKernelTestCase
         self::assertEmailTextBodyContains($email, 'utm_campaign=' . $week . '&utm_content=event');
         self::assertEmailTextBodyContains($email, 'Concert 3');
 
-        $unsubscribeUrl = self::getContainer()->get(WeekendDigestUnsubscribeUrl::class)->generate($user);
+        $unsubscribeUrl = self::getContainer()->get(UnsubscribeUrl::class)->generate($user, EmailList::WeekendDigest);
         self::assertEmailHeaderSame($email, 'List-Unsubscribe', '<' . $unsubscribeUrl . '>');
         self::assertEmailHeaderSame($email, 'List-Unsubscribe-Post', 'List-Unsubscribe=One-Click');
 
@@ -114,7 +116,7 @@ final class WeekendDigestSenderTest extends AppKernelTestCase
     public function testAMessageOfAWeekendOverSendsNothing(): void
     {
         $user = $this->subscriber();
-        $handler = new SendWeekendDigestHandler(self::getContainer()->get(UserRepository::class), $this->sender($this->events(3)));
+        $handler = new SendWeekendDigestHandler(self::getContainer()->get(UserRepository::class), $this->sender($this->events(3)), self::getContainer()->get(ClockInterface::class));
 
         $handler(new SendWeekendDigest((int) $user->getId(), new DateTimeImmutable('-9 days'), new DateTimeImmutable('-7 days')));
         self::assertEmailCount(0);
@@ -134,7 +136,7 @@ final class WeekendDigestSenderTest extends AppKernelTestCase
         return new WeekendDigestSender(
             $this->weekendSelector($found),
             $container->get(MailerManager::class),
-            $container->get(WeekendDigestUnsubscribeUrl::class),
+            $container->get(UnsubscribeUrl::class),
             $container->get(EntityManagerInterface::class),
         );
     }

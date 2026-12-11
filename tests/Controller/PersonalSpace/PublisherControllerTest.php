@@ -308,6 +308,25 @@ final class PublisherControllerTest extends AppWebTestCase
         self::assertResponseStatusCodeSame(410);
     }
 
+    public function testTheMessageShowsTheDeletedPagesNameAsText(): void
+    {
+        $client = self::createClient();
+        $user = UserFactory::createOne();
+        PublisherFactory::createOne(['owner' => $user, 'name' => '<i onclick="x()">Le Ramier</i>', 'slug' => 'le-ramier']);
+        PublisherFactory::createOne(['owner' => $user, 'name' => 'Le Bikini']);
+        $client->loginUser($user);
+
+        $crawler = $client->request('GET', '/espace-perso/organisateurs/le-ramier/page');
+        $client->submit($crawler->selectButton('Supprimer la page')->form(), [
+            'publisher_delete[name]' => '<i onclick="x()">Le Ramier</i>',
+        ]);
+        $client->followRedirect();
+        $client->followRedirect();
+
+        self::assertSelectorTextContains('.alert', '<i onclick="x()">Le Ramier</i>');
+        self::assertSelectorNotExists('.alert i[onclick]');
+    }
+
     public function testAPageIsKeptWhenItsNameIsMistyped(): void
     {
         $client = self::createClient();

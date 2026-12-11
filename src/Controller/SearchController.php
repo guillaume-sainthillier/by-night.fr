@@ -15,6 +15,7 @@ use App\Entity\City;
 use App\Entity\Event;
 use App\Entity\Place;
 use App\Entity\User;
+use App\Enum\SearchType;
 use App\Repository\EventRepository;
 use App\Repository\PlaceRepository;
 use App\Repository\UserRepository;
@@ -40,14 +41,10 @@ final class SearchController extends AbstractController
     {
         // Scanners send bytes that are not UTF-8 ("q=e%C0%A7"): they would break the JSON-LD of the page
         $q = trim(mb_scrub($request->query->getString('q'), 'UTF-8'));
-        $type = $request->query->getString('type');
+        $type = SearchType::tryFrom($request->query->getString('type'));
         $page = max($request->query->getInt('page'), 1);
         if (!ResultWindow::contains($page, self::ITEMS_PER_PAGE)) {
             throw $this->createNotFoundException();
-        }
-
-        if (!\in_array($type, ['evenements', 'lieux', 'membres'], true)) {
-            $type = null;
         }
 
         // The city of the page the search came from (the header): its events and those around come first. A slug,
@@ -55,49 +52,32 @@ final class SearchController extends AbstractController
         $citySlug = $request->query->getString('city');
         $near = '' !== $citySlug ? $lazyLocationFactory->createWithCity($citySlug)?->getCity() : null;
 
-        $events = $this->createEmptyPaginator($page, self::ITEMS_PER_PAGE);
-        $places = $this->createEmptyPaginator($page, self::ITEMS_PER_PAGE);
-        $users = $this->createEmptyPaginator($page, self::ITEMS_PER_PAGE);
+        $lists = [];
+        foreach (SearchType::cases() as $list) {
+            $lists[$list->getList()] = $this->createEmptyPaginator($page, self::ITEMS_PER_PAGE);
+        }
+
         if ('' !== $q) {
-            if (!$type || 'evenements' === $type) { // Search for events
-                $events = $this->searchEvents($rm, $eventRepository, $q, $near, $page, self::ITEMS_PER_PAGE);
-
-                if ($request->isXmlHttpRequest()) {
-                    return $this->render('search/content-events.html.twig', [
-                        'type' => $type,
-                        'term' => $q,
-                        'near' => $near,
-                        'page' => $page,
-                        'events' => $events,
-                    ]);
+            foreach (SearchType::cases() as $list) {
+                if (null !== $type && $type !== $list) {
+                    continue;
                 }
-            }
 
-            // The venues, those without events to come too: the events' search lists only what is still to come
-            if (!$type || 'lieux' === $type) {
-                $places = $this->searchPlaces($rm, $placeRepository, $q, $near, $page, self::ITEMS_PER_PAGE);
+                // The venues, those without events to come too: the events' search lists only what is still to come
+                $lists[$list->getList()] = match ($list) {
+                    SearchType::Events => $this->searchEvents($rm, $eventRepository, $q, $near, $page, self::ITEMS_PER_PAGE),
+                    SearchType::Places => $this->searchPlaces($rm, $placeRepository, $q, $near, $page, self::ITEMS_PER_PAGE),
+                    SearchType::Members => $this->searchUsers($rm, $userRepository, $q, $page, self::ITEMS_PER_PAGE),
+                };
 
+                // The next page of a list (LoadMore): that list alone
                 if ($request->isXmlHttpRequest()) {
-                    return $this->render('search/content-places.html.twig', [
+                    return $this->render(\sprintf('search/content-%s.html.twig', $list->getList()), [
                         'type' => $type,
                         'term' => $q,
                         'near' => $near,
                         'page' => $page,
-                        'places' => $places,
-                    ]);
-                }
-            }
-
-            if (!$type || 'membres' === $type) { // Search for members
-                $users = $this->searchUsers($rm, $userRepository, $q, $page, self::ITEMS_PER_PAGE);
-
-                if ($request->isXmlHttpRequest()) {
-                    return $this->render('search/content-users.html.twig', [
-                        'type' => $type,
-                        'term' => $q,
-                        'near' => $near,
-                        'page' => $page,
-                        'users' => $users,
+                        $list->getList() => $lists[$list->getList()],
                     ]);
                 }
             }
@@ -108,9 +88,7 @@ final class SearchController extends AbstractController
             'near' => $near,
             'type' => $type,
             'page' => $page,
-            'events' => $events,
-            'places' => $places,
-            'users' => $users,
+            ...$lists,
         ]);
     }
 

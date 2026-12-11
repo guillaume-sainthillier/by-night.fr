@@ -29,7 +29,7 @@ final class AudienceQueryType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
-            // The shortcut of the chips, emptied by assets/js/pages/event_stats.js when dates are picked
+            // The shortcut of the chips, emptied by assets/js/pages/event_stats.ts when dates are picked
             ->add('period', HiddenType::class, ['required' => false])
             ->add('dateRange', DateRangeType::class, [
                 'label' => 'Dates',

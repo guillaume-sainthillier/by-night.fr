@@ -17,6 +17,7 @@ use App\Repository\ParserStateRepository;
 use App\Tests\AppKernelTestCase;
 use DateTimeImmutable;
 use Override;
+use Psr\Clock\ClockInterface;
 use Psr\Log\NullLogger;
 use ReflectionProperty;
 use RuntimeException;
@@ -123,7 +124,7 @@ final class EventsImportCommandTest extends AppKernelTestCase
         $this->parserStates->markParsed('fake', $previousRun);
         $parser = new RecordingParser('fake', parsedEvents: 95, failedRecords: 5);
 
-        $tester = new CommandTester(new EventsImportCommand([$parser], new ParserRunner($this->parserStates), new NullLogger()));
+        $tester = new CommandTester(new EventsImportCommand([$parser], new ParserRunner($this->parserStates, self::getContainer()->get(ClockInterface::class)), new NullLogger()));
 
         self::assertSame(Command::SUCCESS, $tester->execute(['parser' => 'fake']));
         self::assertGreaterThan($previousRun, $this->parserStates->findLastParsedAt('fake'), 'The bad records come back with their next change');
@@ -150,7 +151,7 @@ final class EventsImportCommandTest extends AppKernelTestCase
         $failing = new RecordingParser('failing', failing: true);
         $next = new RecordingParser('next');
 
-        $tester = new CommandTester(new EventsImportCommand([$failing, $next], new ParserRunner($this->parserStates), new NullLogger()));
+        $tester = new CommandTester(new EventsImportCommand([$failing, $next], new ParserRunner($this->parserStates, self::getContainer()->get(ClockInterface::class)), new NullLogger()));
         $status = $tester->execute(['parser' => 'all']);
 
         self::assertSame(Command::FAILURE, $status);
@@ -181,7 +182,7 @@ final class EventsImportCommandTest extends AppKernelTestCase
      */
     private function import(array $parsers, string $parserName, array $options = []): void
     {
-        $tester = new CommandTester(new EventsImportCommand($parsers, new ParserRunner($this->parserStates), new NullLogger()));
+        $tester = new CommandTester(new EventsImportCommand($parsers, new ParserRunner($this->parserStates, self::getContainer()->get(ClockInterface::class)), new NullLogger()));
         $tester->execute(['parser' => $parserName, ...$options]);
     }
 

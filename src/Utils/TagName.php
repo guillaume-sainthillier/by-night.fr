@@ -90,17 +90,7 @@ final class TagName
             $kept = $words;
         }
 
-        return implode(' ', array_map(self::singular(...), $kept));
-    }
-
-    private static function singular(string $word): string
-    {
-        // "concerts", "jeux", "feux", "chateaux"; not "bus", "jazz", "dress"
-        if (\strlen($word) > 3 && (str_ends_with($word, 'x') || (str_ends_with($word, 's') && !str_ends_with($word, 'ss')))) {
-            return substr($word, 0, -1);
-        }
-
-        return $word;
+        return implode(' ', array_map(TextFolder::singular(...), $kept));
     }
 
     private static function capitalize(string $name): string

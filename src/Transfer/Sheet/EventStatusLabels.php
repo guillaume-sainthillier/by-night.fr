@@ -11,6 +11,7 @@
 namespace App\Transfer\Sheet;
 
 use App\Enum\EventStatus;
+use App\Utils\TextFolder;
 
 /**
  * The "Statut" column: the statuses a member may give their event, by their label. "Retiré" is the import
@@ -37,9 +38,9 @@ final class EventStatusLabels
             return null;
         }
 
-        $wanted = self::fold($value);
+        $wanted = TextFolder::fold(trim($value));
         foreach (self::IMPORTABLE as $label => $status) {
-            if (self::fold($label) === $wanted || $status->value === $wanted) {
+            if (TextFolder::fold(trim($label)) === $wanted || $status->value === $wanted) {
                 return $status;
             }
         }
@@ -50,10 +51,5 @@ final class EventStatusLabels
     public static function toCell(?EventStatus $status): string
     {
         return null === $status ? '' : (string) array_search($status, self::IMPORTABLE, true);
-    }
-
-    private static function fold(string $value): string
-    {
-        return mb_strtolower((string) transliterator_transliterate('Any-Latin; Latin-ASCII', trim($value)));
     }
 }

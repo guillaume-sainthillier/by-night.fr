@@ -10,6 +10,7 @@
 
 namespace App\Outing;
 
+use App\Utils\TextFolder;
 use DateTimeInterface;
 
 /**
@@ -93,8 +94,6 @@ final class OutingChanges
 
     private static function normalize(?string $name): string
     {
-        $ascii = transliterator_transliterate('Any-Latin; Latin-ASCII; Lower()', (string) $name);
-
-        return trim((string) preg_replace('/[^a-z0-9]+/', ' ', false === $ascii ? '' : $ascii));
+        return trim((string) preg_replace('/[^a-z0-9]+/', ' ', TextFolder::fold((string) $name)));
     }
 }

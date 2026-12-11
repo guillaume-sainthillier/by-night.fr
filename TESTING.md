@@ -1,201 +1,79 @@
-# Testing Setup
+# Testing
 
-This document describes the testing setup for the By Night application.
+By Night has two test suites: PHPUnit for the PHP code (`tests/`) and Vitest for the TypeScript code
+(`assets/**/*.test.ts`, next to the code they cover). CLAUDE.md says how a test builds its fixtures (Foundry, never the
+`EntityManager`); this file says how to run the suites.
 
-## Requirements
-
-### For Utility Tests (No Database Required)
-
-- No special requirements needed for utility tests
-- All utility tests run without database dependencies
-
-### For Integration Tests (Database Required)
-
-- Database connection (SQLite, MySQL, or PostgreSQL)
-- Appropriate PHP PDO extension installed
-- Database schema created
-
-## Test Configuration
-
-The test environment is configured to use SQLite database (for future integration tests):
-
-- Database URL: `sqlite:///%kernel.project_dir%/var/data_test.db`
-- Configuration file: `.env.test`
-
-### Installing PHP SQLite Extension (Optional)
-
-If you want to add integration tests in the future:
-
-#### Ubuntu/Debian
+## PHPUnit
 
 ```bash
-sudo apt-get install php-sqlite3
+vendor/bin/phpunit                                   # the whole suite
+vendor/bin/phpunit tests/Import/FirewallTest.php     # one file
+vendor/bin/phpunit --filter testTheMergeNeedsAValidToken
 ```
 
-#### macOS (Homebrew)
+### The database
+
+The tests run on SQLite (`DATABASE_URL` in `.env.test`: `var/data_test.db`). The file is created once and kept:
 
 ```bash
-brew install php
-# SQLite extension is usually included
+bin/console doctrine:schema:create --env=test
 ```
 
-#### Windows
-
-Uncomment the following line in your `php.ini`:
-
-```ini
-extension=pdo_sqlite
-```
-
-## Foundry Bundle & Fixtures
-
-The project uses [Zenstruck Foundry](https://github.com/zenstruck/foundry) for creating test data:
-
-### Available Factories
-
-- `CountryFactory` - Creates Country entities (with `france()` preset)
-- `CityFactory` - Creates City entities (with `toulouse()` preset)
-- `ZipCityFactory` - Creates ZipCity entities (with `toulouse31000()` and `toulouse31500()` presets)
-- `PlaceFactory` - Creates Place entities
-- `UserFactory` - Creates User entities (with `admin()` and `enabled()` methods)
-- `EventFactory` - Creates Event entities (with `upcoming()`, `past()`, and `withDates()` methods)
-
-### Using Factories in Tests
-
-```php
-use App\Factory\CountryFactory;
-use App\Factory\CityFactory;
-
-// Create and persist entities
-$france = CountryFactory::france()->create();
-$toulouse = CityFactory::toulouse()->create();
-
-// Create without persisting (for unit tests)
-$country = CountryFactory::new()->withoutPersisting()->create();
-
-// Create many entities
-$cities = CityFactory::createMany(10);
-```
-
-### Doctrine Fixtures
-
-Run fixtures to populate the database:
+After a change of a mapping, update it, or the tests fail on a missing column:
 
 ```bash
-php bin/console doctrine:fixtures:load --env=test
+bin/console doctrine:schema:update --force --env=test
 ```
 
-## Running Tests
+Each test runs in a transaction that is rolled back at its end (`DAMA\DoctrineTestBundle`, enabled in
+`phpunit.xml.dist` with Foundry's extension): no test sees the rows of another, and nothing needs to be cleaned up. Two
+runs of the suite at the same time on the same file fail with "database is locked": give the second one its own file,
+`DATABASE_URL="sqlite:///%kernel.project_dir%/var/data_test_<name>.db"`, after `doctrine:schema:create` on it.
 
-Run all tests:
+### The base classes
+
+- `App\Tests\AppKernelTestCase`: boots the kernel, for services and repositories.
+- `App\Tests\AppWebTestCase`: a client browsing `https://by-night.test` (`APP_URL`), the only host
+  `SYMFONY_TRUSTED_HOSTS` accepts in `.env.test`. `organizerPath()` builds the URL of an organizer page.
+- `App\Tests\AppApiTestCase`: the same for API Platform's client.
+- `PHPUnit\Framework\TestCase`: for a class that needs no container.
+
+The client boots a new kernel on each request: a test that keeps a stub or an in-memory counter (a rate limiter) between
+two requests calls `$client->disableReboot()` first.
+
+### The clock
+
+The code reads the time from the clock: `Psr\Clock\ClockInterface` in the services, `Symfony\Component\Clock\now()` in
+the entities, enums and static helpers. A test freezes it with `ClockSensitiveTrait::mockTime()`, or builds a service
+with a `MockClock`. The tests run in the time zone of the machine (UTC in CI and on a stock PHP), production in
+Europe/Paris (`docker/php.ini`).
+
+### The e-mails
+
+The e-mails are MJML templates rendered by the `ext-mjml` PHP extension. A test that sends one is marked
+`#[RequiresPhpExtension('mjml')]`: it is skipped where the extension is missing (a stock Homebrew PHP) and runs in CI.
+CLAUDE.md says how to install it.
+
+### In CI
+
+The `PHPUnit (base image)` job of `.github/workflows/continuous-integration.yml` runs the suite in the runtime base image
+(`docker/base`), which has `pdo_sqlite` and `ext-mjml`, after `doctrine:schema:create --env=test`.
+
+## Vitest
 
 ```bash
-vendor/bin/phpunit
+pnpm test                                            # the whole suite
+pnpm test assets/js/utils/plural.test.ts             # one file
 ```
 
-Run specific test file:
+The tests mock the API client (`@/js/api/generated`), pass their plain-object doubles through `fake<T>()`
+(`assets/js/test/fake.ts`) and connect a listener with `connectListener()` of `@silarhi/app-js/testing`.
+
+## Development data
+
+`src/DataFixtures/AppFixtures.php` fills a development database with Foundry's factories (`src/Factory/`):
 
 ```bash
-vendor/bin/phpunit tests/Utils/ComparatorTest.php
+bin/console doctrine:fixtures:load
 ```
-
-Run with test documentation output:
-
-```bash
-vendor/bin/phpunit --testdox
-```
-
-## Test Structure
-
-- `tests/AppKernelTestCase.php` - Base test case with Foundry support
-- `tests/Utils/` - Utility function tests (no database required):
-    - `ChunkUtilsTest` - Object chunking and grouping by class (10 tests)
-    - `CityManipulatorTest` - City name alternatives and sanitization (17 tests)
-    - `CleanerTest` - DTO cleaning for events, places, cities (11 tests)
-    - `ComparatorTest` - Place comparison and matching (47 tests)
-    - `FirewallTest` - Firewall utilities (1 test)
-    - `MemoryUtilsTest` - Memory formatting and usage tracking (13 tests)
-    - `SluggerUtilsTest` - URL-safe slug generation (23 tests)
-    - `StringManipulatorTest` - String manipulation utilities (32 tests)
-    - `UtilTest` - General utility functions (32 tests)
-- `tests/Handler/` - Integration tests (database required):
-    - `DoctrineEventHandlerTest` - Event insertion and merging (9 tests)
-        - Tests event insertion into database
-        - Tests merging with existing events by external ID
-        - Tests duplicate prevention
-        - Tests validation/filtering
-        - Tests place association
-        - Tests batch insertion
-        - Tests contact information persistence
-        - Tests timestamp management
-    - See `tests/Handler/README.md` for detailed documentation
-- `src/Factory/` - Foundry factories for entities
-- `src/DataFixtures/` - Doctrine fixtures using Foundry
-
-## Test Coverage
-
-The test suite currently includes:
-
-### Phase 1: Utility Tests (No Database Required)
-
-- **186 passing unit tests** for utility classes
-- Tests for string manipulation, cleaning, comparison, validation, chunking, memory, and slugs
-- Comprehensive edge case coverage (empty strings, Unicode, special characters)
-- Fast execution (<1 second)
-
-### Phase 2: Integration Tests (Database Required)
-
-- **9 comprehensive integration tests** for event handling
-- Tests for event insertion into database
-- Tests for event merging and duplicate detection
-- Tests for validation and filtering
-- Tests for place association and dependency resolution
-- Tests for batch processing and performance
-- See `tests/Handler/README.md` for detailed documentation
-
-## Running Integration Tests
-
-Integration tests require a database connection and are **excluded by default** to ensure CI passes without database setup.
-
-### Running Database Tests Locally
-
-Before running database tests:
-
-1. **Set up test database schema**:
-
-    ```bash
-    # For SQLite (default in .env.test), database file is created automatically
-    php bin/console doctrine:schema:create --env=test
-
-    # For MySQL/PostgreSQL, you may need to create the database first:
-    # php bin/console doctrine:database:create --env=test
-    # php bin/console doctrine:schema:create --env=test
-    ```
-
-2. **Run all tests** (integration tests included):
-
-    ```bash
-    vendor/bin/phpunit
-    ```
-
-    Or run specific test file:
-
-    ```bash
-    vendor/bin/phpunit tests/Handler/DoctrineEventHandlerTest.php
-    ```
-
-### How It Works in CI
-
-The `PHPUnit (base image)` job of `.github/workflows/continuous-integration.yml`:
-
-- Runs the suite in the runtime base image (`docker/base`), which has `pdo_sqlite` and `ext-mjml`, so the e-mail tests run too
-- Creates the database schema (`doctrine:schema:create --env=test`)
-- Runs all tests including integration tests with full database isolation (via DAMA bundle)
-
-## Notes
-
-- The test suite uses Foundry's `Factories` trait for factory support
-- For unit tests that don't need database persistence, use `withoutPersisting()` on factories
-- Utility tests run without database dependencies for fast feedback
-- Integration tests require a working database connection
-- See `tests/Handler/README.md` for detailed integration test documentation

@@ -13,6 +13,7 @@ namespace App\Import;
 use App\Contracts\ParserInterface;
 use App\Repository\ParserStateRepository;
 use DateTimeImmutable;
+use Psr\Clock\ClockInterface;
 use RuntimeException;
 
 /**
@@ -28,6 +29,7 @@ final readonly class ParserRunner
 
     public function __construct(
         private ParserStateRepository $parserStates,
+        private ClockInterface $clock,
     ) {
     }
 
@@ -49,7 +51,7 @@ final readonly class ParserRunner
     {
         // The watermark is the run *start*: whatever the source changes while we are fetching is picked up by the
         // next run rather than lost in between.
-        $startedAt = new DateTimeImmutable();
+        $startedAt = $this->clock->now();
 
         $parser->parse($since, $includePast);
 

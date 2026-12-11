@@ -16,6 +16,9 @@ use App\Dto\EventDto;
 use App\Dto\PlaceDto;
 use App\Parser\AbstractParser;
 use DateTimeImmutable;
+
+use function Symfony\Component\Clock\now;
+
 use Symfony\Component\DependencyInjection\Attribute\When;
 
 /**
@@ -38,8 +41,8 @@ final class TestParser extends AbstractParser
             $eventDto = new EventDto();
             $eventDto->name = 'test';
             $eventDto->description = 'bonjour ça va';
-            $eventDto->startDate = new DateTimeImmutable();
-            $eventDto->endDate = new DateTimeImmutable();
+            $eventDto->startDate = now();
+            $eventDto->endDate = now();
             $eventDto->externalId = 'SP-99999-' . $i;
             $place = new PlaceDto();
             $place->externalId = $placeId;

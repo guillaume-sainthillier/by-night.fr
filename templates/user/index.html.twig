@@ -144,26 +144,22 @@
                 <div class="tab-content">
                     <div class="tab-pane active" id="a-venir" role="tabpanel" aria-labelledby="a-venir-tab">
                         {% if nextEvents.nbResults == 0 %}
-                            <twig:Tabler:Alert variant="info" icon="lucide:info" title="Aucun événement planifié" class="mb-0" role="status">
-                                <twig:block name="description">
-                                    {{ username }} n'a pas encore d'événement à venir.
-                                </twig:block>
-                            </twig:Tabler:Alert>
+                            <twig:Tabler:Empty title="Aucun événement planifié" subtitle="{{ username }} n'a pas encore d'événement à venir.">
+                                <twig:block name="icon"><twig:Tabler:Empty:Icon><twig:Tabler:Icon name="lucide:calendar-x" /></twig:Tabler:Empty:Icon></twig:block>
+                            </twig:Tabler:Empty>
                         {% else %}
-                            <div class="user-events-container" data-type="next">
+                            <div>
                                 {{ include('user/events_list.html.twig', {events: nextEvents, user: user, isNext: true}) }}
                             </div>
                         {% endif %}
                     </div>
                     <div class="tab-pane" id="passes" role="tabpanel" aria-labelledby="passes-tab">
                         {% if previousEvents.nbResults == 0 %}
-                            <twig:Tabler:Alert variant="info" icon="lucide:info" title="Aucun événement passé" class="mb-0" role="status">
-                                <twig:block name="description">
-                                    {{ username }} n'a pas encore d'événement passé.
-                                </twig:block>
-                            </twig:Tabler:Alert>
+                            <twig:Tabler:Empty title="Aucun événement passé" subtitle="{{ username }} n'a pas encore d'événement passé.">
+                                <twig:block name="icon"><twig:Tabler:Empty:Icon><twig:Tabler:Icon name="lucide:history" /></twig:Tabler:Empty:Icon></twig:block>
+                            </twig:Tabler:Empty>
                         {% else %}
-                            <div class="user-events-container" data-type="previous">
+                            <div>
                                 {{ include('user/events_list.html.twig', {events: previousEvents, user: user, isNext: false}) }}
                             </div>
                         {% endif %}

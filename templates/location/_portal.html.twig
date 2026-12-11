@@ -60,7 +60,7 @@
                                 href="{{ path('app_location_index', {location: city.slug}) }}"
                                 name="{{ city.name }}"
                                 eyebrow="{{ city|department }}"
-                                events="{{ row.events }}"
+                                eventCount="{{ row.events }}"
                                 title="Que faire {{ city.name|at_place }} ?"
                             />
                         </div>
@@ -69,7 +69,7 @@
                         {# A plain card: Tabler:Card takes `title` for its header, this one is the link's tooltip #}
                         <a href="{{ path('app_location_index', {location: location.city.country.slug}) }}" title="Que faire {{ location.city.country.atDisplayName }}&nbsp;?" class="card card-link card-link-pop card-layout bg-primary text-white h-100 mb-0">
                             <twig:Tabler:Card:Body>
-                                <twig:Flag code="{{ location.city.country.id }}" size="{{ 28 }}" class="mb-2" />
+                                <twig:Flag code="{{ location.city.country.id }}" width="{{ 28 }}" class="mb-2" />
                                 <twig:Tabler:Card:Title class="mb-0">{{ location.city.country.displayName }}</twig:Tabler:Card:Title>
                             </twig:Tabler:Card:Body>
                             <twig:Tabler:Card:Footer class="card-footer-transparent text-white d-flex align-items-center justify-content-between small fw-bold">

@@ -113,7 +113,7 @@ The `DoctrineEventHandlerTest.php` file includes comprehensive tests for:
     - Both rows get the same identity hash (`EventContentHasher::identity()`) and form a family: the oldest is the canonical, the other one redirects to it and is not indexable
     - The canonical carries the sibling's date as an inherited timesheet (`source_event_id`) and its range spans both sessions
     - Re-importing the sibling with a moved date replaces the inherited row; re-importing the canonical re-syncs its own rows and keeps the inherited one
-    - The resolution itself is covered in `tests/Import/EventFamilyResolverTest.php`, the catch-up command in `tests/Command/EventsResolveFamiliesCommandTest.php`
+    - The resolution itself is covered in `tests/Import/EventFamilyResolverTest.php`
 
 ### 14. Batch history sources (`testTheBatchHistoryRecordsTheSourceOfItsEvents`, `testTheBatchHistoryKeepsEverySourceOfAMixedBatch`, `testABatchWithoutAnySourceRecordsNone`)
 

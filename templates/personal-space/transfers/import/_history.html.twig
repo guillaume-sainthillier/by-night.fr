@@ -5,7 +5,9 @@
         <twig:Tabler:Card:Title>Vos derniers imports</twig:Tabler:Card:Title>
     </twig:Tabler:Card:Header>
     {% if imports is empty %}
-        <twig:Tabler:Card:Body class="text-secondary">Aucun import pour l’instant&nbsp;: votre premier fichier apparaîtra ici, avec son bilan.</twig:Tabler:Card:Body>
+        <twig:Tabler:Empty title="Aucun import pour l’instant" subtitle="Votre premier fichier apparaîtra ici, avec son bilan.">
+            <twig:block name="icon"><twig:Tabler:Empty:Icon><twig:Tabler:Icon name="lucide:file-up" /></twig:Tabler:Empty:Icon></twig:block>
+        </twig:Tabler:Empty>
     {% else %}
         <twig:Tabler:ListGroup flush>
             {% for import in imports %}

@@ -29,6 +29,7 @@ use Doctrine\ORM\Query\Expr\Join;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 use Override;
+use Psr\Clock\ClockInterface;
 use Silarhi\CursorPagination\Configuration\OrderConfiguration;
 use Silarhi\CursorPagination\Configuration\OrderConfigurations;
 use Silarhi\CursorPagination\Pagination\CursorPagination;
@@ -47,7 +48,7 @@ use SortDirection;
  */
 final class CityRepository extends ServiceEntityRepository implements DtoFindableRepositoryInterface, MultipleEagerLoaderInterface
 {
-    public function __construct(ManagerRegistry $registry, private readonly CityManipulator $cityManipulator)
+    public function __construct(ManagerRegistry $registry, private readonly CityManipulator $cityManipulator, private readonly ClockInterface $clock)
     {
         parent::__construct($registry, City::class);
     }
@@ -361,7 +362,7 @@ final class CityRepository extends ServiceEntityRepository implements DtoFindabl
             ->andWhere('e.endDate >= :from')
             ->andWhere('e.duplicateOf IS NULL')
             ->andWhere('e.draft = false')
-            ->setParameter('from', date('Y-m-d'))
+            ->setParameter('from', $this->clock->now()->format('Y-m-d'))
             ->groupBy('c.slug, cat.id, cat.slug')
             // The pages listing a few events are not indexed (TagPageIndexingPolicy)
             ->having('COUNT(DISTINCT e.id) >= :minEvents')
@@ -379,7 +380,7 @@ final class CityRepository extends ServiceEntityRepository implements DtoFindabl
             ->andWhere('e.endDate >= :from')
             ->andWhere('e.duplicateOf IS NULL')
             ->andWhere('e.draft = false')
-            ->setParameter('from', date('Y-m-d'))
+            ->setParameter('from', $this->clock->now()->format('Y-m-d'))
             ->groupBy('c.slug, t.id, t.slug')
             ->having('COUNT(DISTINCT e.id) >= :minEvents')
             ->setParameter('minEvents', TagPageIndexingPolicy::MIN_EVENTS);

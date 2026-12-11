@@ -19,9 +19,9 @@ use App\Entity\Publisher;
 use App\Entity\User;
 use App\Handler\DoctrineEventHandler;
 use App\Picture\EventProfilePicture;
-use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use LogicException;
+use Psr\Clock\ClockInterface;
 use Vich\UploaderBundle\Entity\File as EmbeddedFile;
 
 /**
@@ -39,6 +39,7 @@ final readonly class MemberEventPublisher
         private EventParticipationManager $eventParticipationManager,
         private EventDtoFactory $eventDtoFactory,
         private EventProfilePicture $eventProfilePicture,
+        private ClockInterface $clock,
     ) {
     }
 
@@ -115,7 +116,7 @@ final readonly class MemberEventPublisher
     public function update(EventDto $dto, bool $draft): Event
     {
         if (null !== $dto->externalId) {
-            $dto->externalUpdatedAt = new DateTimeImmutable();
+            $dto->externalUpdatedAt = $this->clock->now();
         }
 
         $this->doctrineEventHandler->handleOne($dto);
@@ -145,7 +146,7 @@ final readonly class MemberEventPublisher
     {
         foreach ($items as $item) {
             if (!$item['new'] && null !== $item['dto']->externalId) {
-                $item['dto']->externalUpdatedAt = new DateTimeImmutable();
+                $item['dto']->externalUpdatedAt = $this->clock->now();
             }
         }
 

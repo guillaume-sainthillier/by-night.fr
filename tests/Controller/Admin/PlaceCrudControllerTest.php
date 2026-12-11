@@ -164,6 +164,26 @@ final class PlaceCrudControllerTest extends AppWebTestCase
         self::assertResponseRedirects(\sprintf('/toulouse/soiree/%s--%d', $event->getSlug(), $event->getId()), Response::HTTP_MOVED_PERMANENTLY);
     }
 
+    /**
+     * EasyAdmin prints its flash messages as HTML: a venue named with markup by a feed shows its name as text.
+     */
+    public function testTheMergeMessageShowsTheVenuesNameAsText(): void
+    {
+        $client = $this->createAdminClient();
+        $toulouse = CityFactory::toulouse()->create();
+        $kept = PlaceFactory::createOne(['name' => '<b onmouseover="x()">Zénith</b>', 'city' => $toulouse, 'country' => $toulouse->getCountry()]);
+        $merged = PlaceFactory::createOne(['name' => 'Zénith Métropole', 'city' => $toulouse, 'country' => $toulouse->getCountry()]);
+
+        $client->request('POST', '/_administration/place/merge?' . http_build_query(['ids' => [$kept->getId(), $merged->getId()]]), [
+            'target' => $kept->getId(),
+            '_token' => $this->getCsrfToken($client),
+        ]);
+        $client->followRedirect();
+
+        self::assertStringContainsString('&lt;b onmouseover=&quot;x()&quot;&gt;Zénith&lt;/b&gt;', (string) $client->getResponse()->getContent());
+        self::assertSelectorNotExists('#flash-messages b[onmouseover]');
+    }
+
     public function testTheMergeNeedsAValidToken(): void
     {
         $client = $this->createAdminClient();

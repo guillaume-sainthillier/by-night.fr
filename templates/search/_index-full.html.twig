@@ -1,30 +1,18 @@
 {% extends 'layouts/default.html.twig' %}
 
-{% if not type %}
+{% if type %}
+    {% set pageTitle = type.pageTitle %}
+    {% set title = type.pageTitle %}
+    {% set description = type.description %}
+    {% set result = {count: {events: events, places: places, users: users}[type.list].nbResults, message: type.resultMessage} %}
+    {% set name = type.name %}
+{% else %}
     {% set pageTitle = 'Rechercher des événements, lieux et membres' %}
     {% set title = 'Recherche' %}
     {% set description = 'Trouvez des événements, concerts, spectacles et sorties parmi des milliers de références.' %}
     {% set result = {count: (events.nbResults + places.nbResults + users.nbResults), message: '{count, plural, =0 {Aucun résultat trouvé} one {# résultat trouvé} other {# résultats trouvés}}'} %}
-    {% set name = 'Tout' %}
-{% elseif type == 'evenements' %}
-    {% set pageTitle = 'Rechercher des événements' %}
-    {% set title = 'Rechercher des événements' %}
-    {% set description = 'Trouvez des concerts, spectacles, expos et sorties près de chez vous.' %}
-    {% set result = {count: events.nbResults, message: '{count, plural, =0 {Aucune sortie trouvée} one {# sortie trouvée} other {# sorties trouvées}}'} %}
-    {% set name = 'Événements' %}
-{% elseif type == 'lieux' %}
-    {% set pageTitle = 'Rechercher des lieux' %}
-    {% set title = 'Rechercher des lieux' %}
-    {% set description = 'Trouvez une salle, un bar ou un lieu de sortie et son agenda.' %}
-    {% set result = {count: places.nbResults, message: '{count, plural, =0 {Aucun lieu trouvé} one {# lieu trouvé} other {# lieux trouvés}}'} %}
-    {% set name = 'Lieux' %}
-{% elseif type == 'membres' %}
-    {% set pageTitle = 'Rechercher des membres' %}
-    {% set title = 'Rechercher des membres' %}
-    {% set result = {count: users.nbResults, message: '{count, plural, =0 {Aucun membre trouvé} one {# membre trouvé} other {# membres trouvés}}'} %}
-    {% set description = 'Retrouvez les membres de la communauté By Night et découvrez leurs sorties favorites.' %}
-    {% set name = 'Membres' %}
 {% endif %}
+{% set typeValue = type ? type.value : null %}
 
 {% if term %}{% set title = term %}{% endif %}
 
@@ -32,15 +20,15 @@
     {% do menu.addItem('Recherche', url('app_search_index')) %}
 
     {% if type %}
-        {% do menu.addItem(name, url('app_search_index', {type: type})) %}
+        {% do menu.addItem(name, url('app_search_index', {type: typeValue})) %}
     {% endif %}
 
     {% if term %}
-        {% do menu.addItem(term, url('app_search_index', {q: term, type: type})) %}
+        {% do menu.addItem(term, url('app_search_index', {q: term, type: typeValue})) %}
     {% endif %}
 
     {% if page > 1 %}
-        {% do menu.addItem('Page ' ~ page, url('app_search_index', {page: page, q: term, type: type})) %}
+        {% do menu.addItem('Page ' ~ page, url('app_search_index', {page: page, q: term, type: typeValue})) %}
     {% endif %}
 {% endblock %}
 

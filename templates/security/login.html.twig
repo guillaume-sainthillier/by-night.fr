@@ -59,9 +59,9 @@
                                     <div class="form-group">
                                         {# UserRepository::loadUserByIdentifier() also accepts the username the older accounts signed in with #}
                                         <label class="form-label" for="username">Adresse e-mail ou nom d'utilisateur</label>
-                                        <twig:InputIcon iconPrepend="lucide:mail">
+                                        <twig:Tabler:InputIcon icon="lucide:mail" position="start">
                                             <input class="form-control" type="text" id="username" name="username" value="{{ last_username }}" autocomplete="username webauthn" autocapitalize="none" spellcheck="false" placeholder="vous@exemple.fr" required autofocus />
-                                        </twig:InputIcon>
+                                        </twig:Tabler:InputIcon>
                                     </div>
 
                                     <div class="form-group">

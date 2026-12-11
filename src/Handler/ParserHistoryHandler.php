@@ -11,7 +11,8 @@
 namespace App\Handler;
 
 use App\Entity\ParserHistory;
-use DateTimeImmutable;
+
+use function Symfony\Component\Clock\now;
 
 final class ParserHistoryHandler
 {
@@ -84,7 +85,7 @@ final class ParserHistoryHandler
     {
         $this
             ->parserHistory
-            ->setEndDate(new DateTimeImmutable())
+            ->setEndDate(now())
             ->setExplorations($this->getNbExplorations() + $this->getNbBlackLists())
             ->setNewEvents($this->getNbInserts())
             ->setUpdatedEvents($this->getNbUpdates())
@@ -115,7 +116,7 @@ final class ParserHistoryHandler
 
     public function start(): void
     {
-        $this->parserHistory = new ParserHistory()->setStartDate(new DateTimeImmutable());
+        $this->parserHistory = new ParserHistory()->setStartDate(now());
     }
 
     public function reset(): void

@@ -1,12 +1,16 @@
 {% extends 'layouts/full.html.twig' %}
 
-{# @var user \App\Entity\User #}
-{# @var action string the signed link itself, which the confirmation posts to #}
+{#
+    The unsubscribe link of an e-mail (App\Controller\UnsubscribeController): asks first (a GET), unsubscribes on the
+    button (a POST to the same signed URL), and tells the member where to subscribe again.
+#}
+{# @var list \App\Enum\EmailList #}
 
-{% block title 'Sélection du week-end' %}
+{% block title list.title %}
+{% block meta_robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
 
 {% block breadcrumb -%}
-    {% do menu.addItem('Sélection du week-end', action) %}
+    {% do menu.addItem(list.title, app.request.uri) %}
 {%- endblock %}
 
 {% block body %}
@@ -15,16 +19,13 @@
             <div class="col-md-8 col-lg-6 col-xl-5">
                 <twig:Tabler:Card size="lg" class="mb-0">
                     <twig:Tabler:Card:Body class="p-4 p-md-5 text-center">
-                        {% if user.weekendDigest %}
+                        {% if subscribed %}
                             <twig:Tabler:Avatar size="lg" variant="primary" class="mb-3">
                                 <twig:Tabler:Icon name="lucide:mail-x" />
                             </twig:Tabler:Avatar>
-                            <h1 class="mb-2">Ne plus recevoir la sélection du week-end&nbsp;?</h1>
-                            <p class="text-secondary mb-4">
-                                Chaque jeudi, vous recevez par e-mail les sorties du week-end {{ user.city ? user.city.name|at_place }}.
-                            </p>
-                            <form method="post" action="{{ action }}">
-                                <input type="hidden" name="List-Unsubscribe" value="One-Click" />
+                            <h1 class="mb-2">{{ list.question }}</h1>
+                            <p class="text-secondary mb-4">{{ list.description }}</p>
+                            <form method="post" action="{{ app.request.uri }}">
                                 <twig:Tabler:Button variant="primary" block type="submit" icon="lucide:bell-off">
                                     Me désinscrire
                                 </twig:Tabler:Button>
@@ -33,11 +34,14 @@
                             <twig:Tabler:Avatar color="teal" size="lg" class="mb-3">
                                 <twig:Tabler:Icon name="lucide:check" />
                             </twig:Tabler:Avatar>
-                            <h1 class="mb-2">Vous êtes désinscrit</h1>
-                            <p class="text-secondary mb-0">
-                                Vous ne recevrez plus la sélection du week-end. Vous pouvez la demander à nouveau depuis
-                                <a href="{{ path('app_user_edit') }}">votre compte</a>.
+                            <h1 class="mb-2">{{ unsubscribed ? 'C\'est noté' : 'Vous êtes déjà désinscrit' }}</h1>
+                            <p class="text-secondary mb-4">
+                                Vous ne recevrez plus ces e-mails. Changé d'avis&nbsp;? Réactivez-les depuis votre profil, à tout moment.
                             </p>
+                            <a class="btn w-100" href="{{ path('app_user_edit') }}">
+                                <twig:Tabler:Icon name="lucide:user" />
+                                Mon profil
+                            </a>
                         {% endif %}
                     </twig:Tabler:Card:Body>
                 </twig:Tabler:Card>

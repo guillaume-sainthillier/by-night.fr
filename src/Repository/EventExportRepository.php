@@ -17,6 +17,7 @@ use App\Enum\EventExportStatus;
 use DateTimeImmutable;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
+use Psr\Clock\ClockInterface;
 
 /**
  * @extends ServiceEntityRepository<EventExport>
@@ -28,7 +29,7 @@ use Doctrine\Persistence\ManagerRegistry;
  */
 final class EventExportRepository extends ServiceEntityRepository
 {
-    public function __construct(ManagerRegistry $registry)
+    public function __construct(ManagerRegistry $registry, private readonly ClockInterface $clock)
     {
         parent::__construct($registry, EventExport::class);
     }
@@ -68,7 +69,7 @@ final class EventExportRepository extends ServiceEntityRepository
             ->where('t.id = :id')
             ->andWhere('t.status IN (:from)')
             ->setParameter('to', $to->value)
-            ->setParameter('now', new DateTimeImmutable())
+            ->setParameter('now', $this->clock->now())
             ->setParameter('id', $entity->getId())
             ->setParameter('from', array_map(static fn (EventExportStatus $status): string => $status->value, $from))
             ->getQuery()

@@ -9,6 +9,7 @@
     {% endfor %}
 
     {{ form_start(requestForm) }}
+    {{ form_errors(requestForm) }}
     {{ form_row(requestForm.email, {icon_prepend: 'lucide:at-sign', attr: requestForm.email.vars.attr|merge({placeholder: 'vous@exemple.fr'})}) }}
     <p class="small text-secondary d-flex gap-2">
         <twig:Tabler:Icon name="lucide:info" class="flex-shrink-0 mt-1" />
@@ -23,6 +24,7 @@
             Pensez à regarder dans vos courriers indésirables si vous ne le recevez pas d'ici quelques minutes.
         </span>
     </p>
+    {{ form_widget(requestForm.captcha) }}
     <twig:Tabler:Button variant="primary" size="lg" block type="submit">
         Envoyer le lien de réinitialisation
         <twig:Tabler:Icon name="lucide:send" class="icon-end" />

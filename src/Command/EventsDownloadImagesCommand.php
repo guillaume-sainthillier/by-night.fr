@@ -13,7 +13,7 @@ namespace App\Command;
 use App\Handler\EventImageDownloader;
 use App\Repository\EventRepository;
 use App\Utils\Monitor;
-use DateTimeImmutable;
+use Psr\Clock\ClockInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -32,6 +32,7 @@ final class EventsDownloadImagesCommand extends Command
     public function __construct(
         private readonly EventImageDownloader $eventImageDownloader,
         private readonly EventRepository $eventRepository,
+        private readonly ClockInterface $clock,
     ) {
         parent::__construct();
     }
@@ -48,7 +49,7 @@ final class EventsDownloadImagesCommand extends Command
         $io->title('Handling event image download');
 
         $batchSize = max(1, (int) $input->getOption('batch-size'));
-        $endingFrom = $input->getOption('upcoming') ? new DateTimeImmutable('today') : null;
+        $endingFrom = $input->getOption('upcoming') ? $this->clock->now()->setTime(0, 0) : null;
 
         Monitor::createProgressBar((int) ceil($this->eventRepository->countWaitingForImage($endingFrom) / $batchSize));
         foreach ($this->eventImageDownloader->downloadWaiting($batchSize, $endingFrom) as $downloaded) {

@@ -10,6 +10,8 @@
 
 namespace App\Transfer\Sheet;
 
+use App\Utils\TextFolder;
+
 /**
  * The columns of the members' event spreadsheets: the template, the exports and what an import reads. A column is
  * found by its header, wherever it is and however it is written ("Date de début", "date de debut"); a column the
@@ -140,8 +142,6 @@ enum EventColumn: string
 
     private static function normalize(string $header): string
     {
-        $ascii = transliterator_transliterate('Any-Latin; Latin-ASCII; Lower()', $header);
-
-        return (string) preg_replace('/[^a-z0-9]+/', '', false === $ascii ? mb_strtolower($header) : $ascii);
+        return (string) preg_replace('/[^a-z0-9]+/', '', TextFolder::fold($header));
     }
 }
