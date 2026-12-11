@@ -35,6 +35,9 @@ use FOS\ElasticaBundle\Doctrine\ConditionalUpdate;
 use Gedmo\Mapping\Annotation as Gedmo;
 use SortDirection;
 use Stringable;
+
+use function Symfony\Component\Clock\now;
+
 use Symfony\Component\HttpFoundation\File\File;
 use Symfony\Component\Serializer\Attribute\Context;
 use Symfony\Component\Serializer\Attribute\Groups;
@@ -489,7 +492,7 @@ final class Event implements Stringable, ExternalIdentifiableInterface, Internal
 
     public function __construct()
     {
-        $this->startDate = new DateTimeImmutable();
+        $this->startDate = now();
         $this->userEvents = new ArrayCollection();
         $this->comments = new ArrayCollection();
         $this->timesheets = new ArrayCollection();
@@ -632,7 +635,7 @@ final class Event implements Stringable, ExternalIdentifiableInterface, Internal
             return;
         }
 
-        $this->publishedAt ??= new DateTimeImmutable();
+        $this->publishedAt ??= now();
     }
 
     public function getLocationSlug(): ?string
@@ -1813,7 +1816,7 @@ final class Event implements Stringable, ExternalIdentifiableInterface, Internal
             return $sessions;
         }
 
-        $today = new DateTimeImmutable()->format('Y-m-d');
+        $today = now()->format('Y-m-d');
         $first = \count($sessions);
         foreach ($sessions as $index => $session) {
             if (self::sessionEndDay($session) >= $today) {
@@ -1837,7 +1840,7 @@ final class Event implements Stringable, ExternalIdentifiableInterface, Internal
             return null;
         }
 
-        $fromDay = ($from ?? new DateTimeImmutable())->format('Y-m-d');
+        $fromDay = ($from ?? now())->format('Y-m-d');
         $toDay = $to?->format('Y-m-d');
 
         $upcoming = array_values(array_filter($sessions, static fn (EventTimesheet $session): bool => self::sessionEndDay($session) >= $fromDay));
@@ -1855,7 +1858,7 @@ final class Event implements Stringable, ExternalIdentifiableInterface, Internal
      */
     public function countUpcomingSessions(?DateTimeInterface $from = null): int
     {
-        $fromDay = ($from ?? new DateTimeImmutable())->format('Y-m-d');
+        $fromDay = ($from ?? now())->format('Y-m-d');
 
         return \count(array_filter($this->getSessions(), static fn (EventTimesheet $session): bool => self::sessionEndDay($session) >= $fromDay));
     }

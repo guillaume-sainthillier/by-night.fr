@@ -14,7 +14,7 @@ use App\Import\CrossSource\CrossSourceGroup;
 use App\Import\CrossSource\CrossSourceLinker;
 use App\Import\CrossSource\CrossSourcePair;
 use App\Utils\MemoryUtils;
-use DateTimeImmutable;
+use Psr\Clock\ClockInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -29,7 +29,7 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 #[AsCommand('app:events:link-cross-source', 'Link the events of several sources that are the same show (preview by default, --apply to write)')]
 final class EventsLinkCrossSourceCommand extends Command
 {
-    public function __construct(private readonly CrossSourceLinker $linker)
+    public function __construct(private readonly CrossSourceLinker $linker, private readonly ClockInterface $clock)
     {
         parent::__construct();
     }
@@ -62,7 +62,7 @@ final class EventsLinkCrossSourceCommand extends Command
         }
 
         $apply = (bool) $input->getOption('apply');
-        $from = new DateTimeImmutable('today');
+        $from = $this->clock->now()->setTime(0, 0);
         /** @var list<string> $places */
         $places = $input->getOption('place');
         $placeIds = [] !== $places ? array_map(intval(...), $places) : $this->linker->findPlaceIds($from);

@@ -16,7 +16,6 @@ use App\Enum\ContentRemovalRequestStatus;
 use App\Enum\ContentRemovalType;
 use App\Manager\EventImageRemover;
 use App\Manager\MailerManager;
-use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminRoute;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
@@ -38,6 +37,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Filter\ChoiceFilter;
 use EasyCorp\Bundle\EasyAdminBundle\Filter\EntityFilter;
 use EasyCorp\Bundle\EasyAdminBundle\Router\AdminUrlGenerator;
 use Override;
+use Psr\Clock\ClockInterface;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Translation\TranslatableMessage;
 
@@ -49,6 +49,7 @@ final class ContentRemovalRequestCrudController extends AbstractCrudController
         private readonly AdminUrlGenerator $adminUrlGenerator,
         private readonly MailerManager $mailerManager,
         private readonly EventImageRemover $eventImageRemover,
+        private readonly ClockInterface $clock,
     ) {
     }
 
@@ -366,7 +367,7 @@ final class ContentRemovalRequestCrudController extends AbstractCrudController
         $user = $this->getUser();
 
         $request->setStatus(ContentRemovalRequestStatus::Processed);
-        $request->setProcessedAt(new DateTimeImmutable());
+        $request->setProcessedAt($this->clock->now());
         $request->setProcessedBy($user);
 
         if ($flush) {
@@ -380,7 +381,7 @@ final class ContentRemovalRequestCrudController extends AbstractCrudController
         $user = $this->getUser();
 
         $request->setStatus(ContentRemovalRequestStatus::Rejected);
-        $request->setProcessedAt(new DateTimeImmutable());
+        $request->setProcessedAt($this->clock->now());
         $request->setProcessedBy($user);
 
         if ($flush) {

@@ -15,6 +15,8 @@ use DateTimeImmutable;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
+use function Symfony\Component\Clock\now;
+
 /**
  * Two events of two sources found to be the same show (App\Import\CrossSource\CrossSourceLinker): the evidence
  * EventFamilyResolver gathers them on, as it gathers the rows of one source on their identity hash. The lower id
@@ -45,7 +47,7 @@ final class CrossSourceLink
         #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
         private Event $linkedEvent,
     ) {
-        $this->createdAt = new DateTimeImmutable();
+        $this->createdAt = now();
     }
 
     public function getEvent(): Event

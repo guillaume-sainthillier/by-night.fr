@@ -29,6 +29,7 @@ use App\Tests\AppKernelTestCase;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\RequiresPhpExtension;
+use Psr\Clock\ClockInterface;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use Symfony\Component\Mime\Email;
 
@@ -115,7 +116,7 @@ final class WeekendDigestSenderTest extends AppKernelTestCase
     public function testAMessageOfAWeekendOverSendsNothing(): void
     {
         $user = $this->subscriber();
-        $handler = new SendWeekendDigestHandler(self::getContainer()->get(UserRepository::class), $this->sender($this->events(3)));
+        $handler = new SendWeekendDigestHandler(self::getContainer()->get(UserRepository::class), $this->sender($this->events(3)), self::getContainer()->get(ClockInterface::class));
 
         $handler(new SendWeekendDigest((int) $user->getId(), new DateTimeImmutable('-9 days'), new DateTimeImmutable('-7 days')));
         self::assertEmailCount(0);

@@ -13,6 +13,8 @@ namespace App\Enum;
 use App\Search\DateRange;
 use DateTimeImmutable;
 
+use function Symfony\Component\Clock\now;
+
 /**
  * The date shortcuts of the agenda, which its URLs name ("?when=this_weekend"): a link stays true the next week. The
  * ones people search for ("que faire ce week-end à Toulouse") have a page of their own under the location instead
@@ -83,7 +85,7 @@ enum DateRangePreset: string
      */
     public function range(?DateTimeImmutable $today = null): DateRange
     {
-        $today = ($today ?? new DateTimeImmutable())->setTime(0, 0);
+        $today = ($today ?? now())->setTime(0, 0);
         [$from, $to] = match ($this) {
             self::Anytime => [$today, null],
             self::Today => [$today, $today],

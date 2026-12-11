@@ -14,6 +14,8 @@ use App\Enum\AudiencePeriod;
 use App\Search\DateRange;
 use DateTimeImmutable;
 
+use function Symfony\Component\Clock\now;
+
 /**
  * The days an organiser asks to see the statistics of: a shortcut ("?period="), or dates picked ("?dateRange[from]="),
  * which win, as on the agenda (SearchEvent).
@@ -47,7 +49,7 @@ final class AudienceQuery
             return ($this->period ?? AudiencePeriod::Last30Days)->range();
         }
 
-        $today = new DateTimeImmutable('today');
+        $today = now()->setTime(0, 0);
         $from = min($this->from, $today);
         $to = min($this->to ?? $today, $today);
         if ($to < $from) {

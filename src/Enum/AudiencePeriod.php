@@ -11,7 +11,8 @@
 namespace App\Enum;
 
 use App\Search\DateRange;
-use DateTimeImmutable;
+
+use function Symfony\Component\Clock\now;
 
 /**
  * The date shortcuts of an event's statistics, looking back from today, which their URLs name ("?period=last_90_days"),
@@ -38,7 +39,7 @@ enum AudiencePeriod: string
 
     public function range(): DateRange
     {
-        $today = new DateTimeImmutable('today');
+        $today = now()->setTime(0, 0);
 
         return match ($this) {
             self::Last7Days => new DateRange($today->modify('-6 days'), $today),

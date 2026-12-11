@@ -11,15 +11,15 @@
 namespace App\EventListener;
 
 use App\Entity\User;
-use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
+use Psr\Clock\ClockInterface;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\Security\Http\Event\InteractiveLoginEvent;
 use Symfony\Component\Security\Http\SecurityEvents;
 
 final readonly class UserLastLoginListener
 {
-    public function __construct(private EntityManagerInterface $entityManager)
+    public function __construct(private EntityManagerInterface $entityManager, private ClockInterface $clock)
     {
     }
 
@@ -31,7 +31,7 @@ final readonly class UserLastLoginListener
             return;
         }
 
-        $user->setLastLogin(new DateTimeImmutable());
+        $user->setLastLogin($this->clock->now());
         $this->entityManager->flush();
     }
 }

@@ -16,6 +16,8 @@ use DateTimeImmutable;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
+use function Symfony\Component\Clock\now;
+
 /**
  * An edition of the publishers' news sent to a member (App\Newsletter\PublisherNewsSender): a run again, after a crash
  * or with a new member, skips them. The edition is kept as a string, so that an old edition's case can be removed.
@@ -39,7 +41,7 @@ final class PublisherNewsDelivery
         PublisherNewsEdition $edition,
     ) {
         $this->edition = $edition->value;
-        $this->sentAt = new DateTimeImmutable();
+        $this->sentAt = now();
     }
 
     public function getUser(): User

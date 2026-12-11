@@ -15,6 +15,8 @@ use DateTimeImmutable;
 use DateTimeInterface;
 use IntlDateFormatter;
 
+use function Symfony\Component\Clock\now;
+
 /**
  * When an event of a list of suggestions happens, short: its next session, not the day it first started ("sam. 24 oct.
  * · 20h"), or the day a run still going ends ("Jusqu'au 5 nov."). The header search's suggestions.
@@ -23,7 +25,7 @@ final class NextSessionLabel
 {
     public static function of(Event $event, ?DateTimeInterface $today = null): ?string
     {
-        $today = DateTimeImmutable::createFromInterface($today ?? new DateTimeImmutable())->setTime(0, 0);
+        $today = DateTimeImmutable::createFromInterface($today ?? now())->setTime(0, 0);
         $session = $event->getSessionFor($today);
         $start = $session?->getStartAt();
         if (null === $start) {

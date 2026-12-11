@@ -16,6 +16,8 @@ use DateTimeImmutable;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
+use function Symfony\Component\Clock\now;
+
 #[ORM\Entity(repositoryClass: ParserHistoryRepository::class)]
 #[ORM\HasLifecycleCallbacks]
 final class ParserHistory
@@ -48,14 +50,14 @@ final class ParserHistory
 
     public function __construct()
     {
-        $this->startDate = new DateTimeImmutable();
-        $this->endDate = new DateTimeImmutable();
+        $this->startDate = now();
+        $this->endDate = now();
     }
 
     #[ORM\PrePersist]
     public function updateEndDate(): void
     {
-        $this->setEndDate(new DateTimeImmutable());
+        $this->setEndDate(now());
     }
 
     /**

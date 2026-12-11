@@ -15,8 +15,8 @@ use App\Entity\User;
 use App\Enum\ContentRemovalRequestStatus;
 use App\Manager\EventImageRemover;
 use App\Manager\MailerManager;
-use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
+use Psr\Clock\ClockInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
@@ -29,6 +29,7 @@ final class ContentRemovalActionController extends AbstractController
         private readonly EntityManagerInterface $entityManager,
         private readonly MailerManager $mailerManager,
         private readonly EventImageRemover $eventImageRemover,
+        private readonly ClockInterface $clock,
     ) {
     }
 
@@ -112,7 +113,7 @@ final class ContentRemovalActionController extends AbstractController
         $user = $this->getUser();
 
         $contentRemovalRequest->setStatus(ContentRemovalRequestStatus::Processed);
-        $contentRemovalRequest->setProcessedAt(new DateTimeImmutable());
+        $contentRemovalRequest->setProcessedAt($this->clock->now());
         $contentRemovalRequest->setProcessedBy($user);
     }
 
@@ -122,7 +123,7 @@ final class ContentRemovalActionController extends AbstractController
         $user = $this->getUser();
 
         $contentRemovalRequest->setStatus(ContentRemovalRequestStatus::Rejected);
-        $contentRemovalRequest->setProcessedAt(new DateTimeImmutable());
+        $contentRemovalRequest->setProcessedAt($this->clock->now());
         $contentRemovalRequest->setProcessedBy($user);
     }
 }

@@ -14,6 +14,7 @@ use App\Twig\DateExtension;
 use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Clock\NativeClock;
 
 final class DateExtensionTest extends TestCase
 {
@@ -48,6 +49,6 @@ final class DateExtensionTest extends TestCase
      */
     private function diffDate(string $modifier): string
     {
-        return (string) preg_replace('/\h/u', ' ', new DateExtension()->diffDate(new DateTimeImmutable($modifier)));
+        return (string) preg_replace('/\h/u', ' ', new DateExtension(new NativeClock())->diffDate(new DateTimeImmutable($modifier)));
     }
 }

@@ -23,6 +23,7 @@ use DateTimeInterface;
 use DateTimeZone;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Psr\Clock\ClockInterface;
 use Psr\Log\NullLogger;
 use ReflectionMethod;
 use Symfony\Component\HttpClient\MockHttpClient;
@@ -82,7 +83,7 @@ final class DataTourismeParserTest extends AppKernelTestCase
             return new Envelope($message, $stamps);
         });
 
-        $this->parser = new DataTourismeParser(new NullLogger(), $bus, self::getContainer()->get(EventHandler::class), $client);
+        $this->parser = new DataTourismeParser(new NullLogger(), $bus, self::getContainer()->get(EventHandler::class), $client, self::getContainer()->get(ClockInterface::class));
         $this->parser->setPublicationGuard(self::getContainer()->get(EventPublicationGuard::class));
     }
 

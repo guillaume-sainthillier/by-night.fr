@@ -24,6 +24,7 @@ use App\Utils\StartingPrice;
 use DateTimeImmutable;
 use DateTimeZone;
 use Override;
+use Psr\Clock\ClockInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Component\Messenger\MessageBusInterface;
@@ -125,6 +126,7 @@ final class DataTourismeParser extends AbstractParser
         EventHandler $eventHandler,
         #[Target('datatourisme.client')]
         private readonly HttpClientInterface $datatourismeClient,
+        private readonly ClockInterface $clock,
     ) {
         parent::__construct($logger, $messageBus, $eventHandler);
     }
@@ -160,7 +162,7 @@ final class DataTourismeParser extends AbstractParser
         // one day of overlap, which the publication guard drops for free.
         $filters = [];
         if (!$includePast) {
-            $filters[] = \sprintf('takesPlaceAt.endDate[gte]=%s', new DateTimeImmutable('today')->format('Y-m-d'));
+            $filters[] = \sprintf('takesPlaceAt.endDate[gte]=%s', $this->clock->now()->setTime(0, 0)->format('Y-m-d'));
         }
         if (null !== $since) {
             $filters[] = \sprintf('lastUpdateDatatourisme[gte]=%s', self::withSafetyMargin($since)->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d'));

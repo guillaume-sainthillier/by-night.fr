@@ -10,8 +10,9 @@
 
 namespace App\Import;
 
-use DateTimeImmutable;
 use DateTimeInterface;
+
+use function Symfony\Component\Clock\now;
 
 /**
  * The last day an imported event's sessions may start: the 31st of December three years after this one, or after the
@@ -32,8 +33,10 @@ final class SessionHorizon
     /**
      * @return string the last day, Y-m-d
      */
-    public static function of(DateTimeInterface $firstDay, DateTimeInterface $today = new DateTimeImmutable()): string
+    public static function of(DateTimeInterface $firstDay, ?DateTimeInterface $today = null): string
     {
+        $today ??= now();
+
         return \sprintf('%d-12-31', max((int) $firstDay->format('Y'), (int) $today->format('Y')) + self::YEARS);
     }
 }

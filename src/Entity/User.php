@@ -34,6 +34,9 @@ use Serializable;
 use SortDirection;
 use Stringable;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
+
+use function Symfony\Component\Clock\now;
+
 use Symfony\Component\HttpFoundation\File\File;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
@@ -246,7 +249,7 @@ final class User implements UserInterface, PasswordAuthenticatedUserInterface, S
 
     public function __construct()
     {
-        $this->lastLogin = new DateTimeImmutable();
+        $this->lastLogin = now();
         $this->userEvents = new ArrayCollection();
         $this->webauthnKeys = new ArrayCollection();
         $this->renewWebauthnUserHandle();
@@ -830,7 +833,7 @@ final class User implements UserInterface, PasswordAuthenticatedUserInterface, S
     public function setWeekendDigest(bool $weekendDigest): self
     {
         if ($weekendDigest !== $this->weekendDigest) {
-            $this->weekendDigestSince = $weekendDigest ? new DateTimeImmutable() : null;
+            $this->weekendDigestSince = $weekendDigest ? now() : null;
         }
 
         $this->weekendDigest = $weekendDigest;

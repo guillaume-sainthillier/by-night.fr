@@ -10,14 +10,18 @@
 
 namespace App\Twig;
 
-use DateTimeImmutable;
 use DateTimeInterface;
 use MessageFormatter;
+use Psr\Clock\ClockInterface;
 use RuntimeException;
 use Twig\Attribute\AsTwigFilter;
 
 final class DateExtension
 {
+    public function __construct(private readonly ClockInterface $clock)
+    {
+    }
+
     /**
      * "Il y a 1 jour", "Il y a 3 heures", "À l'instant": the largest elapsed unit, spelled out and
      * agreed with its count by ICU.
@@ -25,7 +29,7 @@ final class DateExtension
     #[AsTwigFilter(name: 'diff_date')]
     public function diffDate(DateTimeInterface $date): string
     {
-        $diff = $date->diff(new DateTimeImmutable());
+        $diff = $date->diff($this->clock->now());
         [$count, $unit] = match (true) {
             $diff->y > 0 => [$diff->y, 'year'],
             $diff->m > 0 => [$diff->m, 'month'],

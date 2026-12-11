@@ -21,6 +21,7 @@ use App\Repository\EventRepository;
 use App\Tests\AppKernelTestCase;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
+use Psr\Clock\ClockInterface;
 use Psr\Log\NullLogger;
 use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\HttpClient\MockHttpClient;
@@ -95,6 +96,7 @@ final class EventsDownloadImagesCommandTest extends AppKernelTestCase
         return new EventsDownloadImagesCommand(
             new EventImageDownloader(self::getContainer()->get(EntityManagerInterface::class), $repository, $handler, self::getContainer()->get(EventPageCachePurgeListener::class)),
             $repository,
+            self::getContainer()->get(ClockInterface::class),
         );
     }
 }

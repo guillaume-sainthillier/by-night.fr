@@ -11,7 +11,7 @@
 namespace App\Manager;
 
 use App\Entity\Event;
-use DateTimeImmutable;
+use Psr\Clock\ClockInterface;
 use Vich\UploaderBundle\Handler\UploadHandler;
 
 /**
@@ -24,7 +24,7 @@ use Vich\UploaderBundle\Handler\UploadHandler;
  */
 final readonly class EventImageRemover
 {
-    public function __construct(private UploadHandler $uploadHandler)
+    public function __construct(private UploadHandler $uploadHandler, private ClockInterface $clock)
     {
     }
 
@@ -37,6 +37,6 @@ final readonly class EventImageRemover
         $event
             ->setImageHash(null)
             ->setImageSystemHash(null)
-            ->setImageRemovedAt(new DateTimeImmutable());
+            ->setImageRemovedAt($this->clock->now());
     }
 }

@@ -14,6 +14,8 @@ use App\Stats\PublisherCompletion;
 use App\Stats\PublisherStats;
 use DateTimeImmutable;
 
+use function Symfony\Component\Clock\now;
+
 /**
  * The badges a publisher earns on its page (/organisateurs/{slug}), from its events online and its page. Each
  * threshold rewards a few dozen of the ~1,100 publishers (measured on 2026-10-23 on the 2026-09-22 copy): enough to be
@@ -62,8 +64,10 @@ enum PublisherDistinction: string
     /**
      * @return list<self> the distinctions the publisher has earned, in the order of the cases
      */
-    public static function earnedBy(PublisherStats $stats, PublisherCompletion $completion, DateTimeImmutable $today = new DateTimeImmutable('today')): array
+    public static function earnedBy(PublisherStats $stats, PublisherCompletion $completion, ?DateTimeImmutable $today = null): array
     {
+        $today ??= now()->setTime(0, 0);
+
         $earned = [
             self::CompletePage->value => $completion->isComplete(),
             self::Prolific->value => $stats->events >= self::PROLIFIC_EVENTS,

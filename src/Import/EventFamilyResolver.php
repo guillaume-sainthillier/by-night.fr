@@ -19,8 +19,8 @@ use App\Repository\CrossSourceLinkRepository;
 use App\Repository\EventRepository;
 use App\Utils\ObjectKey;
 use App\Utils\StartingPrice;
-use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
+use Psr\Clock\ClockInterface;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -60,6 +60,7 @@ final readonly class EventFamilyResolver
         private CrossSourceLinkRepository $crossSourceLinkRepository,
         private EntityManagerInterface $entityManager,
         private LoggerInterface $logger,
+        private ClockInterface $clock,
     ) {
     }
 
@@ -442,7 +443,7 @@ final readonly class EventFamilyResolver
         // Sessions are indexed and the search listener only watches the event row: an
         // inherited date coming or going must mark the canonical updated.
         if ($changed) {
-            $canonical->setUpdatedAt(new DateTimeImmutable());
+            $canonical->setUpdatedAt($this->clock->now());
         }
 
         $this->realign($canonical);
