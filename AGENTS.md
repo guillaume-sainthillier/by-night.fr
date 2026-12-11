@@ -33,10 +33,10 @@ Messenger, Scheduler, RateLimiter, Workflow... Usually there is one, and
 
 ## Running the app
 
-- If `compose.yaml` runs services (database, mailer...), run commands through
-  the Symfony CLI: `symfony console ...`, `symfony php bin/phpunit`. The CLI
-  exposes the env vars of the running containers, and `bin/console` alone
-  doesn't see them. `symfony serve -d` starts a web server.
+- `docker-compose.yml` runs the services (Elasticsearch, RabbitMQ, Redis,
+  Mercure) with their ports on the host, which `.env.local` points to:
+  `bin/console` and `vendor/bin/phpunit` run on the host. MySQL is not one of
+  them. CLAUDE.md ("Common Commands") says how to start them.
 - There's no need to clear the cache in dev: the kernel rebuilds what changed.
 - When something fails, read `var/log/dev.log` and the profiler (`/_profiler`
   lists the last requests) before changing code.
@@ -46,16 +46,16 @@ Messenger, Scheduler, RateLimiter, Workflow... Usually there is one, and
 
 ## Tests
 
-`symfony/test-pack` provides PHPUnit: run `php bin/phpunit`. Extend
-`WebTestCase` to test HTTP requests and `KernelTestCase` to test services. These
-helpers replace a lot of setup code:
+TESTING.md says how to run the suites. Extend `App\Tests\AppWebTestCase` to
+test HTTP requests and `App\Tests\AppKernelTestCase` to test services, never
+Symfony's `WebTestCase` and `KernelTestCase` directly. These helpers replace a
+lot of setup code:
 
 - `$client->loginUser($user)` instead of submitting a login form;
 - `MessengerAssertionsTrait`: a message sent to an async transport isn't handled
   during a test. Call `consumeQueuedMessages()` and check what the handler did,
   such as the email it sent, or the handler stays untested;
-- `#[UseRecord]` to record HTTP exchanges once and replay them, instead of
-  calling real APIs;
+- `MockHttpClient` and `MockResponse` instead of calling real APIs;
 - `ClockSensitiveTrait::mockTime()` to control the time.
 
 ## Writing

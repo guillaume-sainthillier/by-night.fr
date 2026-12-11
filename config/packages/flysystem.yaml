@@ -58,7 +58,7 @@ flysystem:
                 prefix: 'uploads/cities'
 
         # The members' event imports and exports: their contacts and drafts, never public. Downloaded through
-        # the personal space (TransferController), which checks who asks.
+        # the personal space (ImportController, ExportController), which check who asks.
         transfers.storage:
             visibility: private
             aws:
