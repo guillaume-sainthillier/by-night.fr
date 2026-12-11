@@ -13,16 +13,14 @@ namespace App\Controller\User;
 use App\Controller\AbstractController;
 use App\Entity\User;
 use App\Entity\WebauthnKey;
-use App\Enum\TwoFactorEvent;
 use App\Form\Type\PasskeyRegistrationType;
 use App\Form\Type\PasskeyType;
 use App\Form\Type\RecoveryCodesType;
 use App\Form\Type\TotpActivationType;
 use App\Manager\Security\QrCodeManager;
+use App\Manager\Security\TwoFactorManager;
 use App\Manager\Security\TwoFactorSetupManager;
 use App\Security\Passkey\PasskeyCreationOptionsFactory;
-use App\Security\TwoFactor\HashedBackupCodeManager;
-use App\Security\TwoFactor\TwoFactorNotifier;
 use Doctrine\ORM\EntityManagerInterface;
 use Jbtronics\TFAWebauthn\Services\TFAWebauthnRegistrationHelper;
 use Psr\Log\LoggerInterface;
@@ -57,7 +55,7 @@ final class SecurityController extends AbstractController
 {
     public function __construct(
         EntityManagerInterface $entityManager,
-        private readonly TwoFactorNotifier $notifier,
+        private readonly TwoFactorManager $twoFactorManager,
     ) {
         parent::__construct($entityManager);
     }
@@ -67,7 +65,7 @@ final class SecurityController extends AbstractController
      * the previous ones
      */
     #[Route(path: '/codes-de-secours', name: 'app_user_security_recovery_codes', methods: ['GET', 'POST'])]
-    public function recoveryCodes(Request $request, TwoFactorSetupManager $setupManager, HashedBackupCodeManager $backupCodeManager): Response
+    public function recoveryCodes(Request $request, TwoFactorSetupManager $setupManager): Response
     {
         $user = $this->getAppUser();
         $codes = $setupManager->getOrGenerateRecoveryCodes();
@@ -75,10 +73,8 @@ final class SecurityController extends AbstractController
         $form = $this->createForm(RecoveryCodesType::class);
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
-            $user->setBackupCodes($backupCodeManager->hash($codes));
-            $this->getEntityManager()->flush();
+            $this->twoFactorManager->saveRecoveryCodes($user, $codes);
             $setupManager->clearRecoveryCodes();
-            $this->notifier->notify($user, TwoFactorEvent::BackupCodesRegenerated);
 
             $this->addFlash('success', 'Vos codes de secours sont enregistrés.');
 
@@ -124,10 +120,7 @@ final class SecurityController extends AbstractController
     #[IsCsrfTokenValid('two-factor-recovery-codes-delete', tokenKey: '_token')]
     public function deleteRecoveryCodes(): RedirectResponse
     {
-        $user = $this->getAppUser();
-        $user->setBackupCodes(null);
-        $this->getEntityManager()->flush();
-        $this->notifier->notify($user, TwoFactorEvent::BackupCodesRemoved);
+        $this->twoFactorManager->removeRecoveryCodes($this->getAppUser());
 
         $this->addFlash('success', 'Vos codes de secours sont supprimés.');
 
@@ -159,10 +152,8 @@ final class SecurityController extends AbstractController
             }
 
             if ($form->isValid()) {
-                $user->setGoogleAuthenticatorSecret($setupManager->getOrGenerateSecret());
-                $this->getEntityManager()->flush();
+                $this->twoFactorManager->enableTotp($user, $setupManager->getOrGenerateSecret());
                 $setupManager->clearSecret();
-                $this->notifier->notify($user, TwoFactorEvent::TotpEnabled);
                 $this->addFlash('success', "L'application d'authentification est activée : elle vous sera demandée à chaque connexion.");
 
                 return $this->redirectToSecurityTab();
@@ -183,10 +174,7 @@ final class SecurityController extends AbstractController
     #[IsCsrfTokenValid('two-factor-totp-disable', tokenKey: '_token')]
     public function disableTotp(): RedirectResponse
     {
-        $user = $this->getAppUser();
-        $user->setGoogleAuthenticatorSecret(null);
-        $this->getEntityManager()->flush();
-        $this->notifier->notify($user, TwoFactorEvent::TotpDisabled);
+        $this->twoFactorManager->disableTotp($this->getAppUser());
 
         $this->addFlash('success', "L'application d'authentification est désactivée.");
 
@@ -210,8 +198,7 @@ final class SecurityController extends AbstractController
             } else {
                 $registered = false;
                 try {
-                    WebauthnKey::register($registration->checkRegistrationResponse((string) $form->get('credential')->getData()), $user, $name);
-                    $this->getEntityManager()->flush();
+                    $this->twoFactorManager->addPasskey($user, $registration->checkRegistrationResponse((string) $form->get('credential')->getData()), $name);
                     $registered = true;
                 } catch (Throwable $e) {
                     $logger->notice('Passkey registration refused.', ['exception' => $e, 'user_id' => $user->getId()]);
@@ -219,7 +206,6 @@ final class SecurityController extends AbstractController
                 }
 
                 if ($registered) {
-                    $this->notifier->notify($user, TwoFactorEvent::PasskeyAdded, ['name' => $name]);
                     $this->addFlash('success', "La clé d'accès est enregistrée : elle vous sera proposée à chaque connexion.");
 
                     return $this->redirectToSecurityTab();
@@ -241,7 +227,7 @@ final class SecurityController extends AbstractController
         $form = $this->createForm(PasskeyType::class, $key);
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
-            $this->getEntityManager()->flush();
+            $this->twoFactorManager->renamePasskey($key);
             $this->addFlash('success', "La clé d'accès est renommée.");
 
             return $this->redirectToSecurityTab();
@@ -257,11 +243,7 @@ final class SecurityController extends AbstractController
     #[IsCsrfTokenValid('two-factor-passkey-delete', tokenKey: '_token')]
     public function deletePasskey(string $uuid): RedirectResponse
     {
-        $user = $this->getAppUser();
-        $key = $this->findPasskey($uuid);
-        $user->removeWebauthnKey($key);
-        $this->getEntityManager()->flush();
-        $this->notifier->notify($user, TwoFactorEvent::PasskeyRemoved, ['name' => $key->getName()]);
+        $this->twoFactorManager->removePasskey($this->getAppUser(), $this->findPasskey($uuid));
 
         $this->addFlash('success', "La clé d'accès est supprimée.");
 
