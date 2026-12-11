@@ -179,7 +179,8 @@ docker compose exec -T worker /app/bin/console app:outing-alerts:send -vv
 ```
 
 A run takes every event flagged before it started; a change made while it runs is left for the next one. Run again, by
-hand or after a crash, it sends nothing twice, and two runs never overlap (a lock in Redis). The e-mails that could not
+hand or after a crash, it sends nothing twice, and two runs never overlap (a lock of the Lock component, `LOCK_DSN`:
+`flock` by default, which holds within one container, so run it in the same one, the worker). The e-mails that could not
 leave are listed in its output and tried again by the next run; an address the mailer refuses is listed and skipped for
 good. A member hears of an event once a day at most: a change after the day's alert waits for the first run of the next
 day.
