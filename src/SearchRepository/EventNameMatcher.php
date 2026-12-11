@@ -10,7 +10,7 @@
 
 namespace App\SearchRepository;
 
-use Transliterator;
+use App\Utils\TextFolder;
 
 /**
  * Whether two events on the same dates around the same place are likely the same, by their names. The sources word a
@@ -42,8 +42,6 @@ final class EventNameMatcher
         'janvier', 'fevrier', 'mar', 'avril', 'mai', 'juin', 'juillet', 'aout', 'septembre', 'octobre', 'novembre',
         'decembre', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche',
     ];
-
-    private ?Transliterator $transliterator = null;
 
     /**
      * @param list<string|null> $context   the names of the places and cities of both events
@@ -97,7 +95,7 @@ final class EventNameMatcher
                 continue;
             }
 
-            $word = $this->singular($word);
+            $word = TextFolder::singular($word);
             if (!\in_array($word, self::GENERIC_WORDS, true)) {
                 $words[] = $word;
             }
@@ -114,8 +112,7 @@ final class EventNameMatcher
      */
     private function words(string $value): array
     {
-        $this->transliterator ??= Transliterator::create('Any-Latin; Latin-ASCII; Lower()');
-        $value = (string) $this->transliterator->transliterate($value);
+        $value = TextFolder::fold($value);
         $value = (string) preg_replace("/\\b(?:[lmtnsjdc]|qu)'/", ' ', $value);
         preg_match_all('/[a-z0-9]+/', $value, $matches);
 
@@ -123,10 +120,5 @@ final class EventNameMatcher
             $matches[0],
             static fn (string $word): bool => \strlen($word) > 1 && !\in_array($word, self::STOP_WORDS, true),
         )));
-    }
-
-    private function singular(string $word): string
-    {
-        return \strlen($word) > 3 && \in_array($word[-1], ['s', 'x'], true) ? substr($word, 0, -1) : $word;
     }
 }

@@ -28,6 +28,7 @@ use App\Repository\EventRepository;
 use App\Transfer\Sheet\EventColumn;
 use App\Transfer\Sheet\EventStatusLabels;
 use App\Transfer\Sheet\SheetRow;
+use App\Utils\TextFolder;
 use DateTimeImmutable;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
@@ -361,22 +362,17 @@ final class EventRowMapper
             $this->countries = [];
             foreach ($this->countryRepository->findAll() as $country) {
                 foreach ([$country->getId(), $country->getName(), $country->getDisplayName()] as $name) {
-                    $this->countries[$this->fold((string) $name)] = $country;
+                    $this->countries[TextFolder::fold(trim((string) $name))] = $country;
                 }
             }
         }
 
-        return $this->countries[$this->fold($value)] ?? null;
+        return $this->countries[TextFolder::fold(trim($value))] ?? null;
     }
 
     private function isOwnImage(string $url): bool
     {
         return parse_url($url, \PHP_URL_HOST) === parse_url($this->imagesUrl, \PHP_URL_HOST);
-    }
-
-    private function fold(string $value): string
-    {
-        return mb_strtolower((string) transliterator_transliterate('Any-Latin; Latin-ASCII', trim($value)));
     }
 
     /**
