@@ -1,9 +1,9 @@
 {#
     A compact card for a city: an eyebrow and the name, its number of events to come in the footer.
 
-    <twig:Location:PlaceCard href="…" name="Blagnac" eyebrow="Haute-Garonne (31)" events="{{ 142 }}" title="Sortir à Blagnac" />
+    <twig:Location:PlaceCard href="…" name="Blagnac" eyebrow="Haute-Garonne (31)" eventCount="{{ 142 }}" title="Sortir à Blagnac" />
 #}
-{% props href, name, eyebrow = null, events = null, tone = 'primary' %}
+{% props href, name, eyebrow = null, eventCount = null, tone = 'primary' %}
 <a href="{{ href }}" {{ attributes.defaults({class: 'card card-layout card-link-pop text-reset h-100 mb-0'}) }}>
     <twig:Tabler:Card:Body>
         {# Wraps: two cards share a phone's width, too narrow for "Pyrénées-Atlantiques (64)" #}
@@ -12,8 +12,8 @@
     </twig:Tabler:Card:Body>
     <twig:Tabler:Card:Footer class="d-flex align-items-center justify-content-between gap-2 small fw-bold text-{{ tone }}">
         <span class="text-truncate">
-            {%- if events is not null -%}
-                {{ '{count, plural, one {# sortie} other {# sorties}}'|trans({count: events}, 'messages+intl-icu') }}
+            {%- if eventCount is not null -%}
+                {{ '{count, plural, one {# sortie} other {# sorties}}'|trans({count: eventCount}, 'messages+intl-icu') }}
             {%- else -%}
                 Voir l'agenda
             {%- endif -%}

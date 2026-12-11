@@ -12,7 +12,7 @@
     <div class="col-lg-8">
         <twig:Location:CountryCard
             country="{{ featured[0] }}"
-            events="{{ featured.events }}"
+            eventCount="{{ featured.events }}"
             cities="{{ featured.cities|map(city => city.name) }}"
             featured="{{ true }}"
         />
@@ -23,7 +23,7 @@
             {% for row in beside %}
                 <twig:Location:CountryCard
                     country="{{ row[0] }}"
-                    events="{{ row.events }}"
+                    eventCount="{{ row.events }}"
                     cities="{{ row.cities|map(city => city.name) }}"
                     class="h-auto{{ beside|length > 1 ? ' flex-fill' }}"
                 />
@@ -35,7 +35,7 @@
     <div class="row row-cards row-scroll-mobile mt-0">
         {% for row in countries|slice(3) %}
             <div class="col-10 col-sm-7 col-md-6 col-lg-4 col-xl-3">
-                <twig:Location:CountryCard country="{{ row[0] }}" events="{{ row.events }}" cities="{{ row.cities|map(city => city.name) }}" />
+                <twig:Location:CountryCard country="{{ row[0] }}" eventCount="{{ row.events }}" cities="{{ row.cities|map(city => city.name) }}" />
             </div>
         {% endfor %}
     </div>

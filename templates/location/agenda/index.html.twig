@@ -144,7 +144,7 @@
                                 L'agenda {{ placeName|of_place }} dans votre calendrier
                             </h2>
                             <p class="text-secondary small">Ses nouveaux événements et leurs changements s'y ajoutent d'eux-mêmes.</p>
-                            <twig:CalendarSubscribe:Buttons url="{{ url('app_place_calendar', {location: place.locationSlug, placeSlug: place.slug}) }}" name="{{ placeName }}" small="{{ true }}" />
+                            <twig:CalendarSubscribe:Buttons url="{{ url('app_place_calendar', {location: place.locationSlug, placeSlug: place.slug}) }}" name="{{ placeName }}" size="sm" />
                         </twig:Tabler:Card:Body>
                     </twig:Tabler:Card>
                 {% endif %}
@@ -186,7 +186,7 @@
                                     </twig:Tabler:Badge>
                                 {% elseif location.isCountry %}
                                     <twig:Tabler:Badge variant="secondary" light>
-                                        <twig:Flag code="{{ location.country.id }}" size="{{ 16 }}" />
+                                        <twig:Flag code="{{ location.country.id }}" width="{{ 16 }}" />
                                         {{ location.country.displayName }}
                                     </twig:Tabler:Badge>
                                 {% endif %}

@@ -1,9 +1,9 @@
 {# @var publisher \App\Entity\Publisher #}
 {# The publisher's website and social networks, as icons: big on its page, small next to its name on an event #}
-{% props publisher, small = false, withWebsite = true %}
+{% props publisher, size = 'md', withWebsite = true %}
 {% set website = withWebsite ? publisher.website|ensure_protocol : null %}
 {% if website or publisher.networkLinks %}
-    {% set linkClass = small ? 'btn btn-icon btn-sm' : 'social' %}
+    {% set linkClass = size == 'sm' ? 'btn btn-icon btn-sm' : 'social' %}
     <div {{ attributes.defaults({class: 'd-flex flex-wrap gap-2'}) }}>
         {% if website %}
             <a class="{{ linkClass }}" href="{{ website }}" rel="nofollow ugc noopener" target="_blank" title="Le site de {{ publisher.name }}" aria-label="Le site de {{ publisher.name }}">

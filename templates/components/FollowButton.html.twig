@@ -4,23 +4,23 @@
     fragment). The number of followers sits beside it.
 
     <twig:FollowButton target="{{ publisher }}" />
-    <twig:FollowButton target="{{ place }}" returnPath="{{ path('app_agenda_by_place', {…}) }}" />
+    <twig:FollowButton target="{{ place }}" targetPath="{{ path('app_agenda_by_place', {…}) }}" />
 #}
 {# @var target \App\Entity\Publisher|\App\Entity\Place #}
-{# @var returnPath string|null the page to come back to after the login: the current one by default #}
-{% props target, returnPath = null, small = false %}
+{# @var targetPath string|null the page to come back to after the login: the current one by default #}
+{% props target, targetPath = null, size = 'md' %}
 {% set followers = count_followers(target) %}
 <div {{ attributes.defaults({class: 'd-inline-flex align-items-center gap-2'}) }}>
     {% if is_granted('IS_AUTHENTICATED_REMEMBERED') %}
         {% set following = is_following(target) %}
-        <twig:Tabler:Button variant="{{ following ? 'primary' : 'default' }}" size="{{ small ? 'sm' : 'md' }}" class="btn-follow"
+        <twig:Tabler:Button variant="{{ following ? 'primary' : 'default' }}" size="{{ size }}" class="btn-follow"
                 data-follow="{{ follow_kind(target) }}" data-follow-id="{{ target.id }}"
                 data-intent="suivre" aria-pressed="{{ following ? 'true' : 'false' }}" icon="lucide:bell">
             <span class="btn-follow-label">{{ following ? 'Suivi' : 'Suivre' }}</span>
         </twig:Tabler:Button>
     {% else %}
-        {% set afterLogin = (returnPath ?? app.request.pathInfo) ~ '#suivre' %}
-        <a class="btn{{ small ? ' btn-sm' }}" rel="nofollow" href="{{ path('app_login', {_target_path: afterLogin}) }}" title="Connectez-vous pour être prévenu de ses nouveaux événements">
+        {% set afterLogin = (targetPath ?? app.request.pathInfo) ~ '#suivre' %}
+        <a class="btn{{ size == 'sm' ? ' btn-sm' }}" rel="nofollow" href="{{ path('app_login', {_target_path: afterLogin}) }}" title="Connectez-vous pour être prévenu de ses nouveaux événements">
             <twig:Tabler:Icon name="lucide:bell" />
             Suivre
         </a>

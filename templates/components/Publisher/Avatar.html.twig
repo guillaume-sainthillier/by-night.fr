@@ -1,15 +1,15 @@
 {# @var publisher \App\Entity\Publisher #}
-{# @var size int the side of the picture, in pixels #}
+{# @var width int the side of the picture, in pixels #}
 {# The publisher's logo, else its initials (Tabler:Avatar's name) #}
-{% props publisher, size = 40, priority = false %}
+{% props publisher, width = 40, priority = false %}
 {% if publisher.hasLogo %}
     {% set logoContext = {entity: publisher, field: 'logoFile'} %}
     <span {{ attributes.defaults({class: 'avatar', title: publisher.name}) }}>
         <twig:Picasso:Image
             loader="publisher_image"
             context="{{ logoContext }}"
-            width="{{ size }}"
-            height="{{ size }}"
+            width="{{ width }}"
+            height="{{ width }}"
             fit="crop"
             priority="{{ priority }}"
             alt="{{ publisher.name }}"

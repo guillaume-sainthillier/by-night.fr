@@ -72,7 +72,7 @@
 
             <twig:Tabler:Card>
                 <twig:Tabler:Card:Body class="text-center">
-                    <twig:Publisher:Avatar publisher="{{ publisher }}" size="{{ 176 }}" priority="{{ true }}" class="avatar-4xl mb-3" />
+                    <twig:Publisher:Avatar publisher="{{ publisher }}" width="{{ 176 }}" priority="{{ true }}" class="avatar-4xl mb-3" />
                     <div class="h2 mb-0">{{ name }}</div>
                     <twig:Tabler:Badge variant="primary" light class="text-uppercase mt-2">Organisateur</twig:Tabler:Badge>
                     {# Its own members have nothing to hear of: they publish its events #}
@@ -106,7 +106,7 @@
                 {% if stats.upcomingEvents > 0 %}
                     <twig:Tabler:Card:Body>
                         <div class="subheader mb-2">Ses événements dans votre agenda</div>
-                        <twig:CalendarSubscribe:Buttons url="{{ url('app_publisher_calendar', {slug: publisher.slug}) }}" name="{{ name }}" small="{{ true }}" class="justify-content-center" />
+                        <twig:CalendarSubscribe:Buttons url="{{ url('app_publisher_calendar', {slug: publisher.slug}) }}" name="{{ name }}" size="sm" class="justify-content-center" />
                     </twig:Tabler:Card:Body>
                 {% endif %}
                 {% if owner %}
