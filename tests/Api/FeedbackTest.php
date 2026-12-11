@@ -118,6 +118,28 @@ final class FeedbackTest extends AppApiTestCase
         self::assertResponseStatusCodeSame(422);
     }
 
+    public function testAMemberSendsFiveMessagesAnHourAtMost(): void
+    {
+        $client = $this->createAuthenticatedClient(UserFactory::createOne());
+        // The limiter counts in memory, with the kernel
+        $client->disableReboot();
+
+        foreach (range(1, 5) as $i) {
+            $client->request('POST', '/api/feedback', [
+                'headers' => ['Accept' => 'application/json'],
+                'json' => ['message' => \sprintf('Feedback message number %d about the site.', $i)],
+            ]);
+            self::assertResponseIsSuccessful();
+        }
+
+        $client->request('POST', '/api/feedback', [
+            'headers' => ['Accept' => 'application/json'],
+            'json' => ['message' => 'One feedback message too many about the site.'],
+        ]);
+
+        self::assertResponseStatusCodeSame(429);
+    }
+
     private function createAuthenticatedClient(UserInterface $user): Client
     {
         $client = self::createClient();

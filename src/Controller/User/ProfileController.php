@@ -20,8 +20,11 @@ use App\Repository\EventRepository;
 use App\Repository\PublisherRepository;
 use App\Security\EmailVerifier;
 use App\Security\PasswordManager;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
+use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 
@@ -96,9 +99,20 @@ final class ProfileController extends AbstractController
     }
 
     #[Route(path: '/mail-de-verification', name: 'app_send_verification_email', options: ['expose' => true], methods: ['POST'])]
-    public function verifyUserEmail(EmailVerifier $emailVerifier): Response
+    public function verifyUserEmail(EmailVerifier $emailVerifier, #[Autowire(service: 'limiter.verification_email')] RateLimiterFactoryInterface $limiterFactory): Response
     {
-        $emailVerifier->sendEmailConfirmation($this->getAppUser());
+        $user = $this->getAppUser();
+        // Verified meanwhile (in another tab): nothing to send
+        if ($user->isVerified()) {
+            return new Response(null, Response::HTTP_NO_CONTENT);
+        }
+
+        $limit = $limiterFactory->create((string) $user->getId())->consume();
+        if (!$limit->isAccepted()) {
+            throw new TooManyRequestsHttpException($limit->getRetryAfter()->getTimestamp() - time(), 'Too many verification e-mails asked.');
+        }
+
+        $emailVerifier->sendEmailConfirmation($user);
 
         return new Response(null, Response::HTTP_NO_CONTENT);
     }

@@ -14,14 +14,20 @@ use App\Entity\Comment;
 use App\Entity\Event;
 use App\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
+use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 
 /**
  * The comments members write on an event's page, and their replies to a comment.
  */
 final readonly class CommentManager
 {
-    public function __construct(private EntityManagerInterface $entityManager)
-    {
+    public function __construct(
+        private EntityManagerInterface $entityManager,
+        #[Autowire(service: 'limiter.comment')]
+        private RateLimiterFactoryInterface $limiterFactory,
+    ) {
     }
 
     /**
@@ -47,9 +53,16 @@ final readonly class CommentManager
 
     /**
      * Saves a comment or a reply the member wrote. Flushes.
+     *
+     * @throws TooManyRequestsHttpException when the member wrote too many in a short while
      */
     public function publish(Comment $comment): void
     {
+        $limit = $this->limiterFactory->create((string) $comment->getUser()?->getId())->consume();
+        if (!$limit->isAccepted()) {
+            throw new TooManyRequestsHttpException($limit->getRetryAfter()->getTimestamp() - time(), 'Too many comments in a short while.');
+        }
+
         $comment->getParent()?->addChild($comment);
         $this->entityManager->persist($comment);
         $this->entityManager->flush();

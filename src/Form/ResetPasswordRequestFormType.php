@@ -10,6 +10,8 @@
 
 namespace App\Form;
 
+use Silarhi\CapBundle\Form\CapMode;
+use Silarhi\CapBundle\Form\CapType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
 use Symfony\Component\Form\FormBuilderInterface;
@@ -30,6 +32,10 @@ final class ResetPasswordRequestFormType extends AbstractType
                 'constraints' => [
                     new NotBlank(message: 'Veuillez saisir votre adresse e-mail.'),
                 ],
+            ])
+            // Each request e-mails the member: Cap (cap.by-night.fr) keeps the scripts out, as on the sign-up form
+            ->add('captcha', CapType::class, [
+                'mode' => CapMode::Invisible,
             ])
         ;
     }

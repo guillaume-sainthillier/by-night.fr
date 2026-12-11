@@ -14,6 +14,7 @@ use App\Factory\CommentFactory;
 use App\Factory\EventFactory;
 use App\Factory\UserFactory;
 use App\Tests\AppWebTestCase;
+use Symfony\Component\DomCrawler\Crawler;
 
 final class CommentControllerTest extends AppWebTestCase
 {
@@ -79,5 +80,29 @@ final class CommentControllerTest extends AppWebTestCase
         self::assertResponseStatusCodeSame(422);
         $violations = json_decode((string) $client->getResponse()->getContent(), true, flags: \JSON_THROW_ON_ERROR)['violations'];
         self::assertSame(['comment'], array_column($violations, 'path'));
+    }
+
+    public function testAMemberWritesTenCommentsAQuarterOfAnHourAtMost(): void
+    {
+        $client = self::createClient();
+        $event = EventFactory::createOne();
+        $client->loginUser(UserFactory::createOne());
+        // The limiter counts in memory, with the kernel
+        $client->disableReboot();
+
+        // The form comes inside a JSON answer, as the event page asks for it
+        $url = \sprintf('https://by-night.test/commentaire/%d/nouveau', $event->getId());
+        $client->request('GET', $url);
+        $crawler = new Crawler(json_decode((string) $client->getResponse()->getContent(), true, flags: \JSON_THROW_ON_ERROR)['post'], $url);
+        $form = $crawler->filter('form')->form();
+        $field = (string) $crawler->filter('form textarea')->attr('name');
+
+        foreach (range(1, 11) as $i) {
+            $client->submit($form, [$field => \sprintf('Commentaire numéro %d sur la soirée', $i)]);
+
+            self::assertResponseStatusCodeSame(11 === $i ? 429 : 200);
+        }
+
+        self::assertSame(10, CommentFactory::count(['event' => $event]));
     }
 }

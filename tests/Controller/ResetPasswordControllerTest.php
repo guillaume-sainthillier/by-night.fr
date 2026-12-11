@@ -59,4 +59,27 @@ final class ResetPasswordControllerTest extends AppWebTestCase
         self::assertEmailTextBodyContains(self::getMailerMessage(), 'Ce lien est valable 1 heure.');
         self::assertEmailTextBodyContains(self::getMailerMessage(), '/mot-de-passe-perdu/reset/');
     }
+
+    public function testOneAddressAsksTenLinksAnHourAtMost(): void
+    {
+        $client = self::createClient();
+        // The limiter counts in memory, with the kernel
+        $client->disableReboot();
+
+        foreach (range(1, 10) as $i) {
+            $client->request('GET', '/mot-de-passe-perdu');
+            $client->submitForm('Envoyer le lien de réinitialisation', [
+                'reset_password_request_form[email]' => \sprintf('nobody%d@example.com', $i),
+            ]);
+            self::assertResponseRedirects('/mot-de-passe-perdu/verifier-email');
+        }
+
+        $client->request('GET', '/mot-de-passe-perdu');
+        $client->submitForm('Envoyer le lien de réinitialisation', [
+            'reset_password_request_form[email]' => 'nobody11@example.com',
+        ]);
+
+        self::assertResponseStatusCodeSame(429);
+        self::assertSelectorTextContains('form', 'Vous avez demandé trop de liens en peu de temps');
+    }
 }

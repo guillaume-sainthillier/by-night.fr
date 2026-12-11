@@ -31,6 +31,33 @@ rate_limiter:
         limit: 10
         interval: '1 hour'
         cache_pool: 'app.rate_limiter'
+    # The requests that send an e-mail or post on a page, so that a script cannot spend the mail provider's daily
+    # quota (the reset links and the recovery links of everyone would stop) or flood an event's page:
+    # - a member's messages to the team (App\Api\Processor\FeedbackProcessor), each e-mailed to the moderators
+    feedback:
+        policy: 'sliding_window'
+        limit: 5
+        interval: '1 hour'
+        cache_pool: 'app.rate_limiter'
+    # - the address verification e-mail a member asks again (App\Controller\User\ProfileController)
+    verification_email:
+        policy: 'sliding_window'
+        limit: 3
+        interval: '1 hour'
+        cache_pool: 'app.rate_limiter'
+    # - the password reset links asked per IP address (App\Controller\ResetPasswordController); the bundle also
+    #   sends one an hour at most per member
+    password_reset_request:
+        policy: 'sliding_window'
+        limit: 10
+        interval: '1 hour'
+        cache_pool: 'app.rate_limiter'
+    # - a member's comments and replies (App\Manager\CommentManager)
+    comment:
+        policy: 'sliding_window'
+        limit: 10
+        interval: '15 minutes'
+        cache_pool: 'app.rate_limiter'
     # Each code submitted while turning on the authenticator app (App\Controller\User\SecurityController): per
     # member, counted before the code is checked
     two_factor_totp_verification:
@@ -132,6 +159,14 @@ when@test:
         # failures of another
         # Every test logs in from the same address: counted with the kernel, as the 2FA limiters below
         login_ip:
+            storage_service: rate_limiter.storage.test
+        feedback:
+            storage_service: rate_limiter.storage.test
+        verification_email:
+            storage_service: rate_limiter.storage.test
+        password_reset_request:
+            storage_service: rate_limiter.storage.test
+        comment:
             storage_service: rate_limiter.storage.test
         two_factor_totp_verification:
             storage_service: rate_limiter.storage.test

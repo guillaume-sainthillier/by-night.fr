@@ -16,9 +16,12 @@ use App\Form\ResetPasswordRequestFormType;
 use App\Manager\MailerManager;
 use App\Security\PasswordManager;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\Form\FormError;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Translation\TranslatableMessage;
 use SymfonyCasts\Bundle\ResetPassword\Controller\ResetPasswordControllerTrait;
@@ -39,21 +42,28 @@ final class ResetPasswordController extends AbstractController
      * Display & process form to request a password reset.
      */
     #[Route(path: '', name: 'app_forgot_password_request', methods: ['GET', 'POST'])]
-    public function request(Request $request, MailerManager $mailer): Response
+    public function request(Request $request, MailerManager $mailer, #[Autowire(service: 'limiter.password_reset_request')] RateLimiterFactoryInterface $limiterFactory): Response
     {
         $form = $this->createForm(ResetPasswordRequestFormType::class);
         $form->handleRequest($request);
+        $throttled = false;
         if ($form->isSubmitted() && $form->isValid()) {
-            return $this->processSendingPasswordResetEmail(
-                $form->get('email')->getData(),
-                $mailer
-            );
+            // Each request e-mails a member: one address does not send them to many
+            $throttled = !$limiterFactory->create((string) $request->getClientIp())->consume()->isAccepted();
+            if (!$throttled) {
+                return $this->processSendingPasswordResetEmail(
+                    $form->get('email')->getData(),
+                    $mailer
+                );
+            }
+
+            $form->addError(new FormError('Vous avez demandé trop de liens en peu de temps\u{a0}: réessayez dans une heure.'));
         }
 
         return $this->render('reset-password/request.html.twig', [
             'requestForm' => $form,
             'tokenLifetime' => $this->resetPasswordHelper->getTokenLifetime(),
-        ]);
+        ], new Response(status: $throttled ? Response::HTTP_TOO_MANY_REQUESTS : Response::HTTP_OK));
     }
 
     /**

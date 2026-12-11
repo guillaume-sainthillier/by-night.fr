@@ -17,6 +17,7 @@ use App\Factory\UserFactory;
 use App\Form\Type\DeleteAccountFormType;
 use App\Tests\AppWebTestCase;
 use App\Tests\Security\LogsInByRememberMe;
+use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 use Symfony\Component\DomCrawler\Field\ChoiceFormField;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
@@ -26,6 +27,34 @@ use function Zenstruck\Foundry\Persistence\refresh;
 final class ProfileControllerTest extends AppWebTestCase
 {
     use LogsInByRememberMe;
+
+    #[RequiresPhpExtension('mjml')]
+    public function testAMemberAsksTheVerificationEmailThreeTimesAnHourAtMost(): void
+    {
+        $client = self::createClient();
+        $client->loginUser(UserFactory::createOne(['verified' => false]));
+        // The limiter counts in memory, with the kernel
+        $client->disableReboot();
+
+        foreach (range(1, 3) as $i) {
+            $client->request('POST', '/profile/mail-de-verification');
+            self::assertResponseStatusCodeSame(204);
+        }
+
+        $client->request('POST', '/profile/mail-de-verification');
+        self::assertResponseStatusCodeSame(429);
+    }
+
+    public function testAVerifiedMemberIsSentNoVerificationEmail(): void
+    {
+        $client = self::createClient();
+        $client->loginUser(UserFactory::createOne(['verified' => true]));
+
+        $client->request('POST', '/profile/mail-de-verification');
+
+        self::assertResponseStatusCodeSame(204);
+        self::assertEmailCount(0);
+    }
 
     public function testAMemberLoggedInCanChangeTheirEmail(): void
     {

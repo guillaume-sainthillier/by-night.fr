@@ -269,12 +269,12 @@ npx @modelcontextprotocol/inspector
 
 then connect to `https://by-night.test/mcp` with the "Streamable HTTP" transport.
 
-### Sign-up CAPTCHA (Cap)
+### CAPTCHA (Cap)
 
-The sign-up form is protected by [Cap](https://trycap.dev), a proof-of-work CAPTCHA, through `silarhi/cap-bundle`
+The sign-up and password reset forms are protected by [Cap](https://trycap.dev), a proof-of-work CAPTCHA, through `silarhi/cap-bundle`
 (`CapType` in invisible mode: solved while the visitor fills the form, nothing to tick). No cookie and no third party:
 the widget and its WebAssembly solvers are served from `/bundles/silarhicap/widget/`, loaded by the lazy listener
-`assets/js/listeners/cap.ts` on the sign-up page only (the Stimulus controller of the bundle is disabled in
+`assets/js/listeners/cap.ts` on those two pages only (the Stimulus controller of the bundle is disabled in
 `assets/controllers.json`).
 
 - **Server**: Cap Standalone in `/apps/cap.silarhi.fr` (container `cap`, with its own Valkey), dashboard on

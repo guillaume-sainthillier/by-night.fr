@@ -9,7 +9,7 @@ when@dev:
     cap:
         enabled: false
 
-# The functional tests submit the sign-up form: they must not ask the Cap server to verify them
+# The functional tests submit the sign-up and password reset forms: they must not ask the Cap server to verify them
 when@test:
     cap:
         enabled: false
