@@ -4,20 +4,20 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "b54a5229c49ef309084e092ed80f5df8",
+    "content-hash": "d174a5e188761fcb40f65521a823178f",
     "packages": [
         {
             "name": "api-platform/core",
-            "version": "v5.0.11",
+            "version": "v5.0.13",
             "source": {
                 "type": "git",
                 "url": "https://github.com/api-platform/core.git",
-                "reference": "a5c3f81110839e23e7f5a9c4652b37498fc4c751"
+                "reference": "b1ef45d04dadebb0f8812399d796e4c6f334bf4e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/api-platform/core/zipball/a5c3f81110839e23e7f5a9c4652b37498fc4c751",
-                "reference": "a5c3f81110839e23e7f5a9c4652b37498fc4c751",
+                "url": "https://api.github.com/repos/api-platform/core/zipball/b1ef45d04dadebb0f8812399d796e4c6f334bf4e",
+                "reference": "b1ef45d04dadebb0f8812399d796e4c6f334bf4e",
                 "shasum": ""
             },
             "require": {
@@ -221,10 +221,10 @@
             ],
             "support": {
                 "issues": "https://github.com/api-platform/core/issues",
-                "source": "https://github.com/api-platform/core/tree/v5.0.11"
+                "source": "https://github.com/api-platform/core/tree/v5.0.13"
             },
-            "time": "2026-12-04T18:17:39+00:00",
-            "published-time": "2026-12-04T18:18:06+00:00"
+            "time": "2026-12-08T14:52:47+00:00",
+            "published-time": "2026-12-08T15:07:29+00:00"
         },
         {
             "name": "aws/aws-crt-php",
