@@ -211,7 +211,7 @@ importers:
         version: 5.6.1
       '@maskito/kit':
         specifier: ^5.6.1
-        version: 5.6.1(@maskito/core@5.6.1)
+        version: 5.7.0(@maskito/core@5.6.1)
       '@sentry/browser':
         specifier: ^11.20.0
         version: 11.23.0
@@ -731,10 +731,10 @@ packages:
   '@maskito/core@5.6.1':
     resolution: {integrity: sha512-P5XKR1wwkTLagzyH79ZE6TfQI20IR+eHeP8hoKrfqlr99luLo1QYTux9OFPvIH+o2GGzCkIBbgwYaquunZlC1Q==}
 
-  '@maskito/kit@5.6.1':
-    resolution: {integrity: sha512-iFGbJpXkagGzLPgxnneTZaV5YAUfSNBAc+y3SgdSYWY4fGJpZvzwVTLmHIngyEHPsd0VzIV9DcXKuzFnIkZfiA==}
+  '@maskito/kit@5.7.0':
+    resolution: {integrity: sha512-knRLHjbFmum2L/LkxATE7HOZCGZh9kNRUDL5qKHEKYKZmJ41HucWN+pt+yzHRde4shpg5qxjVYkmH1RA0yRjTQ==}
     peerDependencies:
-      '@maskito/core': ^5.6.1
+      '@maskito/core': ^5.7.0
 
   '@napi-rs/wasm-runtime@1.2.7':
     resolution: {integrity: sha512-zJccwplOAbgfZju95IUHazLnx9RAPtPN2YGJXI6UbrgeaR9QfPjGrQL6ERkSAtnVCA4Q+83ApGyaX5zdpCaKkQ==}
@@ -2975,7 +2975,7 @@ snapshots:
 
   '@maskito/core@5.6.1': {}
 
-  '@maskito/kit@5.6.1(@maskito/core@5.6.1)':
+  '@maskito/kit@5.7.0(@maskito/core@5.6.1)':
     dependencies:
       '@maskito/core': 5.6.1
 
