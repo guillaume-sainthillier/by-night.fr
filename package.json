@@ -49,7 +49,7 @@
         "postcss": "^8.5.35",
         "postcss-prefix-custom-properties": "^0.1.0",
         "prettier": "^3.10.2",
-        "sass": "1.108.*",
+        "sass": "1.109.*",
         "typescript": "^7.0.2",
         "vite": "^8.4.2",
         "vitest": "^5.1.2"
