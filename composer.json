@@ -38,7 +38,7 @@
         "ext-xmlreader": "*",
         "ext-zip": "*",
         "ext-zlib": "*",
-        "api-platform/core": "^5.0.13",
+        "api-platform/core": "^5.0.14",
         "aws/aws-sdk-php": "^3.413.2",
         "babdev/pagerfanta-bundle": "^4.8",
         "bacon/bacon-qr-code": "^3.1.1",
@@ -137,7 +137,7 @@
     },
     "require-dev": {
         "ahmed-bhs/doctrine-doctor": "^2.21.0",
-        "api-platform/test": "5.0.13",
+        "api-platform/test": "5.0.14",
         "dama/doctrine-test-bundle": "^8.8.0",
         "doctrine/doctrine-fixtures-bundle": "^4.3.1",
         "friendsofphp/php-cs-fixer": "^3.95.33",
