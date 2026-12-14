@@ -101,7 +101,7 @@ pnpm prettier                                      # Prettier for Markdown/YAML
 
 ### Test Fixtures — Foundry
 
-Tests build, change, query and delete their fixtures with **Zenstruck Foundry** (`src/Factory/`), **never through the `EntityManager`**: no `persist()`, `flush()`, `remove()`, `clear()` or `refresh()` in a test. Passing the `EntityManager` to a service the test builds by hand (or stubbing it to build a `QueryBuilder`) is fine: that is wiring, not fixtures.
+Tests build, change, query and delete their fixtures with **Zenstruck Foundry** (`src/Factory/`), not through the `EntityManager`: no `persist()`, `flush()`, `remove()`, `clear()` or `refresh()` in a test. Passing the `EntityManager` to a service the test builds by hand (or stubbing it to build a `QueryBuilder`) is fine: that is wiring, not fixtures.
 
 Factories extend `PersistentObjectFactory` with `enable_auto_refresh_with_lazy_objects` (PHP 8.4 lazy objects): created objects are plain entities, and the persistence helpers are functions, not proxy methods (`_save()`, `_refresh()`, `_delete()` do not exist here).
 
@@ -147,7 +147,7 @@ Conventions:
 
 Transactional emails are MJML templates (`templates/email/*.mjml.twig`) rendered in-process by the `mjml_php` renderer (`config/packages/mjml.yaml`), which requires the **`ext-mjml`** PHP extension (Rust `alekitto/mjml-php`). It is baked into the Docker image (`docker/base/`) but is **not present in a stock Homebrew PHP**.
 
-Tests that send an email (which renders MJML) are therefore guarded with `#[RequiresPhpExtension('mjml')]` (`ContentRemovalRequestTest`, `FeedbackTest`, `ContentRemovalEventDeletionListenerTest`): they **run** wherever `ext-mjml` is installed and are **skipped** (not failed) where it is absent. CI runs them: its `PHPUnit (base image)` job (`continuous-integration.yml`) runs the suite in `docker/base`, so a broken template or mail test fails CI. To run them locally, install the extension via PIE:
+Tests that send an email (which renders MJML) are therefore guarded with `#[RequiresPhpExtension('mjml')]` (e.g. `ContentRemovalRequestTest`, `FeedbackTest`, `ContentRemovalEventDeletionListenerTest`): they **run** wherever `ext-mjml` is installed and are **skipped** (not failed) where it is absent. CI runs them: its `PHPUnit (base image)` job (`continuous-integration.yml`) runs the suite in `docker/base`, so a broken template or mail test fails CI. To run them locally, install the extension via PIE:
 
 ```bash
 pie install kcs/mjml          # builds mjml.dylib; on macOS copy it to the extension dir as mjml.so
@@ -308,6 +308,7 @@ The frontend uses a modular listener-based architecture with dependency injectio
     - `autocomplete.ts` - Algolia autocomplete search
     - `relogin.ts` - Offers to log in again in a new tab when a request says the login is gone
     - `scroll-to-top.ts` - Scroll behavior
+    - `view-transitions.ts` - Names the card picture the cross-document view transition morphs into the event's poster
 
 2. **Listeners** (`assets/js/listeners/`): `{selector, connect}` objects declared with `defineListener<E>({…})` and registered in `app.ts`, `E` being the element its selector matches; `connect(element, {app})` runs once per matching element and may return a cleanup. The selector is only evaluated when a container mounts, so it must not match on state JS toggles later
     - `form-confirm.ts` - Confirmation before a form is sent
@@ -323,6 +324,9 @@ The frontend uses a modular listener-based architecture with dependency injectio
     - `WysiwygService.ts` - Rich text editor (Jodit)
     - `AutocompleteService.ts` - Autocomplete inputs (@tarekraafat/autocomplete.js)
     - `LightboxService.ts` - Image lightbox (GLightbox)
+    - `MapService.ts` - Venue map (MapLibre GL, OpenFreeMap styles)
+    - `TimepickerService.ts` - Time picker (vanilla-calendar-pro, Maskito input mask)
+    - `tomSelectFr.ts` - French strings shared by the tom-select instances (not a service)
 
 **Page-Specific Scripts** (`assets/js/pages/`):
 
