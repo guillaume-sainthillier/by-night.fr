@@ -2433,6 +2433,10 @@
                                 "enabled": true,
                                 "threshold": 100
                             },
+                            "collection_delete_reinsert": {
+                                "enabled": true,
+                                "min_reinserted_rows": 5
+                            },
                             "bulk_operation": {
                                 "enabled": true,
                                 "threshold": 20
@@ -2742,6 +2746,35 @@
                                 "min_execution_time_ms": 10
                             },
                             "not_in_subquery": {
+                                "enabled": true
+                            },
+                            "cursor_pagination_without_tiebreaker": {
+                                "enabled": true
+                            },
+                            "bulk_write_on_loaded_entities": {
+                                "enabled": true
+                            },
+                            "embeddable_constructor_validation": {
+                                "enabled": true
+                            },
+                            "order_by_random": {
+                                "enabled": true
+                            },
+                            "large_in_list": {
+                                "enabled": true,
+                                "threshold": 1000,
+                                "critical_threshold": 10000
+                            },
+                            "write_without_where": {
+                                "enabled": true
+                            },
+                            "redundant_index": {
+                                "enabled": true
+                            },
+                            "nullable_boolean": {
+                                "enabled": true
+                            },
+                            "writable_entity_on_view": {
                                 "enabled": true
                             },
                             "or_across_joined_tables": {
@@ -11936,79 +11969,88 @@
                     "placeholders": {
                         "$ref": "#/$defs/types/object_null_or_true",
                         "additionalProperties": {
-                            "$ref": "#/$defs/types/object_null_or_true",
-                            "properties": {
-                                "enabled": {
-                                    "$ref": "#/$defs/types/boolean",
-                                    "default": true
-                                },
-                                "type": {
-                                    "anyOf": [
-                                        {
-                                            "enum": [
-                                                "transformer",
-                                                "blurhash",
-                                                "service"
-                                            ]
+                            "anyOf": [
+                                {
+                                    "$ref": "#/$defs/types/object_null_or_true",
+                                    "properties": {
+                                        "enabled": {
+                                            "$ref": "#/$defs/types/boolean",
+                                            "default": true
                                         },
-                                        {
-                                            "$ref": "#/$defs/types/param"
+                                        "type": {
+                                            "anyOf": [
+                                                {
+                                                    "enum": [
+                                                        "transformer",
+                                                        "blurhash",
+                                                        "service"
+                                                    ]
+                                                },
+                                                {
+                                                    "$ref": "#/$defs/types/param"
+                                                }
+                                            ],
+                                            "default": null,
+                                            "description": "Placeholder type. Inferred from name when it matches a known type."
+                                        },
+                                        "size": {
+                                            "$ref": "#/$defs/types/integer",
+                                            "default": 10,
+                                            "description": "Tiny image size for transformer placeholders."
+                                        },
+                                        "blur": {
+                                            "$ref": "#/$defs/types/scalar",
+                                            "default": 5,
+                                            "description": "Blur amount for transformer placeholders. Null disables blur."
+                                        },
+                                        "quality": {
+                                            "$ref": "#/$defs/types/scalar",
+                                            "default": 30,
+                                            "description": "Quality for transformer placeholders. Null uses transformer default."
+                                        },
+                                        "fit": {
+                                            "$ref": "#/$defs/types/scalar",
+                                            "default": "crop",
+                                            "description": "Fit mode for transformer placeholders. Null uses transformer default."
+                                        },
+                                        "format": {
+                                            "$ref": "#/$defs/types/scalar",
+                                            "default": "jpg",
+                                            "description": "Image format for transformer placeholders. Null uses transformer default."
+                                        },
+                                        "components_x": {
+                                            "$ref": "#/$defs/types/integer",
+                                            "minimum": 1,
+                                            "maximum": 9,
+                                            "default": 4,
+                                            "description": "Horizontal BlurHash components (1–9)."
+                                        },
+                                        "components_y": {
+                                            "$ref": "#/$defs/types/integer",
+                                            "minimum": 1,
+                                            "maximum": 9,
+                                            "default": 3,
+                                            "description": "Vertical BlurHash components (1–9)."
+                                        },
+                                        "driver": {
+                                            "$ref": "#/$defs/types/scalar",
+                                            "default": "gd",
+                                            "description": "Image processing driver for BlurHash (gd or imagick)."
+                                        },
+                                        "service": {
+                                            "$ref": "#/$defs/types/scalar",
+                                            "default": null,
+                                            "description": "Service ID for custom placeholders (type: service)."
                                         }
-                                    ],
-                                    "default": null,
-                                    "description": "Placeholder type. Inferred from name when it matches a known type."
+                                    },
+                                    "additionalProperties": false
                                 },
-                                "size": {
-                                    "$ref": "#/$defs/types/integer",
-                                    "default": 10,
-                                    "description": "Tiny image size for transformer placeholders."
-                                },
-                                "blur": {
-                                    "$ref": "#/$defs/types/scalar",
-                                    "default": 5,
-                                    "description": "Blur amount for transformer placeholders. Null disables blur."
-                                },
-                                "quality": {
-                                    "$ref": "#/$defs/types/scalar",
-                                    "default": 30,
-                                    "description": "Quality for transformer placeholders. Null uses transformer default."
-                                },
-                                "fit": {
-                                    "$ref": "#/$defs/types/scalar",
-                                    "default": "crop",
-                                    "description": "Fit mode for transformer placeholders. Null uses transformer default."
-                                },
-                                "format": {
-                                    "$ref": "#/$defs/types/scalar",
-                                    "default": "jpg",
-                                    "description": "Image format for transformer placeholders. Null uses transformer default."
-                                },
-                                "components_x": {
-                                    "$ref": "#/$defs/types/integer",
-                                    "minimum": 1,
-                                    "maximum": 9,
-                                    "default": 4,
-                                    "description": "Horizontal BlurHash components (1–9)."
-                                },
-                                "components_y": {
-                                    "$ref": "#/$defs/types/integer",
-                                    "minimum": 1,
-                                    "maximum": 9,
-                                    "default": 3,
-                                    "description": "Vertical BlurHash components (1–9)."
-                                },
-                                "driver": {
-                                    "$ref": "#/$defs/types/scalar",
-                                    "default": "gd",
-                                    "description": "Image processing driver for BlurHash (gd or imagick)."
-                                },
-                                "service": {
-                                    "$ref": "#/$defs/types/scalar",
-                                    "default": null,
-                                    "description": "Service ID for custom placeholders (type: service)."
+                                {
+                                    "type": [
+                                        "string"
+                                    ]
                                 }
-                            },
-                            "additionalProperties": false
+                            ]
                         }
                     },
                     "presets": {
@@ -12109,291 +12151,314 @@
                     "loaders": {
                         "$ref": "#/$defs/types/object_null_or_true",
                         "additionalProperties": {
-                            "$ref": "#/$defs/types/object_null_or_true",
-                            "properties": {
-                                "enabled": {
-                                    "$ref": "#/$defs/types/boolean",
-                                    "default": true
-                                },
-                                "type": {
-                                    "anyOf": [
-                                        {
-                                            "enum": [
-                                                "filesystem",
-                                                "flysystem",
-                                                "vich",
-                                                "url",
-                                                "asset_mapper",
-                                                "chain"
-                                            ]
+                            "anyOf": [
+                                {
+                                    "$ref": "#/$defs/types/object_null_or_true",
+                                    "properties": {
+                                        "enabled": {
+                                            "$ref": "#/$defs/types/boolean",
+                                            "default": true
                                         },
-                                        {
-                                            "$ref": "#/$defs/types/param"
-                                        }
-                                    ],
-                                    "default": null,
-                                    "description": "Loader type. Inferred from name when it matches a known type."
-                                },
-                                "path": {
-                                    "$ref": "#/$defs/types/scalar",
-                                    "default": null,
-                                    "description": "Directory a filesystem loader reads images from."
-                                },
-                                "paths": {
-                                    "$ref": "#/$defs/types/variable",
-                                    "default": null,
-                                    "description": "Removed in 2.0: declare one filesystem loader per directory, each with its own \"path\"."
-                                },
-                                "loaders": {
-                                    "anyOf": [
-                                        {
-                                            "$ref": "#/$defs/types/array_null_or_true",
-                                            "items": {
-                                                "$ref": "#/$defs/types/scalar"
-                                            }
+                                        "type": {
+                                            "anyOf": [
+                                                {
+                                                    "enum": [
+                                                        "filesystem",
+                                                        "flysystem",
+                                                        "vich",
+                                                        "url",
+                                                        "asset_mapper",
+                                                        "chain"
+                                                    ]
+                                                },
+                                                {
+                                                    "$ref": "#/$defs/types/param"
+                                                }
+                                            ],
+                                            "default": null,
+                                            "description": "Loader type. Inferred from name when it matches a known type."
                                         },
-                                        {
-                                            "$ref": "#/$defs/types/object_null_or_true",
-                                            "additionalProperties": {
-                                                "$ref": "#/$defs/types/scalar"
-                                            }
-                                        }
-                                    ],
-                                    "description": "Loaders a chain loader tries, in order: each image is rendered with the first one holding it."
-                                },
-                                "mapping": {
-                                    "$ref": "#/$defs/types/scalar",
-                                    "default": null,
-                                    "description": "VichUploader mapping a vich loader serves. Defaults to the loader name when it is a mapping, or to the only mapping."
-                                },
-                                "storage": {
-                                    "$ref": "#/$defs/types/scalar",
-                                    "default": null,
-                                    "description": "Flysystem storage service ID."
-                                },
-                                "http_client": {
-                                    "$ref": "#/$defs/types/scalar",
-                                    "default": null,
-                                    "description": "PSR-18 HTTP client service ID for url loaders."
-                                },
-                                "request_factory": {
-                                    "$ref": "#/$defs/types/scalar",
-                                    "default": null,
-                                    "description": "PSR-17 request factory service ID for url loaders."
-                                },
-                                "allowed_hosts": {
-                                    "anyOf": [
-                                        {
-                                            "$ref": "#/$defs/types/array_null_or_true",
-                                            "items": {
-                                                "$ref": "#/$defs/types/scalar"
-                                            }
+                                        "path": {
+                                            "$ref": "#/$defs/types/scalar",
+                                            "default": null,
+                                            "description": "Directory a filesystem loader reads images from."
                                         },
-                                        {
-                                            "$ref": "#/$defs/types/object_null_or_true",
-                                            "additionalProperties": {
-                                                "$ref": "#/$defs/types/scalar"
-                                            }
+                                        "manifest": {
+                                            "$ref": "#/$defs/types/scalar",
+                                            "default": null,
+                                            "description": "JSON manifest of a front-end build (Webpack Encore, AssetMapper) a filesystem loader looks paths up in, to read the built files they map to (e.g. \"%kernel.project_dir%/public/build/manifest.json\")."
+                                        },
+                                        "paths": {
+                                            "$ref": "#/$defs/types/variable",
+                                            "default": null,
+                                            "description": "Removed in 2.0: declare one filesystem loader per directory, each with its own \"path\"."
+                                        },
+                                        "loaders": {
+                                            "anyOf": [
+                                                {
+                                                    "$ref": "#/$defs/types/array_null_or_true",
+                                                    "items": {
+                                                        "$ref": "#/$defs/types/scalar"
+                                                    }
+                                                },
+                                                {
+                                                    "$ref": "#/$defs/types/object_null_or_true",
+                                                    "additionalProperties": {
+                                                        "$ref": "#/$defs/types/scalar"
+                                                    }
+                                                }
+                                            ],
+                                            "description": "Loaders a chain loader tries, in order: each image is rendered with the first one holding it."
+                                        },
+                                        "mapping": {
+                                            "$ref": "#/$defs/types/scalar",
+                                            "default": null,
+                                            "description": "VichUploader mapping a vich loader serves. Defaults to the loader name when it is a mapping, or to the only mapping."
+                                        },
+                                        "storage": {
+                                            "$ref": "#/$defs/types/scalar",
+                                            "default": null,
+                                            "description": "Flysystem storage service ID."
+                                        },
+                                        "http_client": {
+                                            "$ref": "#/$defs/types/scalar",
+                                            "default": null,
+                                            "description": "PSR-18 HTTP client service ID for url loaders."
+                                        },
+                                        "request_factory": {
+                                            "$ref": "#/$defs/types/scalar",
+                                            "default": null,
+                                            "description": "PSR-17 request factory service ID for url loaders."
+                                        },
+                                        "allowed_hosts": {
+                                            "anyOf": [
+                                                {
+                                                    "$ref": "#/$defs/types/array_null_or_true",
+                                                    "items": {
+                                                        "$ref": "#/$defs/types/scalar"
+                                                    }
+                                                },
+                                                {
+                                                    "$ref": "#/$defs/types/object_null_or_true",
+                                                    "additionalProperties": {
+                                                        "$ref": "#/$defs/types/scalar"
+                                                    }
+                                                }
+                                            ],
+                                            "description": "Hosts Glide may fetch the images of a url loader from: \"example.com\", or \"*.example.com\" for its subdomains. Empty allows any host."
+                                        },
+                                        "default_placeholder": {
+                                            "$ref": "#/$defs/types/scalar",
+                                            "default": null,
+                                            "description": "Default placeholder name for this loader. Overrides the global default_placeholder."
+                                        },
+                                        "default_transformer": {
+                                            "$ref": "#/$defs/types/scalar",
+                                            "default": null,
+                                            "description": "Default transformer name for this loader. Overrides the global default_transformer."
+                                        },
+                                        "url_alias": {
+                                            "$ref": "#/$defs/types/scalar",
+                                            "default": null,
+                                            "description": "Public name of this loader in image URLs and public-cache keys, instead of its name (e.g. \"p\" for /image/glide/p/…)."
+                                        },
+                                        "private": {
+                                            "$ref": "#/$defs/types/boolean",
+                                            "default": false,
+                                            "description": "Only your own routes serve the images of this loader (through ImageServer, e.g. behind security voters): the bundle image route refuses it, and rendering requires a \"route\"."
+                                        },
+                                        "resolve_metadata": {
+                                            "$ref": "#/$defs/types/scalar",
+                                            "default": null,
+                                            "description": "Whether to resolve image metadata for this loader. Null inherits from global. Filesystem and asset_mapper loaders default to true."
                                         }
-                                    ],
-                                    "description": "Hosts Glide may fetch the images of a url loader from: \"example.com\", or \"*.example.com\" for its subdomains. Empty allows any host."
+                                    },
+                                    "additionalProperties": false
                                 },
-                                "default_placeholder": {
-                                    "$ref": "#/$defs/types/scalar",
-                                    "default": null,
-                                    "description": "Default placeholder name for this loader. Overrides the global default_placeholder."
-                                },
-                                "default_transformer": {
-                                    "$ref": "#/$defs/types/scalar",
-                                    "default": null,
-                                    "description": "Default transformer name for this loader. Overrides the global default_transformer."
-                                },
-                                "url_alias": {
-                                    "$ref": "#/$defs/types/scalar",
-                                    "default": null,
-                                    "description": "Public name of this loader in image URLs and public-cache keys, instead of its name (e.g. \"p\" for /image/glide/p/…)."
-                                },
-                                "private": {
-                                    "$ref": "#/$defs/types/boolean",
-                                    "default": false,
-                                    "description": "Only your own routes serve the images of this loader (through ImageServer, e.g. behind security voters): the bundle image route refuses it, and rendering requires a \"route\"."
-                                },
-                                "resolve_metadata": {
-                                    "$ref": "#/$defs/types/scalar",
-                                    "default": null,
-                                    "description": "Whether to resolve image metadata for this loader. Null inherits from global. Filesystem and asset_mapper loaders default to true."
+                                {
+                                    "type": [
+                                        "string"
+                                    ]
                                 }
-                            },
-                            "additionalProperties": false
+                            ]
                         }
                     },
                     "transformers": {
                         "$ref": "#/$defs/types/object_null_or_true",
                         "additionalProperties": {
-                            "$ref": "#/$defs/types/object_null_or_true",
-                            "properties": {
-                                "enabled": {
-                                    "$ref": "#/$defs/types/boolean",
-                                    "default": true
-                                },
-                                "type": {
-                                    "anyOf": [
-                                        {
-                                            "enum": [
-                                                "glide",
-                                                "imgix",
-                                                "service"
-                                            ]
+                            "anyOf": [
+                                {
+                                    "$ref": "#/$defs/types/object_null_or_true",
+                                    "properties": {
+                                        "enabled": {
+                                            "$ref": "#/$defs/types/boolean",
+                                            "default": true
                                         },
-                                        {
-                                            "$ref": "#/$defs/types/param"
-                                        }
-                                    ],
-                                    "default": null,
-                                    "description": "Transformer type. Inferred from name when it matches a known type."
-                                },
-                                "sign_key": {
-                                    "$ref": "#/$defs/types/variable",
-                                    "default": null,
-                                    "description": "Glide: secret signing image URLs, required (e.g. bin2hex(random_bytes(32))); or a list of them to rotate keys, as with Symfony secrets: the first one signs, all of them validate. Imgix: optional signing token."
-                                },
-                                "cache": {
-                                    "$ref": "#/$defs/types/scalar",
-                                    "default": null,
-                                    "description": "Glide cache target. Either a local path or a Flysystem storage name (resolved via FlysystemRegistry)."
-                                },
-                                "driver": {
-                                    "$ref": "#/$defs/types/scalar",
-                                    "default": "gd"
-                                },
-                                "max_image_size": {
-                                    "$ref": "#/$defs/types/integer_null",
-                                    "default": null,
-                                    "description": "Max image size for glide."
-                                },
-                                "watermarks": {
-                                    "$ref": "#/$defs/types/scalar",
-                                    "default": null,
-                                    "description": "Glide: directory or Flysystem storage name holding the watermark images the \"mark\" modifier names."
-                                },
-                                "base_url": {
-                                    "$ref": "#/$defs/types/scalar",
-                                    "default": null,
-                                    "description": "Imgix: source domain (e.g. https://my-source.imgix.net). Glide: optional scheme and host prepended to generated image URLs, e.g. a CDN (https://img.example.com)."
-                                },
-                                "api_key": {
-                                    "$ref": "#/$defs/types/scalar",
-                                    "default": null,
-                                    "description": "Imgix API key for cache purge operations."
-                                },
-                                "http_client": {
-                                    "$ref": "#/$defs/types/scalar",
-                                    "default": null,
-                                    "description": "PSR-18 HTTP client service ID for imgix purge."
-                                },
-                                "request_factory": {
-                                    "$ref": "#/$defs/types/scalar",
-                                    "default": null,
-                                    "description": "PSR-17 request factory service ID for imgix purge."
-                                },
-                                "stream_factory": {
-                                    "$ref": "#/$defs/types/scalar",
-                                    "default": null,
-                                    "description": "PSR-17 stream factory service ID for imgix purge."
-                                },
-                                "auto_format": {
-                                    "$ref": "#/$defs/types/boolean",
-                                    "default": false,
-                                    "description": "Imgix: let Imgix pick the output format from the browser (auto=format), so images get a plain <img> instead of a <source> per configured format. Images with formats of their own keep them."
-                                },
-                                "service": {
-                                    "$ref": "#/$defs/types/scalar",
-                                    "default": null,
-                                    "description": "Service ID for custom transformers (type: service)."
-                                },
-                                "url_alias": {
-                                    "$ref": "#/$defs/types/scalar",
-                                    "default": null,
-                                    "description": "Public name of this transformer in image URLs and public-cache keys, instead of its name (e.g. \"g\" for /image/g/…)."
-                                },
-                                "defer_cache_write": {
-                                    "$ref": "#/$defs/types/boolean",
-                                    "default": false,
-                                    "description": "Glide: render a cache miss to local disk and move it to the cache storage after the response has been sent (kernel.terminate). For remote cache storages."
-                                },
-                                "lock": {
-                                    "anyOf": [
-                                        {
-                                            "$ref": "#/$defs/types/object_null",
-                                            "properties": {
-                                                "enabled": {
-                                                    "$ref": "#/$defs/types/boolean",
-                                                    "default": false
+                                        "type": {
+                                            "anyOf": [
+                                                {
+                                                    "enum": [
+                                                        "glide",
+                                                        "imgix",
+                                                        "service"
+                                                    ]
                                                 },
-                                                "factory": {
-                                                    "$ref": "#/$defs/types/scalar",
-                                                    "default": "lock.factory",
-                                                    "description": "Symfony LockFactory service ID. \"lock.factory\" is the one framework.lock configures; use a store shared by every server (e.g. Redis) when several serve images."
-                                                },
-                                                "ttl": {
-                                                    "$ref": "#/$defs/types/number",
-                                                    "minimum": 1,
-                                                    "default": 30,
-                                                    "description": "Seconds a render lock outlives a renderer that crashed. Must exceed the slowest render, plus the upload with defer_cache_write."
-                                                },
-                                                "wait": {
-                                                    "$ref": "#/$defs/types/number",
-                                                    "minimum": 0,
-                                                    "default": 10,
-                                                    "description": "Seconds a request waits for the render in progress of the same variant, after which it renders the variant itself. Keep it well under max_execution_time: running out of it is a fatal error."
+                                                {
+                                                    "$ref": "#/$defs/types/param"
                                                 }
-                                            },
-                                            "additionalProperties": false
+                                            ],
+                                            "default": null,
+                                            "description": "Transformer type. Inferred from name when it matches a known type."
                                         },
-                                        {
-                                            "type": [
-                                                "boolean"
-                                            ]
+                                        "sign_key": {
+                                            "$ref": "#/$defs/types/variable",
+                                            "default": null,
+                                            "description": "Glide: secret signing image URLs, required (e.g. bin2hex(random_bytes(32))); or a list of them to rotate keys, as with Symfony secrets: the first one signs, all of them validate. Imgix: optional signing token."
+                                        },
+                                        "cache": {
+                                            "$ref": "#/$defs/types/scalar",
+                                            "default": null,
+                                            "description": "Glide cache target. Either a local path or a Flysystem storage name (resolved via FlysystemRegistry)."
+                                        },
+                                        "driver": {
+                                            "$ref": "#/$defs/types/scalar",
+                                            "default": "gd"
+                                        },
+                                        "max_image_size": {
+                                            "$ref": "#/$defs/types/integer_null",
+                                            "default": null,
+                                            "description": "Max image size for glide."
+                                        },
+                                        "watermarks": {
+                                            "$ref": "#/$defs/types/scalar",
+                                            "default": null,
+                                            "description": "Glide: directory or Flysystem storage name holding the watermark images the \"mark\" modifier names."
+                                        },
+                                        "base_url": {
+                                            "$ref": "#/$defs/types/scalar",
+                                            "default": null,
+                                            "description": "Imgix: source domain (e.g. https://my-source.imgix.net). Glide: optional scheme and host prepended to generated image URLs, e.g. a CDN (https://img.example.com)."
+                                        },
+                                        "api_key": {
+                                            "$ref": "#/$defs/types/scalar",
+                                            "default": null,
+                                            "description": "Imgix API key for cache purge operations."
+                                        },
+                                        "http_client": {
+                                            "$ref": "#/$defs/types/scalar",
+                                            "default": null,
+                                            "description": "PSR-18 HTTP client service ID for imgix purge."
+                                        },
+                                        "request_factory": {
+                                            "$ref": "#/$defs/types/scalar",
+                                            "default": null,
+                                            "description": "PSR-17 request factory service ID for imgix purge."
+                                        },
+                                        "stream_factory": {
+                                            "$ref": "#/$defs/types/scalar",
+                                            "default": null,
+                                            "description": "PSR-17 stream factory service ID for imgix purge."
+                                        },
+                                        "auto_format": {
+                                            "$ref": "#/$defs/types/boolean",
+                                            "default": false,
+                                            "description": "Imgix: let Imgix pick the output format from the browser (auto=format), so images get a plain <img> instead of a <source> per configured format. Images with formats of their own keep them."
+                                        },
+                                        "service": {
+                                            "$ref": "#/$defs/types/scalar",
+                                            "default": null,
+                                            "description": "Service ID for custom transformers (type: service)."
+                                        },
+                                        "url_alias": {
+                                            "$ref": "#/$defs/types/scalar",
+                                            "default": null,
+                                            "description": "Public name of this transformer in image URLs and public-cache keys, instead of its name (e.g. \"g\" for /image/g/…)."
+                                        },
+                                        "defer_cache_write": {
+                                            "$ref": "#/$defs/types/boolean",
+                                            "default": false,
+                                            "description": "Glide: render a cache miss to local disk and move it to the cache storage after the response has been sent (kernel.terminate). For remote cache storages."
+                                        },
+                                        "lock": {
+                                            "anyOf": [
+                                                {
+                                                    "$ref": "#/$defs/types/object_null",
+                                                    "properties": {
+                                                        "enabled": {
+                                                            "$ref": "#/$defs/types/boolean",
+                                                            "default": false
+                                                        },
+                                                        "factory": {
+                                                            "$ref": "#/$defs/types/scalar",
+                                                            "default": "lock.factory",
+                                                            "description": "Symfony LockFactory service ID. \"lock.factory\" is the one framework.lock configures; use a store shared by every server (e.g. Redis) when several serve images."
+                                                        },
+                                                        "ttl": {
+                                                            "$ref": "#/$defs/types/number",
+                                                            "minimum": 1,
+                                                            "default": 30,
+                                                            "description": "Seconds a render lock outlives a renderer that crashed. Must exceed the slowest render, plus the upload with defer_cache_write."
+                                                        },
+                                                        "wait": {
+                                                            "$ref": "#/$defs/types/number",
+                                                            "minimum": 0,
+                                                            "default": 10,
+                                                            "description": "Seconds a request waits for the render in progress of the same variant, after which it renders the variant itself. Keep it well under max_execution_time: running out of it is a fatal error."
+                                                        }
+                                                    },
+                                                    "additionalProperties": false
+                                                },
+                                                {
+                                                    "type": [
+                                                        "boolean"
+                                                    ]
+                                                }
+                                            ],
+                                            "default": {
+                                                "enabled": false,
+                                                "factory": "lock.factory",
+                                                "ttl": 30,
+                                                "wait": 10
+                                            },
+                                            "description": "Glide: render each missing variant once across processes; concurrent requests for it wait for that render and serve it. Requires symfony/lock."
+                                        },
+                                        "public_cache": {
+                                            "anyOf": [
+                                                {
+                                                    "$ref": "#/$defs/types/object_null",
+                                                    "properties": {
+                                                        "enabled": {
+                                                            "$ref": "#/$defs/types/boolean",
+                                                            "default": false
+                                                        },
+                                                        "prefix": {
+                                                            "$ref": "#/$defs/types/scalar",
+                                                            "default": "",
+                                                            "description": "Path prepended to every cache key, so keys mirror the URL path (e.g. \"image\" when the bundle routes are served under /image and the cache storage is a bucket served at the site root)."
+                                                        }
+                                                    },
+                                                    "additionalProperties": false
+                                                },
+                                                {
+                                                    "type": [
+                                                        "boolean"
+                                                    ]
+                                                }
+                                            ],
+                                            "default": {
+                                                "enabled": false,
+                                                "prefix": ""
+                                            }
                                         }
-                                    ],
-                                    "default": {
-                                        "enabled": false,
-                                        "factory": "lock.factory",
-                                        "ttl": 30,
-                                        "wait": 10
                                     },
-                                    "description": "Glide: render each missing variant once across processes; concurrent requests for it wait for that render and serve it. Requires symfony/lock."
+                                    "additionalProperties": false
                                 },
-                                "public_cache": {
-                                    "anyOf": [
-                                        {
-                                            "$ref": "#/$defs/types/object_null",
-                                            "properties": {
-                                                "enabled": {
-                                                    "$ref": "#/$defs/types/boolean",
-                                                    "default": false
-                                                },
-                                                "prefix": {
-                                                    "$ref": "#/$defs/types/scalar",
-                                                    "default": "",
-                                                    "description": "Path prepended to every cache key, so keys mirror the URL path (e.g. \"image\" when the bundle routes are served under /image and the cache storage is a bucket served at the site root)."
-                                                }
-                                            },
-                                            "additionalProperties": false
-                                        },
-                                        {
-                                            "type": [
-                                                "boolean"
-                                            ]
-                                        }
-                                    ],
-                                    "default": {
-                                        "enabled": false,
-                                        "prefix": ""
-                                    }
+                                {
+                                    "type": [
+                                        "string"
+                                    ]
                                 }
-                            },
-                            "additionalProperties": false
+                            ]
                         }
                     }
                 },
@@ -17439,11 +17504,7 @@
                                         }
                                     }
                                 ],
-                                "default": [
-                                    "%kernel.project_dir%",
-                                    ".",
-                                    "/opt/homebrew/Cellar/php@8.5/8.5.13/share/php@8.5/pear"
-                                ]
+                                "description": "The prefixes to strip from the file paths of stack frames. If empty or not set, defaults to the project directory followed by the entries of the PHP include path."
                             },
                             "sample_rate": {
                                 "$ref": "#/$defs/types/number",
@@ -17729,11 +17790,7 @@
                                         "items": {
                                             "$ref": "#/$defs/types/scalar"
                                         },
-                                        "default": [
-                                            "%kernel.project_dir%",
-                                            ".",
-                                            "/opt/homebrew/Cellar/php@8.5/8.5.13/share/php@8.5/pear"
-                                        ]
+                                        "description": "The prefixes to strip from the file paths of stack frames. If empty or not set, defaults to the project directory followed by the entries of the PHP include path."
                                     }
                                 ]
                             }
@@ -17741,11 +17798,7 @@
                         "additionalProperties": false,
                         "default": {
                             "integrations": [],
-                            "prefixes": [
-                                "%kernel.project_dir%",
-                                ".",
-                                "/opt/homebrew/Cellar/php@8.5/8.5.13/share/php@8.5/pear"
-                            ],
+                            "prefixes": [],
                             "log_flush_threshold": null,
                             "metric_flush_threshold": null,
                             "enable_metrics": true,
@@ -18598,6 +18651,11 @@
                         "$ref": "#/$defs/types/integer",
                         "default": 3600,
                         "description": "The length of time in seconds that a signed URI is valid for after it is created."
+                    },
+                    "sign_without_host": {
+                        "$ref": "#/$defs/types/boolean",
+                        "default": false,
+                        "description": "Sign the path only, so that the signature does not cover the scheme and host."
                     }
                 },
                 "additionalProperties": false

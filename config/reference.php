@@ -2262,7 +2262,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         isolate_context_by_message?: bool|Param, // Default: false
  *     },
  *     tracing?: bool|array{
- *         enabled?: bool|Param, // Resolved at compile time // Default: true
+ *         enabled?: bool|Param, // Default: true
  *         dbal?: bool|array{
  *             enabled?: bool|Param, // Resolved at compile time // Default: true
  *             ignore_prepare_spans?: bool|Param, // Default: false
@@ -2478,6 +2478,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  * }
  * @psalm-type SymfonycastsVerifyEmailConfig = array{
  *     lifetime?: int|Param, // The length of time in seconds that a signed URI is valid for after it is created. // Default: 3600
+ *     sign_without_host?: bool|Param, // Sign the path only, so that the signature does not cover the scheme and host. // Default: false
  * }
  * @psalm-type BabdevPagerfantaConfig = array{
  *     default_view?: scalar|Param|null, // Default: "default"
@@ -2900,7 +2901,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     placeholder_onload?: bool|Param, // Remove the placeholder of a loaded image with an inline onload handler. Turn off under a Content-Security-Policy forbidding inline handlers, and render picasso_placeholder_script() in the <head> instead. // Default: true
  *     collector?: bool|Param, // Enable the web profiler data collector for Picasso. Disabled by default; turn on in dev to debug image rendering. // Default: false
  *     default_placeholder?: scalar|Param|null, // Default placeholder name. Auto-detected when only one is configured. // Default: null
- *     placeholders?: array<array{ // Default: []
+ *     placeholders?: array<Param|string|array{ // Default: []
  *         enabled?: bool|Param, // Default: true
  *         type?: "transformer"|"blurhash"|"service"|Param, // Placeholder type. Inferred from name when it matches a known type. // Default: null
  *         size?: int|Param, // Tiny image size for transformer placeholders. // Default: 10
@@ -2926,10 +2927,11 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         layout?: null|"fixed"|"constrained"|"full-width"|Param, // Layout: fixed, constrained or full-width. // Default: null
  *         formats?: list<scalar|Param|null>,
  *     }>,
- *     loaders?: array<array{ // Default: []
+ *     loaders?: array<Param|string|array{ // Default: []
  *         enabled?: bool|Param, // Default: true
  *         type?: "filesystem"|"flysystem"|"vich"|"url"|"asset_mapper"|"chain"|Param, // Loader type. Inferred from name when it matches a known type. // Default: null
  *         path?: scalar|Param|null, // Directory a filesystem loader reads images from. // Default: null
+ *         manifest?: scalar|Param|null, // JSON manifest of a front-end build (Webpack Encore, AssetMapper) a filesystem loader looks paths up in, to read the built files they map to (e.g. "%kernel.project_dir%/public/build/manifest.json"). // Default: null
  *         paths?: mixed, // Removed in 2.0: declare one filesystem loader per directory, each with its own "path". // Default: null
  *         loaders?: list<scalar|Param|null>,
  *         mapping?: scalar|Param|null, // VichUploader mapping a vich loader serves. Defaults to the loader name when it is a mapping, or to the only mapping. // Default: null
@@ -2943,7 +2945,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         private?: bool|Param, // Only your own routes serve the images of this loader (through ImageServer, e.g. behind security voters): the bundle image route refuses it, and rendering requires a "route". // Default: false
  *         resolve_metadata?: scalar|Param|null, // Whether to resolve image metadata for this loader. Null inherits from global. Filesystem and asset_mapper loaders default to true. // Default: null
  *     }>,
- *     transformers?: array<array{ // Default: []
+ *     transformers?: array<Param|string|array{ // Default: []
  *         enabled?: bool|Param, // Default: true
  *         type?: "glide"|"imgix"|"service"|Param, // Transformer type. Inferred from name when it matches a known type. // Default: null
  *         sign_key?: mixed, // Glide: secret signing image URLs, required (e.g. bin2hex(random_bytes(32))); or a list of them to rotate keys, as with Symfony secrets: the first one signs, all of them validate. Imgix: optional signing token. // Default: null
@@ -3315,6 +3317,10 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *             enabled?: bool|Param, // Enable detection of single-row INSERTs that a multi-row DBAL INSERT would batch // Default: true
  *             threshold?: int|Param, // Minimum number of single-row INSERTs into one table to suggest DBAL batching // Default: 100
  *         },
+ *         collection_delete_reinsert?: array{
+ *             enabled?: bool|Param, // Enable detection of ManyToMany collections that Doctrine deletes and inserts again in full at flush // Default: true
+ *             min_reinserted_rows?: int|Param, // Minimum number of rows inserted back for one owner to report the rewrite // Default: 5
+ *         },
  *         bulk_operation?: array{
  *             enabled?: bool|Param, // Enable bulk operation optimization detection // Default: true
  *             threshold?: int|Param, // Minimum number of UPDATE/DELETE to suggest bulk operations // Default: 20
@@ -3517,6 +3523,35 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *             min_execution_time_ms?: float|Param, // Minimum execution time (ms) before flagging a function wrapping a predicate column (LOWER, COALESCE, CAST, ISNULL, etc.). // Default: 10.0
  *         },
  *         not_in_subquery?: array{
+ *             enabled?: bool|Param, // Default: true
+ *         },
+ *         cursor_pagination_without_tiebreaker?: array{
+ *             enabled?: bool|Param, // Default: true
+ *         },
+ *         bulk_write_on_loaded_entities?: array{
+ *             enabled?: bool|Param, // Default: true
+ *         },
+ *         embeddable_constructor_validation?: array{
+ *             enabled?: bool|Param, // Default: true
+ *         },
+ *         order_by_random?: array{
+ *             enabled?: bool|Param, // Enable detection of ORDER BY RAND() and ORDER BY RANDOM() // Default: true
+ *         },
+ *         large_in_list?: array{
+ *             enabled?: bool|Param, // Enable detection of IN lists with thousands of bound values // Default: true
+ *             threshold?: int|Param, // Number of values in one IN list from which it is reported // Default: 1000
+ *             critical_threshold?: int|Param, // Number of values from which the issue is critical // Default: 10000
+ *         },
+ *         write_without_where?: array{
+ *             enabled?: bool|Param, // Enable detection of UPDATE and DELETE statements without a WHERE clause // Default: true
+ *         },
+ *         redundant_index?: array{
+ *             enabled?: bool|Param, // Enable detection of declared indexes that another index of the same table already provides // Default: true
+ *         },
+ *         nullable_boolean?: array{
+ *             enabled?: bool|Param, // Default: true
+ *         },
+ *         writable_entity_on_view?: array{
  *             enabled?: bool|Param, // Default: true
  *         },
  *         or_across_joined_tables?: array{
