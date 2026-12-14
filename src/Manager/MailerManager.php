@@ -29,6 +29,7 @@ use App\Security\UnsubscribeUrl;
 use App\Utils\Utm;
 use DateTimeImmutable;
 use LogicException;
+use Psr\Clock\ClockInterface;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Mailer\MailerInterface;
@@ -49,6 +50,7 @@ final readonly class MailerManager
         private UnsubscribeUrl $unsubscribeUrl,
         #[Autowire(env: 'SUPPORT_BCC_EMAIL')]
         private string $supportBccEmail,
+        private ClockInterface $clock,
     ) {
     }
 
@@ -204,6 +206,7 @@ final readonly class MailerManager
             ->context([
                 'user' => $user,
                 'message' => $message,
+                'sentAt' => $this->clock->now(),
             ]);
 
         $this->sendMail($email);

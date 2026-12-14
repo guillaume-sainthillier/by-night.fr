@@ -25,6 +25,7 @@ use Elastica\Query;
 use FOS\ElasticaBundle\Finder\PaginatedFinderInterface;
 use FOS\ElasticaBundle\Paginator\PaginatorAdapterInterface;
 use PHPUnit\Framework\TestCase;
+use Silarhi\TimeBundle\Calendar\AppCalendar;
 use stdClass;
 
 /**
@@ -503,7 +504,7 @@ final class EventElasticaRepositoryTest extends TestCase
         self::assertSame('marché de noël', $this->keywordsOf($query['query']['bool']['must'][0]));
         self::assertEquals([['nested' => [
             'path' => 'sessions',
-            'query' => ['bool' => ['filter' => [['range' => ['sessions.endAt' => ['gte' => new DateTimeImmutable('today')->format('Y-m-d')]]]]]],
+            'query' => ['bool' => ['filter' => [['range' => ['sessions.endAt' => ['gte' => AppCalendar::get()->today()->format('Y-m-d')]]]]]],
         ]]], $query['query']['bool']['filter']);
         self::assertSame(['_score' => ['order' => 'desc']], $query['sort'][0]);
         self::assertSame(['sessions.endAt'], array_keys($query['sort'][1]));

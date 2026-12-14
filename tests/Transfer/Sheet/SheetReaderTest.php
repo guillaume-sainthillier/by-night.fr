@@ -22,9 +22,13 @@ use OpenSpout\Common\Entity\Row;
 use OpenSpout\Writer\XLSX\Writer as XlsxWriter;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Silarhi\TimeBundle\PHPUnit\TimeServicesTrait;
+use Symfony\Component\Clock\NativeClock;
 
 final class SheetReaderTest extends TestCase
 {
+    use TimeServicesTrait;
+
     /** @var list<string> */
     private array $files = [];
 
@@ -46,7 +50,7 @@ final class SheetReaderTest extends TestCase
     public function testTheTemplateReadsBackAsItsExamples(TransferFormat $format): void
     {
         $path = $this->file($format);
-        new EventSheetTemplate(new SheetWriter())->write($path, $format);
+        new EventSheetTemplate(new SheetWriter(), self::createAppCalendar(clock: new NativeClock()))->write($path, $format);
 
         $sheet = new SheetReader()->read($path, $format);
 

@@ -1,7 +1,7 @@
 {% extends 'email/layout.mjml.twig' %}
 
 {% block email_title %}Récupérer l'accès à votre compte{% endblock %}
-{% block preheader %}Le lien pour désactiver la double authentification de votre compte, valable jusqu'à {{ expiresAt|date('H:i', 'Europe/Paris') }}.{% endblock %}
+{% block preheader %}Le lien pour désactiver la double authentification de votre compte, valable jusqu'à {{ expiresAt|user_format_time }}.{% endblock %}
 
 {% block icon 'key' %}
 {% block heading %}Récupérer l'accès à votre compte{% endblock %}
@@ -17,7 +17,7 @@
     </mj-button>
     <mj-divider />
     <mj-text mj-class="muted">
-        Ce lien est valable une heure, jusqu'à {{ expiresAt|date('H:i', 'Europe/Paris') }}, et ne sert qu'une fois.
+        Ce lien est valable une heure, jusqu'à {{ expiresAt|user_format_time }}, et ne sert qu'une fois.
         Si le bouton ne fonctionne pas, copiez ce lien dans votre navigateur&nbsp;:
     </mj-text>
     <mj-text mj-class="muted" css-class="break-all">

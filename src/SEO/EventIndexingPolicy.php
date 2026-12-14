@@ -12,7 +12,7 @@ namespace App\SEO;
 
 use App\Entity\Event;
 use DateTimeImmutable;
-use Psr\Clock\ClockInterface;
+use Silarhi\TimeBundle\Calendar\AppCalendar;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
@@ -27,7 +27,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 final readonly class EventIndexingPolicy
 {
     public function __construct(
-        private ClockInterface $clock,
+        private AppCalendar $calendar,
         #[Autowire(param: 'app.seo.event_sitemap_grace_days')]
         private int $sitemapGraceDays = 30,
     ) {
@@ -58,6 +58,6 @@ final readonly class EventIndexingPolicy
 
     private function today(): DateTimeImmutable
     {
-        return $this->clock->now()->setTime(0, 0);
+        return $this->calendar->today();
     }
 }

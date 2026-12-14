@@ -20,7 +20,7 @@ use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\Persistence\ManagerRegistry;
-use Psr\Clock\ClockInterface;
+use Silarhi\TimeBundle\Calendar\AppCalendar;
 
 /**
  * @extends ServiceEntityRepository<EventVisitStat>
@@ -39,7 +39,7 @@ final class EventVisitStatRepository extends ServiceEntityRepository implements 
     public function __construct(
         ManagerRegistry $registry,
         private readonly PreloadManager $preloadManager,
-        private readonly ClockInterface $clock,
+        private readonly AppCalendar $calendar,
     ) {
         parent::__construct($registry, EventVisitStat::class);
     }
@@ -141,7 +141,7 @@ final class EventVisitStatRepository extends ServiceEntityRepository implements 
     {
         $rows = $this->getEntityManager()->getConnection()->fetchAllAssociative(
             'SELECT day, visitors, ticket_clicks, from_google_analytics FROM event_visit_stat WHERE event_id = :id AND day BETWEEN :from AND :to ORDER BY day',
-            ['id' => $eventId, 'from' => $range->from, 'to' => $range->to ?? $this->clock->now()->setTime(0, 0)],
+            ['id' => $eventId, 'from' => $range->from, 'to' => $range->to ?? $this->calendar->today()],
             ['from' => Types::DATE_IMMUTABLE, 'to' => Types::DATE_IMMUTABLE],
         );
 

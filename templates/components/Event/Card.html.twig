@@ -13,18 +13,18 @@
 {% set when %}{% apply trim %}
     {%- if session %}
         {%- set lastDay = session.endAt ?? session.startAt %}
-        {%- if session.startAt|date('Y-m-d') < 'now'|date('Y-m-d') %}
-            Jusqu'au {{ lastDay|format_date(pattern: 'd MMM') }}
-        {%- elseif lastDay|date('Y-m-d') > session.startAt|date('Y-m-d') %}
-            {{ session.startAt|format_date(pattern: 'd MMM') }} – {{ lastDay|format_date(pattern: 'd MMM') }}
+        {%- if session.startAt|iso_date < app_today()|iso_date %}
+            Jusqu'au {{ lastDay|calendar_format_date('d MMM') }}
+        {%- elseif lastDay|iso_date > session.startAt|iso_date %}
+            {{ session.startAt|calendar_format_date('d MMM') }} – {{ lastDay|calendar_format_date('d MMM') }}
         {%- else %}
-            {{ session.startAt|format_date(pattern: 'EEE d MMM') }}
+            {{ session.startAt|calendar_format_date('short_weekday') }}
         {%- endif %}
     {%- endif -%}
 {% endapply %}{% endset %}
 {# A row of the agenda sits under its day: a session of that day says when it starts ("20h30", nothing without a time),
    a run still says its dates #}
-{% set singleDay = session and session.startAt|date('Y-m-d') >= 'now'|date('Y-m-d') and (session.endAt ?? session.startAt)|date('Y-m-d') == session.startAt|date('Y-m-d') %}
+{% set singleDay = session and session.startAt|iso_date >= app_today()|iso_date and (session.endAt ?? session.startAt)|iso_date == session.startAt|iso_date %}
 {% set rowWhen = singleDay ? session_start(session) : when %}
 <article {{ attributes.defaults({class: 'card card-event card-layout h-100 mb-0' ~ (compact ? ' card-event-compact')}) }}>
     {% if event.status or event.statusMessage %}

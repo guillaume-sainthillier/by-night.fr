@@ -26,6 +26,7 @@ use App\Repository\EventRepository;
 use App\Tests\AppKernelTestCase;
 use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\RequiresPhpExtension;
+use Silarhi\TimeBundle\Calendar\AppCalendar;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use Symfony\Component\Mime\Email;
 
@@ -130,7 +131,9 @@ final class OutingChangeNotifierTest extends AppKernelTestCase
         self::assertNull(UserEventFactory::find(['id' => $outing->getId()])->getKnownState()?->status);
         self::assertNotNull($this->flag($event), 'kept flagged for tomorrow');
 
-        $this->runAlerts('tomorrow 08:00');
+        // 8 am, tomorrow in Paris
+        $calendar = self::getContainer()->get(AppCalendar::class);
+        $this->runAlerts($calendar->startOfDay($calendar->today()->modify('+1 day'))->modify('+8 hours')->format(\DATE_ATOM));
 
         self::assertEmailCount(1);
         self::assertNull($this->flag($event));

@@ -18,6 +18,7 @@ use App\Enum\Category;
 use App\Tests\AppKernelTestCase;
 use DateTimeImmutable;
 use FOS\ElasticaBundle\Serializer\Callback;
+use Silarhi\TimeBundle\Calendar\AppCalendar;
 use Symfony\Component\Serializer\Normalizer\NormalizerInterface;
 
 /**
@@ -80,7 +81,7 @@ final class EventDocumentTest extends AppKernelTestCase
 
         self::assertIsArray($sessions);
         self::assertCount($limit, $sessions);
-        self::assertSame(new DateTimeImmutable('today')->format('Y-m-d'), $sessions[0]['startAt']);
+        self::assertSame(AppCalendar::get()->today()->format('Y-m-d'), $sessions[0]['startAt']);
 
         $over = new Event();
         $over->setName('Visite guidée');

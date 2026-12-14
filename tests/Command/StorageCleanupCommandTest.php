@@ -25,6 +25,7 @@ use Aws\MockHandler;
 use Aws\Result;
 use Aws\S3\S3Client;
 use Doctrine\DBAL\Connection;
+use Psr\Clock\ClockInterface;
 use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\MessageBusInterface;
@@ -115,7 +116,7 @@ final class StorageCleanupCommandTest extends AppKernelTestCase
         };
 
         $client = new S3Client(['region' => 'eu-west-3', 'version' => 'latest', 'credentials' => false, 'handler' => $handler]);
-        $cleaner = new OrphanedUploadsCleaner(self::getContainer()->get(Connection::class), $client, 'bucket', $mappings, new ImageCachePurger($bus));
+        $cleaner = new OrphanedUploadsCleaner(self::getContainer()->get(Connection::class), $client, 'bucket', $mappings, new ImageCachePurger($bus), self::getContainer()->get(ClockInterface::class));
         $tester = new CommandTester(new StorageCleanupCommand($cleaner));
         $tester->execute($options);
 

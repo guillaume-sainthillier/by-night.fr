@@ -53,17 +53,18 @@
             </nav>
         </div>
         <div class="border-top mt-5 pt-4">
+            {% set year = app_today()|calendar_format_date('y') %}
             <div class="subheader mb-2">Nos sites partenaires</div>
             <ul class="list-inline mb-0 small">
                 <li class="list-inline-item"><a class="link-secondary" title="Actualités techniques autour du Web et de PHP" href="https://blog.silarhi.fr">Actualités Web & PHP</a></li>
                 <li class="list-inline-item"><a class="link-secondary" title="Développement d'applications Web à Toulouse" href="https://silarhi.fr">Développement Web Toulouse</a></li>
-                <li class="list-inline-item"><a class="link-secondary" title="Offre de parrainage Boursorama {{ 'now'|date('Y') }}" href="https://parrainages-boursorama.fr">Parrainage Boursorama</a></li>
-                <li class="list-inline-item"><a class="link-secondary" title="Offre de parrainage Fortuneo {{ 'now'|date('Y') }}" href="https://offre-parrainages.fr/offres/offre-parrainage-fortuneo">Parrainage Fortuneo</a></li>
-                <li class="list-inline-item"><a class="link-secondary" title="Offre de parrainage ING {{ 'now'|date('Y') }}" href="https://offre-parrainages.fr/offres/offre-parrainage-ing-direct">Parrainage ING</a></li>
-                <li class="list-inline-item"><a class="link-secondary" title="Offre de parrainage Hello Bank {{ 'now'|date('Y') }}" href="https://offre-parrainages.fr/offres/offre-parrainage-hello-bank">Parrainage Hello Bank</a></li>
-                <li class="list-inline-item"><a class="link-secondary" title="Offre de parrainage Yomoni {{ 'now'|date('Y') }}" href="https://offre-parrainages.fr/offres/offre-parrainage-yomoni">Parrainage Yomoni</a></li>
-                <li class="list-inline-item"><a class="link-secondary" title="Offre de parrainage BforBank {{ 'now'|date('Y') }}" href="https://offre-parrainages.fr/offres/offre-parrainage-bforbank">Parrainage BforBank</a></li>
-                <li class="list-inline-item"><a class="link-secondary" title="Offres de parrainage {{ 'now'|date('Y') }}" href="https://offre-parrainages.fr">Offres de parrainage</a></li>
+                <li class="list-inline-item"><a class="link-secondary" title="Offre de parrainage Boursorama {{ year }}" href="https://parrainages-boursorama.fr">Parrainage Boursorama</a></li>
+                <li class="list-inline-item"><a class="link-secondary" title="Offre de parrainage Fortuneo {{ year }}" href="https://offre-parrainages.fr/offres/offre-parrainage-fortuneo">Parrainage Fortuneo</a></li>
+                <li class="list-inline-item"><a class="link-secondary" title="Offre de parrainage ING {{ year }}" href="https://offre-parrainages.fr/offres/offre-parrainage-ing-direct">Parrainage ING</a></li>
+                <li class="list-inline-item"><a class="link-secondary" title="Offre de parrainage Hello Bank {{ year }}" href="https://offre-parrainages.fr/offres/offre-parrainage-hello-bank">Parrainage Hello Bank</a></li>
+                <li class="list-inline-item"><a class="link-secondary" title="Offre de parrainage Yomoni {{ year }}" href="https://offre-parrainages.fr/offres/offre-parrainage-yomoni">Parrainage Yomoni</a></li>
+                <li class="list-inline-item"><a class="link-secondary" title="Offre de parrainage BforBank {{ year }}" href="https://offre-parrainages.fr/offres/offre-parrainage-bforbank">Parrainage BforBank</a></li>
+                <li class="list-inline-item"><a class="link-secondary" title="Offres de parrainage {{ year }}" href="https://offre-parrainages.fr">Offres de parrainage</a></li>
                 <li class="list-inline-item"><a class="link-secondary" title="Comparatif banque" href="https://avis-banque.fr">Comparatif banque</a></li>
             </ul>
         </div>

@@ -27,7 +27,7 @@ use DateTimeInterface;
 use Presta\SitemapBundle\Event\SitemapPopulateEvent;
 use Presta\SitemapBundle\Service\UrlContainerInterface;
 use Presta\SitemapBundle\Sitemap\Url\UrlConcrete;
-use Psr\Clock\ClockInterface;
+use Silarhi\TimeBundle\Calendar\AppCalendar;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
@@ -56,7 +56,7 @@ final class SitemapListener
 
     public function __construct(
         private readonly UrlGeneratorInterface $urlGenerator,
-        private readonly ClockInterface $clock,
+        private readonly AppCalendar $calendar,
         private readonly EventIndexingPolicy $eventIndexingPolicy,
         private readonly DatePageIndexingPolicy $datePageIndexingPolicy,
         private readonly TagPageIndexingPolicy $tagPageIndexingPolicy,
@@ -263,7 +263,7 @@ final class SitemapListener
 
     private function today(): DateTimeImmutable
     {
-        return $this->clock->now()->setTime(0, 0);
+        return $this->calendar->today();
     }
 
     private function addUrl(string $section, string $name, array $params = [], ?DateTimeInterface $lastMod = null, ?string $changefreq = null, float $priority = 0.6): void

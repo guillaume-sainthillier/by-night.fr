@@ -12,13 +12,14 @@ namespace App\SEO;
 
 use App\Entity\Event;
 use App\Utils\SessionHours;
-use DateTimeInterface;
-use IntlDateFormatter;
+use Silarhi\TimeBundle\Format\DateFormatter;
 
 final readonly class EventSEO
 {
-    public function __construct(private EventIndexingPolicy $indexingPolicy)
-    {
+    public function __construct(
+        private EventIndexingPolicy $indexingPolicy,
+        private DateFormatter $dateFormatter,
+    ) {
     }
 
     /**
@@ -75,22 +76,13 @@ final readonly class EventSEO
     {
         // Two DateTime objects hydrated from the same day are never identical (===): compare the days
         if (!$event->getEndDate() || $event->getStartDate()?->format('Y-m-d') === $event->getEndDate()->format('Y-m-d')) {
-            return \sprintf('le %s',
-                $this->formatDate($event->getStartDate(), IntlDateFormatter::FULL, IntlDateFormatter::NONE)
-            );
+            return \sprintf('le %s', $this->dateFormatter->calendarDate($event->getStartDate(), 'full'));
         }
 
         return \sprintf('du %s au %s',
-            $this->formatDate($event->getStartDate(), IntlDateFormatter::FULL, IntlDateFormatter::NONE),
-            $this->formatDate($event->getEndDate(), IntlDateFormatter::FULL, IntlDateFormatter::NONE)
+            $this->dateFormatter->calendarDate($event->getStartDate(), 'full'),
+            $this->dateFormatter->calendarDate($event->getEndDate(), 'full'),
         );
-    }
-
-    private function formatDate(DateTimeInterface $date, int $dateFormat, int $timeFormat): string
-    {
-        $formatter = IntlDateFormatter::create(null, $dateFormat, $timeFormat);
-
-        return $formatter->format($date->getTimestamp());
     }
 
     public function getEventFullTitle(Event $event): ?string

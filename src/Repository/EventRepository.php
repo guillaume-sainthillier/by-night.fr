@@ -44,6 +44,7 @@ use Psr\Clock\ClockInterface;
 use Silarhi\CursorPagination\Configuration\OrderConfiguration;
 use Silarhi\CursorPagination\Configuration\OrderConfigurations;
 use Silarhi\CursorPagination\Pagination\CursorPagination;
+use Silarhi\TimeBundle\Calendar\AppCalendar;
 use SortDirection;
 
 /**
@@ -71,6 +72,7 @@ final class EventRepository extends ServiceEntityRepository implements DtoFindab
         ManagerRegistry $registry,
         private readonly PreloadManager $preloadManager,
         private readonly ClockInterface $clock,
+        private readonly AppCalendar $calendar,
     ) {
         parent::__construct($registry, Event::class);
     }
@@ -521,7 +523,7 @@ final class EventRepository extends ServiceEntityRepository implements DtoFindab
             $qb->andWhere($this->personalEventCondition($filter));
         }
 
-        $today = $this->clock->now()->setTime(0, 0);
+        $today = $this->calendar->today();
 
         return match ($scope) {
             EventExportScope::All => $qb,
@@ -1081,7 +1083,7 @@ final class EventRepository extends ServiceEntityRepository implements DtoFindab
      */
     public function getPublisherTotals(Publisher $publisher, ?DateTimeImmutable $today = null): array
     {
-        $today ??= $this->clock->now()->setTime(0, 0);
+        $today ??= $this->calendar->today();
 
         /** @var array{events: int|string, upcoming: int|string|null, free: int|string|null, participations: int|string|null, interests: int|string|null, first: string|null} $row SUM() and MIN() are NULL without any event */
         $row = $this->createPublisherOnlineQueryBuilder($publisher)
@@ -1190,7 +1192,7 @@ final class EventRepository extends ServiceEntityRepository implements DtoFindab
             ->andWhere('e.endDate ' . ($isNext ? '>=' : '<') . ' :start_date')
             ->orderBy('e.endDate', $isNext ? SortDirection::Ascending : SortDirection::Descending)
             ->setParameter('user', $user->getId())
-            ->setParameter('start_date', $this->clock->now()->format('Y-m-d'));
+            ->setParameter('start_date', $this->calendar->today()->format('Y-m-d'));
     }
 
     /**
@@ -1203,7 +1205,7 @@ final class EventRepository extends ServiceEntityRepository implements DtoFindab
             ->andWhere('e.endDate ' . ($upcoming ? '>=' : '<') . ' :today')
             ->orderBy('e.endDate', $upcoming ? SortDirection::Ascending : SortDirection::Descending)
             ->addOrderBy('e.id', SortDirection::Ascending)
-            ->setParameter('today', $this->clock->now()->format('Y-m-d'));
+            ->setParameter('today', $this->calendar->today()->format('Y-m-d'));
     }
 
     /**
@@ -1325,8 +1327,8 @@ final class EventRepository extends ServiceEntityRepository implements DtoFindab
 
     public function findTopEventsQueryBuilder(Location $location): QueryBuilder
     {
-        $du = $this->clock->now();
-        $au = new DateTimeImmutable('sunday this week');
+        $from = $this->calendar->today();
+        $to = $from->modify('sunday this week');
 
         $qb = $this
             ->createQueryBuilder('e')
@@ -1350,8 +1352,8 @@ final class EventRepository extends ServiceEntityRepository implements DtoFindab
         }
 
         return $qb
-            ->setParameter('from', $du->format('Y-m-d'))
-            ->setParameter('to', $au->format('Y-m-d'));
+            ->setParameter('from', $from->format('Y-m-d'))
+            ->setParameter('to', $to->format('Y-m-d'));
     }
 
     public function findUpcomingEvents(Location $location): QueryBuilder
@@ -1440,7 +1442,7 @@ final class EventRepository extends ServiceEntityRepository implements DtoFindab
      */
     public function findHighlights(Location $location, int $limit): array
     {
-        $from = $this->clock->now()->setTime(0, 0);
+        $from = $this->calendar->today();
 
         // The ids first: event_popular_idx covers this query, so MySQL ranks the upcoming events without reading
         // them. Selecting the events themselves would load every upcoming row (~180k) to test its start date, as
@@ -1796,7 +1798,7 @@ final class EventRepository extends ServiceEntityRepository implements DtoFindab
         );
         $parameters = ['after' => $afterId, 'upTo' => $upToId];
         if ($upcomingOnly) {
-            $parameters['today'] = $this->clock->now()->format('Y-m-d');
+            $parameters['today'] = $this->calendar->today()->format('Y-m-d');
         }
 
         return array_map(static fn (array $row): array => [
@@ -1873,7 +1875,7 @@ final class EventRepository extends ServiceEntityRepository implements DtoFindab
         $upcoming = 'e.end_date >= :from AND e.duplicate_of_id IS NULL AND e.draft = :draft';
         $rows = $connection->fetchAllAssociative(
             \sprintf('SELECT x.tag_id AS tag, COUNT(DISTINCT x.event_id) AS events FROM (SELECT e.id AS event_id, e.category_id AS tag_id FROM %1$s e WHERE e.category_id IS NOT NULL AND %2$s UNION SELECT et.event_id, et.tag_id FROM event_tag et INNER JOIN %1$s e ON e.id = et.event_id WHERE %2$s) x GROUP BY x.tag_id', $event, $upcoming),
-            ['from' => $this->clock->now()->format('Y-m-d'), 'draft' => false],
+            ['from' => $this->calendar->today()->format('Y-m-d'), 'draft' => false],
             ['draft' => ParameterType::BOOLEAN],
         );
 
@@ -1997,7 +1999,7 @@ final class EventRepository extends ServiceEntityRepository implements DtoFindab
             ->andWhere('e.endDate >= :from')
             ->andWhere('e.duplicateOf IS NULL')
             ->andWhere('e.draft = false')
-            ->setParameter('from', $this->clock->now()->format('Y-m-d'));
+            ->setParameter('from', $this->calendar->today()->format('Y-m-d'));
 
         return $this->whereLocation($qb, $location);
     }

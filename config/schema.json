@@ -18313,6 +18313,53 @@
                 },
                 "additionalProperties": false
             },
+            "silarhi_time": {
+                "$ref": "#/$defs/types/object_null_or_true",
+                "properties": {
+                    "app_timezone": {
+                        "$ref": "#/$defs/types/scalar",
+                        "description": "The zone of the rules of the app: its days, periods, deadlines and crons"
+                    },
+                    "system_timezone": {
+                        "$ref": "#/$defs/types/scalar",
+                        "default": "UTC",
+                        "description": "The zone of storage, logs and what a machine reads (TimeZones::system())"
+                    },
+                    "set_php_timezone": {
+                        "$ref": "#/$defs/types/boolean",
+                        "default": false,
+                        "description": "Sets PHP's zone to system_timezone when the kernel boots, whatever the php.ini: turn it on with doctrine_utc_types and the migration of the stored dates"
+                    },
+                    "locale": {
+                        "$ref": "#/$defs/types/scalar",
+                        "default": "%kernel.default_locale%",
+                        "description": "The locale the dates are written in"
+                    },
+                    "formats": {
+                        "$ref": "#/$defs/types/object_null_or_true",
+                        "additionalProperties": {
+                            "$ref": "#/$defs/types/scalar"
+                        },
+                        "description": "ICU patterns by name, added to or replacing date, date_time, time and long (DateFormatter::DEFAULT_PATTERNS)"
+                    },
+                    "user_timezone_resolver": {
+                        "$ref": "#/$defs/types/scalar",
+                        "default": null,
+                        "description": "The id of a UserTimeZoneResolverInterface service; by default, UserTimeZoneResolver: the zone of the user entity (UserTimeZoneAwareInterface)"
+                    },
+                    "doctrine_utc_types": {
+                        "$ref": "#/$defs/types/boolean",
+                        "default": false,
+                        "description": "Stores datetime and datetime_immutable in UTC (DBAL's UTC types), whatever the zone of the object"
+                    },
+                    "serializer_utc": {
+                        "$ref": "#/$defs/types/boolean",
+                        "default": false,
+                        "description": "The serializer writes the dates in RFC 3339, in UTC (\"2026-12-11T09:30:00Z\")"
+                    }
+                },
+                "additionalProperties": false
+            },
             "silarhi_ux_icons_js": {
                 "$ref": "#/$defs/types/object_null_or_true",
                 "properties": {
@@ -21836,6 +21883,9 @@
         "silarhi_app_js": {
             "$ref": "#/$defs/nodes/silarhi_app_js"
         },
+        "silarhi_time": {
+            "$ref": "#/$defs/nodes/silarhi_time"
+        },
         "silarhi_ux_icons_js": {
             "$ref": "#/$defs/nodes/silarhi_ux_icons_js"
         },
@@ -22003,6 +22053,9 @@
                 "services": true,
                 "silarhi_app_js": {
                     "$ref": "#/$defs/nodes/silarhi_app_js"
+                },
+                "silarhi_time": {
+                    "$ref": "#/$defs/nodes/silarhi_time"
                 },
                 "silarhi_ux_icons_js": {
                     "$ref": "#/$defs/nodes/silarhi_ux_icons_js"
@@ -22175,6 +22228,9 @@
                 "silarhi_app_js": {
                     "$ref": "#/$defs/nodes/silarhi_app_js"
                 },
+                "silarhi_time": {
+                    "$ref": "#/$defs/nodes/silarhi_time"
+                },
                 "silarhi_ux_icons_js": {
                     "$ref": "#/$defs/nodes/silarhi_ux_icons_js"
                 },
@@ -22346,6 +22402,9 @@
                 "silarhi_app_js": {
                     "$ref": "#/$defs/nodes/silarhi_app_js"
                 },
+                "silarhi_time": {
+                    "$ref": "#/$defs/nodes/silarhi_time"
+                },
                 "silarhi_ux_icons_js": {
                     "$ref": "#/$defs/nodes/silarhi_ux_icons_js"
                 },
@@ -22512,6 +22571,9 @@
                 },
                 "silarhi_app_js": {
                     "$ref": "#/$defs/nodes/silarhi_app_js"
+                },
+                "silarhi_time": {
+                    "$ref": "#/$defs/nodes/silarhi_time"
                 },
                 "silarhi_ux_icons_js": {
                     "$ref": "#/$defs/nodes/silarhi_ux_icons_js"

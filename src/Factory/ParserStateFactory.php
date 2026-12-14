@@ -11,7 +11,7 @@
 namespace App\Factory;
 
 use App\Entity\ParserState;
-use DateTimeImmutable;
+use Symfony\Component\Clock\Clock;
 use Zenstruck\Foundry\Persistence\PersistentObjectFactory;
 
 /**
@@ -28,7 +28,7 @@ final class ParserStateFactory extends PersistentObjectFactory
     {
         return [
             'parser' => self::faker()->unique()->slug(2),
-            'lastParsedAt' => new DateTimeImmutable('-1 day'),
+            'lastParsedAt' => Clock::get()->now()->modify('-1 day'),
         ];
     }
 }

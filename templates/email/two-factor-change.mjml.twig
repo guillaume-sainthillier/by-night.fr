@@ -15,7 +15,7 @@
         {{ include('email/_two-factor-change-sentence.txt.twig') }}
     </mj-text>
     <mj-text align="center" mj-class="muted">
-        Le {{ at|date('d/m/Y à H:i', 'Europe/Paris') }}{% if ip %}, depuis l'adresse {{ ip }}{% endif %}{% if browser %} ({{ browser }}){% endif %}.
+        Le {{ at|user_format_datetime('date_at_time') }}{% if ip %}, depuis l'adresse {{ ip }}{% endif %}{% if browser %} ({{ browser }}){% endif %}.
     </mj-text>
     <mj-button href="{{ url('app_user_edit', {_fragment: 'security'}) }}">
         Voir ma double authentification

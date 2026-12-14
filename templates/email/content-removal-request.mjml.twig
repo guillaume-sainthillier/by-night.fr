@@ -5,7 +5,7 @@
 
 {% block icon 'flag' %}
 {% block heading %}Demande de suppression de contenu{% endblock %}
-{% block subheading %}Reçue le {{ contentRemovalRequest.createdAt|date('d/m/Y à H:i') }}{% endblock %}
+{% block subheading %}Reçue le {{ contentRemovalRequest.createdAt|user_format_datetime('date_at_time') }}{% endblock %}
 
 {% block body %}
     {% set cell = 'padding: 10px 0; border-bottom: 1px solid #e5e6f0;' %}
@@ -30,7 +30,7 @@
                 <span style="font-size: 14px; color: #6f727a;">
                     {%- set details = [
                         event.place ? event.place.name,
-                        event.startDate ? event.startDate|date('d/m/Y') ~ (event.endDate and event.endDate != event.startDate ? ' – ' ~ event.endDate|date('d/m/Y')),
+                        event.startDate ? event.startDate|calendar_format_date ~ (event.endDate and event.endDate != event.startDate ? ' – ' ~ event.endDate|calendar_format_date),
                         event.externalOrigin ? 'Source : ' ~ event.externalOrigin,
                     ]|filter(detail => detail) -%}
                     {{ details|join(' · ') }}

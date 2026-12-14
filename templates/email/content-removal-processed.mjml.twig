@@ -5,7 +5,7 @@
 
 {% block icon 'check' %}
 {% block heading %}Votre demande a été traitée{% endblock %}
-{% block subheading %}Demande de suppression du {{ contentRemovalRequest.createdAt|date('d/m/Y') }}{% endblock %}
+{% block subheading %}Demande de suppression du {{ contentRemovalRequest.createdAt|user_format_date }}{% endblock %}
 
 {% block body %}
     <mj-text>Bonjour,</mj-text>

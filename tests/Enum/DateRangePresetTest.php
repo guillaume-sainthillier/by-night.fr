@@ -13,6 +13,7 @@ namespace App\Tests\Enum;
 use App\Enum\DateRangePreset;
 use DateTimeImmutable;
 use PHPUnit\Framework\TestCase;
+use Silarhi\TimeBundle\Calendar\AppCalendar;
 
 final class DateRangePresetTest extends TestCase
 {
@@ -22,7 +23,7 @@ final class DateRangePresetTest extends TestCase
      */
     public function testNoShortcutStartsBeforeToday(): void
     {
-        $today = new DateTimeImmutable('today');
+        $today = AppCalendar::get()->today();
 
         foreach (DateRangePreset::cases() as $preset) {
             self::assertGreaterThanOrEqual($today, $preset->range()->from, $preset->value);
@@ -30,7 +31,7 @@ final class DateRangePresetTest extends TestCase
 
         self::assertEquals($today, DateRangePreset::ThisWeek->range()->from);
         self::assertEquals($today, DateRangePreset::ThisMonth->range()->from);
-        self::assertEquals(new DateTimeImmutable('sunday this week'), DateRangePreset::ThisWeek->range()->to);
+        self::assertEquals($today->modify('sunday this week'), DateRangePreset::ThisWeek->range()->to);
     }
 
     /**

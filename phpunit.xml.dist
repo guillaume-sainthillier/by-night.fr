@@ -42,5 +42,10 @@
     <extensions>
         <bootstrap class="Zenstruck\Foundry\PHPUnit\FoundryExtension" />
         <bootstrap class="DAMA\DoctrineTestBundle\PHPUnit\PHPUnitExtension" />
+        <!-- Far from UTC and from Paris: a date that leans on the php.ini fails at once. The zones of the app, and
+             AppCalendar::get() in every test, come from the configuration of the kernel -->
+        <bootstrap class="Silarhi\TimeBundle\PHPUnit\TimeZoneExtension">
+            <parameter name="timezone" value="Pacific/Kiritimati" />
+        </bootstrap>
     </extensions>
 </phpunit>

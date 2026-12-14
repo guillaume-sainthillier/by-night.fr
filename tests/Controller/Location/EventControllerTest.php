@@ -23,6 +23,7 @@ use App\Parser\Common\FnacSpectaclesAwinParser;
 use App\Tests\AppWebTestCase;
 use DateTimeImmutable;
 use IntlDateFormatter;
+use Silarhi\TimeBundle\Calendar\AppCalendar;
 use Symfony\Component\BrowserKit\Cookie;
 use Symfony\Component\DomCrawler\Crawler;
 use Vich\UploaderBundle\Entity\File as EmbeddedFile;
@@ -696,10 +697,10 @@ final class EventControllerTest extends AppWebTestCase
         return EventFactory::createOne([
             'name' => 'Exposition',
             'place' => PlaceFactory::createOne(['city' => $city, 'country' => $city->getCountry()]),
-            'startDate' => new DateTimeImmutable(\sprintf('%+d days', min($days))),
-            'endDate' => new DateTimeImmutable(\sprintf('%+d days', max($days))),
+            'startDate' => self::getDay(min($days)),
+            'endDate' => self::getDay(max($days)),
             'timesheets' => array_map(
-                static fn (int $day) => EventTimesheetFactory::new()->on(\sprintf('%+d days', $day)),
+                static fn (int $day) => EventTimesheetFactory::new()->on(self::getDay($day)->format('Y-m-d')),
                 $days,
             ),
         ]);
@@ -710,7 +711,15 @@ final class EventControllerTest extends AppWebTestCase
      */
     private function day(int $offset): string
     {
-        return new IntlDateFormatter('fr_FR', IntlDateFormatter::FULL, IntlDateFormatter::NONE)->format(new DateTimeImmutable(\sprintf('%+d days', $offset)));
+        return new IntlDateFormatter('fr_FR', IntlDateFormatter::FULL, IntlDateFormatter::NONE)->format(self::getDay($offset));
+    }
+
+    /**
+     * A day of the app, $offset days from today.
+     */
+    private static function getDay(int $offset): DateTimeImmutable
+    {
+        return self::getContainer()->get(AppCalendar::class)->today()->modify(\sprintf('%+d days', $offset));
     }
 
     /**

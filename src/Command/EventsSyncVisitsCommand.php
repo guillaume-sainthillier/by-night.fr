@@ -12,7 +12,7 @@ namespace App\Command;
 
 use App\Analytics\EventVisitSync;
 use DateTimeImmutable;
-use Psr\Clock\ClockInterface;
+use Silarhi\TimeBundle\Calendar\AppCalendar;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -29,7 +29,7 @@ final class EventsSyncVisitsCommand extends Command
 {
     public function __construct(
         private readonly EventVisitSync $eventVisitSync,
-        private readonly ClockInterface $clock,
+        private readonly AppCalendar $calendar,
     ) {
         parent::__construct();
     }
@@ -56,7 +56,7 @@ final class EventsSyncVisitsCommand extends Command
             $days = [$day];
         } else {
             $count = max(1, (int) $input->getOption('days'));
-            $today = $this->clock->now()->setTime(0, 0);
+            $today = $this->calendar->today();
             $days = array_map(static fn (int $i): DateTimeImmutable => $today->modify("-$i days"), range($count - 1, 0));
         }
 

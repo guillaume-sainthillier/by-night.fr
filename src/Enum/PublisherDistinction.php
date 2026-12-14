@@ -13,8 +13,7 @@ namespace App\Enum;
 use App\Stats\PublisherCompletion;
 use App\Stats\PublisherStats;
 use DateTimeImmutable;
-
-use function Symfony\Component\Clock\now;
+use Silarhi\TimeBundle\Calendar\AppCalendar;
 
 /**
  * The badges a publisher earns on its page (/organisateurs/{slug}), from its events online and its page. Each
@@ -66,7 +65,7 @@ enum PublisherDistinction: string
      */
     public static function earnedBy(PublisherStats $stats, PublisherCompletion $completion, ?DateTimeImmutable $today = null): array
     {
-        $today ??= now()->setTime(0, 0);
+        $today ??= AppCalendar::get()->today();
 
         $earned = [
             self::CompletePage->value => $completion->isComplete(),

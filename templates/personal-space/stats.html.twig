@@ -121,7 +121,7 @@
                                     <path class="text-primary" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" d="{{ chart.line('visitors') }}" vector-effect="non-scaling-stroke" data-series="visitors" />
                                     <path class="text-teal" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" d="{{ chart.line('ticketClicks') }}" vector-effect="non-scaling-stroke" data-series="ticketClicks" />
                                     {% for column in chart.columns %}
-                                        <rect fill="transparent" x="{{ column.x }}" y="0" width="{{ column.width }}" height="{{ constant('App\\Analytics\\AudienceChart::HEIGHT') }}"><title>{{ column.day|format_date('medium') }} : {{ '{visitors, plural, one {# visiteur} other {# visiteurs}}, {clicks, plural, one {# clic} other {# clics}} billetterie'|trans({visitors: column.visitors, clicks: column.ticketClicks}, 'messages+intl-icu') }}</title></rect>
+                                        <rect fill="transparent" x="{{ column.x }}" y="0" width="{{ column.width }}" height="{{ constant('App\\Analytics\\AudienceChart::HEIGHT') }}"><title>{{ column.day|calendar_format_date('medium') }} : {{ '{visitors, plural, one {# visiteur} other {# visiteurs}}, {clicks, plural, one {# clic} other {# clics}} billetterie'|trans({visitors: column.visitors, clicks: column.ticketClicks}, 'messages+intl-icu') }}</title></rect>
                                     {% endfor %}
                                 </svg>
                                 <div class="position-relative small text-secondary mt-2" style="height: 1.25rem">
@@ -129,7 +129,7 @@
                                     {% set labels = chart.labels %}
                                     {% set middle = (labels|length / 2)|round(0, 'floor') %}
                                     {% for label in labels %}
-                                        <span class="position-absolute text-nowrap{{ loop.first or loop.last or loop.index0 == middle ? '' : ' d-none d-md-inline' }}" style="left: {{ label.left }}%; transform: translateX({{ loop.first ? '0' : (loop.last ? '-100%' : '-50%') }})">{{ label.day|format_date(pattern: 'd MMM') }}</span>
+                                        <span class="position-absolute text-nowrap{{ loop.first or loop.last or loop.index0 == middle ? '' : ' d-none d-md-inline' }}" style="left: {{ label.left }}%; transform: translateX({{ loop.first ? '0' : (loop.last ? '-100%' : '-50%') }})">{{ label.day|calendar_format_date('d MMM') }}</span>
                                     {% endfor %}
                                 </div>
                             </div>
@@ -159,7 +159,7 @@
                             <tbody>
                             {% for row in audience.days|reverse %}
                                 <tr>
-                                    <td>{{ row.day|format_date('full') }}</td>
+                                    <td>{{ row.day|calendar_format_date('full') }}</td>
                                     <td class="text-end">{{ row.visitors|format_number() }}</td>
                                     <td class="text-end">{{ row.ticketClicks|format_number() }}</td>
                                 </tr>
@@ -180,7 +180,7 @@
                         </p>
                         {% if googleAnalyticsUntil %}
                             <p class="mb-2" id="event-stats-google-analytics">
-                                {{ "Jusqu'au {day}, les visiteurs viennent de Google Analytics, qui ne comptait que ceux ayant accepté ses cookies : ils sont plus bas qu'ensuite, et les clics billetterie n'y sont pas."|trans({day: googleAnalyticsUntil|format_date('long')}, 'messages+intl-icu') }}
+                                {{ "Jusqu'au {day}, les visiteurs viennent de Google Analytics, qui ne comptait que ceux ayant accepté ses cookies : ils sont plus bas qu'ensuite, et les clics billetterie n'y sont pas."|trans({day: googleAnalyticsUntil|calendar_format_date('long')}, 'messages+intl-icu') }}
                             </p>
                         {% endif %}
                         <p class="mb-0">

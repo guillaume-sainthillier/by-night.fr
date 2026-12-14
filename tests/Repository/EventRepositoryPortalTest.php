@@ -23,6 +23,7 @@ use App\Repository\EventRepository;
 use App\Tests\AppKernelTestCase;
 use App\Tests\Stats\CountsUpcomingEvents;
 use DateTimeImmutable;
+use Silarhi\TimeBundle\Calendar\AppCalendar;
 use Vich\UploaderBundle\Entity\File as EmbeddedFile;
 
 use function Zenstruck\Foundry\Persistence\save;
@@ -67,7 +68,7 @@ final class EventRepositoryPortalTest extends AppKernelTestCase
     {
         $france = CountryFactory::france()->create();
         $place = PlaceFactory::createOne(['country' => $france]);
-        $today = new DateTimeImmutable('today');
+        $today = self::getContainer()->get(AppCalendar::class)->today();
         $withPicture = ['image' => $this->picture('poster.jpg')];
 
         // Created in another order than their rank: the events are loaded by id, then put back in rank order

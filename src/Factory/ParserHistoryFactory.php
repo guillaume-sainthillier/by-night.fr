@@ -11,7 +11,7 @@
 namespace App\Factory;
 
 use App\Entity\ParserHistory;
-use DateTimeImmutable;
+use Symfony\Component\Clock\Clock;
 use Zenstruck\Foundry\Persistence\PersistentObjectFactory;
 
 /**
@@ -27,8 +27,8 @@ final class ParserHistoryFactory extends PersistentObjectFactory
     protected function defaults(): array
     {
         return [
-            'startDate' => new DateTimeImmutable('-1 minute'),
-            'endDate' => new DateTimeImmutable(),
+            'startDate' => Clock::get()->now()->modify('-1 minute'),
+            'endDate' => Clock::get()->now(),
             'fromData' => ['Open Agenda'],
         ];
     }

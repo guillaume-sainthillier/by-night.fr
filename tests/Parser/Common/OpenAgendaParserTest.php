@@ -27,6 +27,7 @@ use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Psr\Log\NullLogger;
 use ReflectionMethod;
+use Silarhi\TimeBundle\Zone\TimeZones;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
 use Symfony\Component\Messenger\Envelope;
@@ -247,6 +248,7 @@ final class OpenAgendaParserTest extends AppKernelTestCase
             $client,
             self::getContainer()->get(CountryRepository::class),
             'revoked-key',
+            self::getContainer()->get(TimeZones::class),
         );
 
         try {
@@ -274,6 +276,7 @@ final class OpenAgendaParserTest extends AppKernelTestCase
             $client,
             self::getContainer()->get(CountryRepository::class),
             'key',
+            self::getContainer()->get(TimeZones::class),
         );
 
         $events = iterator_to_array(new ReflectionMethod($parser, 'getAgendaEvents')->invoke($parser, null, false, 42), false);
@@ -297,6 +300,7 @@ final class OpenAgendaParserTest extends AppKernelTestCase
             $client,
             self::getContainer()->get(CountryRepository::class),
             'key',
+            self::getContainer()->get(TimeZones::class),
         );
 
         try {
@@ -333,6 +337,7 @@ final class OpenAgendaParserTest extends AppKernelTestCase
             $client,
             self::getContainer()->get(CountryRepository::class),
             'key',
+            self::getContainer()->get(TimeZones::class),
         );
 
         $parser->parse(null);
@@ -368,6 +373,7 @@ final class OpenAgendaParserTest extends AppKernelTestCase
             $client,
             self::getContainer()->get(CountryRepository::class),
             'key',
+            self::getContainer()->get(TimeZones::class),
         );
 
         $parser->parse(null, includePast: true);
@@ -392,6 +398,7 @@ final class OpenAgendaParserTest extends AppKernelTestCase
             new MockHttpClient(new MockResponse($page)),
             self::getContainer()->get(CountryRepository::class),
             'key',
+            self::getContainer()->get(TimeZones::class),
         );
 
         $events = iterator_to_array(new ReflectionMethod($parser, 'getAgendaEvents')->invoke($parser, null, false, 42), false);
@@ -429,6 +436,7 @@ final class OpenAgendaParserTest extends AppKernelTestCase
             $client,
             self::getContainer()->get(CountryRepository::class),
             'key',
+            self::getContainer()->get(TimeZones::class),
         );
 
         $parser->parse(null);
@@ -467,6 +475,7 @@ final class OpenAgendaParserTest extends AppKernelTestCase
             $client,
             self::getContainer()->get(CountryRepository::class),
             'key',
+            self::getContainer()->get(TimeZones::class),
         );
 
         $parser->parse(null, includePast: true);
@@ -512,6 +521,7 @@ final class OpenAgendaParserTest extends AppKernelTestCase
             $client,
             self::getContainer()->get(CountryRepository::class),
             'key',
+            self::getContainer()->get(TimeZones::class),
         );
         $parser->setPublicationGuard(self::getContainer()->get(EventPublicationGuard::class));
 

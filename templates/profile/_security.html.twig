@@ -62,8 +62,8 @@
                     <div class="flex-fill">
                         <div class="fw-bold">{{ key.name }}</div>
                         <div class="text-secondary small">
-                            Ajoutée le {{ key.createdAt|date('d/m/Y') }}
-                            · {{ key.lastUsedAt ? 'utilisée le ' ~ key.lastUsedAt|date('d/m/Y') : 'jamais utilisée' }}
+                            Ajoutée le {{ key.createdAt|user_format_date }}
+                            · {{ key.lastUsedAt ? 'utilisée le ' ~ key.lastUsedAt|user_format_date : 'jamais utilisée' }}
                             {% if key.backupEligible is not null %}
                                 · {{ key.backupEligible ? 'synchronisée' : 'cet appareil uniquement' }}
                             {% endif %}

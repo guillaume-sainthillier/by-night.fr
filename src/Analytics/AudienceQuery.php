@@ -13,8 +13,7 @@ namespace App\Analytics;
 use App\Enum\AudiencePeriod;
 use App\Search\DateRange;
 use DateTimeImmutable;
-
-use function Symfony\Component\Clock\now;
+use Silarhi\TimeBundle\Calendar\AppCalendar;
 
 /**
  * The days an organiser asks to see the statistics of: a shortcut ("?period="), or dates picked ("?dateRange[from]="),
@@ -49,7 +48,7 @@ final class AudienceQuery
             return ($this->period ?? AudiencePeriod::Last30Days)->range();
         }
 
-        $today = now()->setTime(0, 0);
+        $today = AppCalendar::get()->today();
         $from = min($this->from, $today);
         $to = min($this->to ?? $today, $today);
         if ($to < $from) {

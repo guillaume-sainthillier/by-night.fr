@@ -100,7 +100,7 @@
                         <twig:Tabler:Icon name="lucide:calendar-days" />
                         {{ stats.firstYear ? 'Publie depuis' : 'Sur By Night depuis' }}
                     </span>
-                    <twig:Tabler:Badge variant="secondary" light>{{ stats.firstYear ?: publisher.createdAt|date('Y') }}</twig:Tabler:Badge>
+                    <twig:Tabler:Badge variant="secondary" light>{{ stats.firstYear ?: publisher.createdAt|user_format_date('y') }}</twig:Tabler:Badge>
                 </twig:Tabler:Card:Body>
                 {# Its events in the visitor's calendar (PublisherFeedController) #}
                 {% if stats.upcomingEvents > 0 %}

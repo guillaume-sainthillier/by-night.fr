@@ -14,7 +14,7 @@ use App\Import\CrossSource\CrossSourceGroup;
 use App\Import\CrossSource\CrossSourceLinker;
 use App\Import\CrossSource\CrossSourcePair;
 use App\Utils\MemoryUtils;
-use Psr\Clock\ClockInterface;
+use Silarhi\TimeBundle\Calendar\AppCalendar;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -29,7 +29,7 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 #[AsCommand('app:events:link-cross-source', 'Link the events of several sources that are the same show (preview by default, --apply to write)')]
 final class EventsLinkCrossSourceCommand extends Command
 {
-    public function __construct(private readonly CrossSourceLinker $linker, private readonly ClockInterface $clock)
+    public function __construct(private readonly CrossSourceLinker $linker, private readonly AppCalendar $calendar)
     {
         parent::__construct();
     }
@@ -62,7 +62,7 @@ final class EventsLinkCrossSourceCommand extends Command
         }
 
         $apply = (bool) $input->getOption('apply');
-        $from = $this->clock->now()->setTime(0, 0);
+        $from = $this->calendar->today();
         /** @var list<string> $places */
         $places = $input->getOption('place');
         $placeIds = [] !== $places ? array_map(intval(...), $places) : $this->linker->findPlaceIds($from);

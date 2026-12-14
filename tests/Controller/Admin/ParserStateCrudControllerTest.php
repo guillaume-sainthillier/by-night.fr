@@ -14,10 +14,13 @@ use App\Factory\ParserStateFactory;
 use App\Factory\UserFactory;
 use App\Tests\AppWebTestCase;
 use DateTimeImmutable;
+use Silarhi\TimeBundle\PHPUnit\DateAssertionsTrait;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 
 final class ParserStateCrudControllerTest extends AppWebTestCase
 {
+    use DateAssertionsTrait;
+
     public function testIndexListsTheWatermarkOfEachParser(): void
     {
         $client = $this->createAdminClient();
@@ -48,7 +51,8 @@ final class ParserStateCrudControllerTest extends AppWebTestCase
 
         self::assertResponseRedirects();
         $state = ParserStateFactory::find(['parser' => 'openagenda']);
-        self::assertEquals(new DateTimeImmutable('2026-09-14 03:00:00'), $state->getLastParsedAt());
+        // Typed in the reader's zone: Paris, the app's
+        self::assertSameInstant('2026-09-14 03:00 Europe/Paris', $state->getLastParsedAt());
     }
 
     private function createAdminClient(): KernelBrowser

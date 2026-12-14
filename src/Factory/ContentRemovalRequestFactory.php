@@ -14,6 +14,7 @@ use App\Entity\ContentRemovalRequest;
 use App\Enum\ContentRemovalRequestStatus;
 use App\Enum\ContentRemovalType;
 use DateTimeImmutable;
+use Symfony\Component\Clock\Clock;
 use Zenstruck\Foundry\Persistence\PersistentObjectFactory;
 
 /**
@@ -43,7 +44,7 @@ final class ContentRemovalRequestFactory extends PersistentObjectFactory
     {
         return $this->with([
             'status' => ContentRemovalRequestStatus::Processed,
-            'processedAt' => $processedAt ?? new DateTimeImmutable(),
+            'processedAt' => $processedAt ?? Clock::get()->now(),
         ]);
     }
 }

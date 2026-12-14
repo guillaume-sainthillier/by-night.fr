@@ -95,7 +95,7 @@
                         <twig:Tabler:Icon name="lucide:calendar-days" />
                         Membre depuis le
                     </span>
-                    <twig:Tabler:Badge variant="secondary" light>{{ user.createdAt|date('d/m/Y') }}</twig:Tabler:Badge>
+                    <twig:Tabler:Badge variant="secondary" light>{{ user.createdAt|user_format_date }}</twig:Tabler:Badge>
                 </twig:Tabler:Card:Body>
                 <twig:User:Socials user="{{ user }}" />
             </twig:Tabler:Card>
@@ -280,16 +280,16 @@
                                         <twig:Tabler:Icon name="lucide:chart-column" class="text-primary" />
                                         Rythme mensuel
                                     </h3>
-                                    {% set peakMonths = activity.peakMonths|map(month => ('2024-%02d-01'|format(month))|format_date(pattern: 'LLLL')) %}
+                                    {% set peakMonths = activity.peakMonths|map(month => ('2024-%02d-01'|format(month))|calendar_format_date('LLLL')) %}
                                     <twig:Tabler:Badge variant="primary" light>Pic en {{ peakMonths|join(', ', ' et ') }}</twig:Tabler:Badge>
                                 </div>
                                 {% set busiestMonth = max(activity.byMonth) %}
                                 <div class="member-months" role="list" aria-label="Sorties par mois">
                                     {% for month, count in activity.byMonth %}
                                         {% set date = '2024-%02d-01'|format(month) %}
-                                        <div class="member-month" role="listitem" title="{{ date|format_date(pattern: 'LLLL')|capitalize }}&nbsp;: {{ '{count, plural, one {# sortie} other {# sorties}}'|trans({count: count}, 'messages+intl-icu') }}">
+                                        <div class="member-month" role="listitem" title="{{ date|calendar_format_date('LLLL')|capitalize }}&nbsp;: {{ '{count, plural, one {# sortie} other {# sorties}}'|trans({count: count}, 'messages+intl-icu') }}">
                                             <div class="member-month-bar{{ count == busiestMonth ? ' bg-primary' : (count > 0 ? ' bg-primary-lt') }}" style="height: {{ (count * 100 / busiestMonth)|round }}%"></div>
-                                            <span class="small text-secondary" aria-hidden="true">{{ date|format_date(pattern: 'LLLLL') }}</span>
+                                            <span class="small text-secondary" aria-hidden="true">{{ date|calendar_format_date('LLLLL') }}</span>
                                         </div>
                                     {% endfor %}
                                 </div>
@@ -327,9 +327,9 @@
                                         {% set date = '2024-01-%02d'|format(weekday) %}
                                         {% set top = weekday in topWeekdays %}
                                         {# A plain card: Tabler:Card takes `title` for its header, this one is a tooltip #}
-                                        <div title="{{ date|format_date(pattern: 'cccc')|capitalize }}&nbsp;: {{ '{count, plural, one {# sortie} other {# sorties}}'|trans({count: count}, 'messages+intl-icu') }}" class="card card-sm mb-0 text-center{{ top ? ' border-primary' }}">
+                                        <div title="{{ date|calendar_format_date('cccc')|capitalize }}&nbsp;: {{ '{count, plural, one {# sortie} other {# sorties}}'|trans({count: count}, 'messages+intl-icu') }}" class="card card-sm mb-0 text-center{{ top ? ' border-primary' }}">
                                             <twig:Tabler:Card:Body>
-                                                <div class="subheader{{ top ? ' text-primary' }}">{{ date|format_date(pattern: 'ccc')|trim('.') }}</div>
+                                                <div class="subheader{{ top ? ' text-primary' }}">{{ date|calendar_format_date('ccc')|trim('.') }}</div>
                                                 <twig:Tabler:Progress size="sm" class="my-2">
                                                     <twig:Tabler:Progress:Bar value="{{ share }}" variant="" class="{{ top ? 'bg-primary' : 'bg-primary-lt' }}" />
                                                 </twig:Tabler:Progress>
@@ -344,7 +344,7 @@
                                         <twig:Tabler:Icon name="lucide:badge-check" class="text-teal flex-shrink-0" />
                                         <span class="small">
                                             <strong>{{ topShare }}&nbsp;% des sorties</strong>
-                                            tombent le {{ topWeekdays|map(weekday => ('2024-01-%02d'|format(weekday))|format_date(pattern: 'cccc'))|join(' ou le ') }}
+                                            tombent le {{ topWeekdays|map(weekday => ('2024-01-%02d'|format(weekday))|calendar_format_date('cccc'))|join(' ou le ') }}
                                         </span>
                                     </twig:Tabler:Card:Body>
                                 </twig:Tabler:Card>

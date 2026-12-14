@@ -32,7 +32,7 @@ final class EventTimesheetFactory extends PersistentObjectFactory
             'event' => EventFactory::new(),
             'startAt' => $date,
             'endAt' => $date,
-            'startTime' => new DateTimeImmutable('20:00'),
+            'startTime' => new DateTimeImmutable('1970-01-01 20:00'),
         ];
     }
 

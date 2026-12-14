@@ -10,6 +10,7 @@
 
 namespace App\EventListener;
 
+use Psr\Clock\ClockInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -29,6 +30,7 @@ final readonly class McpRateLimitListener
     public function __construct(
         #[Autowire(service: 'limiter.mcp')]
         private RateLimiterFactoryInterface $limiterFactory,
+        private ClockInterface $clock,
     ) {
     }
 
@@ -49,7 +51,7 @@ final readonly class McpRateLimitListener
         $event->setResponse(new JsonResponse(
             ['jsonrpc' => '2.0', 'id' => null, 'error' => ['code' => -32000, 'message' => 'Too many requests, try again later.']],
             Response::HTTP_TOO_MANY_REQUESTS,
-            ['Retry-After' => max(1, $limit->getRetryAfter()->getTimestamp() - time())],
+            ['Retry-After' => max(1, $limit->getRetryAfter()->getTimestamp() - $this->clock->now()->getTimestamp())],
         ));
     }
 }

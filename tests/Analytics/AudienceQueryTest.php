@@ -14,6 +14,7 @@ use App\Analytics\AudienceQuery;
 use App\Enum\AudiencePeriod;
 use DateTimeImmutable;
 use PHPUnit\Framework\TestCase;
+use Silarhi\TimeBundle\Calendar\AppCalendar;
 
 final class AudienceQueryTest extends TestCase
 {
@@ -22,8 +23,8 @@ final class AudienceQueryTest extends TestCase
         $query = new AudienceQuery();
 
         self::assertSame(AudiencePeriod::Last30Days, $query->getPreset());
-        self::assertEquals(new DateTimeImmutable('today -29 days'), $query->getDateRange()->from);
-        self::assertEquals(new DateTimeImmutable('today'), $query->getDateRange()->to);
+        self::assertEquals(AppCalendar::get()->today()->modify('-29 days'), $query->getDateRange()->from);
+        self::assertEquals(AppCalendar::get()->today(), $query->getDateRange()->to);
     }
 
     public function testLastMonthIsItsWholeMonth(): void
@@ -31,8 +32,8 @@ final class AudienceQueryTest extends TestCase
         $query = new AudienceQuery();
         $query->period = AudiencePeriod::LastMonth;
 
-        self::assertEquals(new DateTimeImmutable('first day of last month midnight'), $query->getDateRange()->from);
-        self::assertEquals(new DateTimeImmutable('last day of last month midnight'), $query->getDateRange()->to);
+        self::assertEquals(AppCalendar::get()->today()->modify('first day of last month'), $query->getDateRange()->from);
+        self::assertEquals(AppCalendar::get()->today()->modify('last day of last month'), $query->getDateRange()->to);
     }
 
     public function testTheDatesPickedWinOverTheShortcut(): void
@@ -63,7 +64,7 @@ final class AudienceQueryTest extends TestCase
         $query->from = new DateTimeImmutable('-3 days');
         $query->to = new DateTimeImmutable('+10 days');
 
-        self::assertEquals(new DateTimeImmutable('today'), $query->getDateRange()->to);
+        self::assertEquals(AppCalendar::get()->today(), $query->getDateRange()->to);
     }
 
     public function testATooLongPeriodKeepsItsMostRecentDays(): void

@@ -1,19 +1,19 @@
 {# @var timesheet \App\Entity\EventTimesheet #}
 {% props timesheet, past = false %}
 <div {{ attributes.defaults({class: 'timesheet-entry' ~ (past ? ' timesheet-entry-past' : '')}) }}>
-    {% if timesheet.startAt|date('Y-m-d') == timesheet.endAt|date('Y-m-d') %}
+    {% if timesheet.startAt|iso_date == timesheet.endAt|iso_date %}
         Le
-        <time datetime="{{ timesheet.startAt|date('Y-m-d\\TH:i:sO') }}">
-            {{ timesheet.startAt|format_date('full') }}
+        <time datetime="{{ timesheet.startAt|iso_date }}">
+            {{ timesheet.startAt|calendar_format_date('full') }}
         </time>
     {% else %}
         Du
-        <time datetime="{{ timesheet.startAt|date('Y-m-d\\TH:i:sO') }}">
-            {{ timesheet.startAt|format_date('full') }}
+        <time datetime="{{ timesheet.startAt|iso_date }}">
+            {{ timesheet.startAt|calendar_format_date('full') }}
         </time>
         au
-        <time datetime="{{ timesheet.endAt|date('Y-m-d\\TH:i:sO') }}">
-            {{ timesheet.endAt|format_date('full') }}
+        <time datetime="{{ timesheet.endAt|iso_date }}">
+            {{ timesheet.endAt|calendar_format_date('full') }}
         </time>
     {% endif %}
     {% set hours = session_hours(timesheet) %}

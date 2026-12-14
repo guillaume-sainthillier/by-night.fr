@@ -30,18 +30,18 @@
                 <div class="detail-item">
                     <twig:Tabler:Icon name="lucide:calendar-days" />
                     <div>
-                        {% if session.endAt == null or session.startAt|date('Y-m-d') == session.endAt|date('Y-m-d') %}
-                            <time datetime="{{ session.startAt|date('Y-m-d') }}">
-                                {{ session.startAt|date('d/m/Y') }}
+                        {% if session.endAt == null or session.startAt|iso_date == session.endAt|iso_date %}
+                            <time datetime="{{ session.startAt|iso_date }}">
+                                {{ session.startAt|calendar_format_date }}
                             </time>
                         {% else %}
-                            <time datetime="{{ session.startAt|date('Y-m-d') }}">
-                                {{ session.startAt|date('d/m/Y') }}
+                            <time datetime="{{ session.startAt|iso_date }}">
+                                {{ session.startAt|calendar_format_date }}
                             </time>
                             -
 
-                            <time datetime="{{ session.endAt|date('Y-m-d') }}">
-                                {{ session.endAt|date('d/m/Y') }}
+                            <time datetime="{{ session.endAt|iso_date }}">
+                                {{ session.endAt|calendar_format_date }}
                             </time>
                         {% endif %}
                         <small class="text-muted">

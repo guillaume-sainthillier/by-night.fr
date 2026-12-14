@@ -16,6 +16,7 @@ use App\Search\SearchEvent;
 use App\Tests\AppKernelTestCase;
 use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Silarhi\TimeBundle\Calendar\AppCalendar;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 
 final class SearchEventTest extends AppKernelTestCase
@@ -48,7 +49,7 @@ final class SearchEventTest extends AppKernelTestCase
         $search = new SearchEvent();
 
         self::assertSame(DateRangePreset::Anytime, $search->getPreset());
-        self::assertEquals(new DateRange(new DateTimeImmutable('today')), $search->getDateRange());
+        self::assertEquals(new DateRange(AppCalendar::get()->today()), $search->getDateRange());
     }
 
     public function testAShortcutSearchesItsDays(): void

@@ -19,6 +19,7 @@ use App\Entity\Event;
 use App\Manager\MailerManager;
 use App\Repository\ContentRemovalRequestRepository;
 use Doctrine\ORM\EntityManagerInterface;
+use Psr\Clock\ClockInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
@@ -37,6 +38,7 @@ final readonly class ContentRemovalRequestProcessor implements ProcessorInterfac
         private ContentRemovalRequestRepository $contentRemovalRequestRepository,
         #[Autowire(service: 'limiter.content_removal_request')]
         private RateLimiterFactoryInterface $limiterFactory,
+        private ClockInterface $clock,
     ) {
     }
 
@@ -52,7 +54,7 @@ final readonly class ContentRemovalRequestProcessor implements ProcessorInterfac
         // address flood them
         $limit = $this->limiterFactory->create((string) $request->getClientIp())->consume();
         if (!$limit->isAccepted()) {
-            throw new TooManyRequestsHttpException($limit->getRetryAfter()->getTimestamp() - time(), 'Vous avez envoyé trop de demandes, veuillez réessayer plus tard.');
+            throw new TooManyRequestsHttpException($limit->getRetryAfter()->getTimestamp() - $this->clock->now()->getTimestamp(), 'Vous avez envoyé trop de demandes, veuillez réessayer plus tard.');
         }
 
         // Sent twice (a double click, a second try): the pending request is the one to process

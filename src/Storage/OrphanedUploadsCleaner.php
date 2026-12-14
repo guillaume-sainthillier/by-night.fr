@@ -11,11 +11,11 @@
 namespace App\Storage;
 
 use Aws\S3\S3Client;
-use DateTimeImmutable;
 use DateTimeInterface;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 use Generator;
+use Psr\Clock\ClockInterface;
 use Silarhi\CursorPagination\Iterator\ChunkIterator;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
@@ -41,6 +41,7 @@ final readonly class OrphanedUploadsCleaner
         private string $bucketName,
         private UploadMappings $uploadMappings,
         private ImageCachePurger $imageCachePurger,
+        private ClockInterface $clock,
     ) {
     }
 
@@ -90,7 +91,7 @@ final readonly class OrphanedUploadsCleaner
      */
     private function listFiles(): Generator
     {
-        $uploadedBefore = new DateTimeImmutable('-' . self::MIN_AGE);
+        $uploadedBefore = $this->clock->now()->modify('-' . self::MIN_AGE);
         foreach ($this->uploadMappings->getFolders() as $folder) {
             $paginator = $this->s3Client->getPaginator('ListObjectsV2', [
                 'Bucket' => $this->bucketName,
