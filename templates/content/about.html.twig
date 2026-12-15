@@ -27,7 +27,7 @@
                             <twig:Tabler:Avatar color="teal"><twig:Tabler:Icon name="lucide:history" /></twig:Tabler:Avatar>
                             <div>
                                 <div class="subheader">Genèse</div>
-                                <div class="fw-semibold">{{ '{years, plural, one {# an} other {# ans}}'|trans({years: 'now'|date('Y') - since}, 'messages+intl-icu') }} d'exploration des sorties</div>
+                                <div class="fw-semibold">{{ '{years, plural, one {# an} other {# ans}}'|trans({years: app_today()|calendar_format_date('y') - since}, 'messages+intl-icu') }} d'exploration des sorties</div>
                             </div>
                         </twig:Tabler:Card:Body>
                     </twig:Tabler:Card>

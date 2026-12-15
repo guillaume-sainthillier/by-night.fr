@@ -22,10 +22,10 @@ use App\Parser\AbstractParser;
 use App\Utils\DecimalNumber;
 use App\Utils\StartingPrice;
 use DateTimeImmutable;
-use DateTimeZone;
 use Override;
-use Psr\Clock\ClockInterface;
 use Psr\Log\LoggerInterface;
+use Silarhi\TimeBundle\Calendar\AppCalendar;
+use Silarhi\TimeBundle\Zone\TimeZones;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
@@ -126,7 +126,8 @@ final class DataTourismeParser extends AbstractParser
         EventHandler $eventHandler,
         #[Target('datatourisme.client')]
         private readonly HttpClientInterface $datatourismeClient,
-        private readonly ClockInterface $clock,
+        private readonly AppCalendar $calendar,
+        private readonly TimeZones $timeZones,
     ) {
         parent::__construct($logger, $messageBus, $eventHandler);
     }
@@ -162,10 +163,10 @@ final class DataTourismeParser extends AbstractParser
         // one day of overlap, which the publication guard drops for free.
         $filters = [];
         if (!$includePast) {
-            $filters[] = \sprintf('takesPlaceAt.endDate[gte]=%s', $this->clock->now()->setTime(0, 0)->format('Y-m-d'));
+            $filters[] = \sprintf('takesPlaceAt.endDate[gte]=%s', $this->calendar->today()->format('Y-m-d'));
         }
         if (null !== $since) {
-            $filters[] = \sprintf('lastUpdateDatatourisme[gte]=%s', self::withSafetyMargin($since)->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d'));
+            $filters[] = \sprintf('lastUpdateDatatourisme[gte]=%s', self::withSafetyMargin($since)->setTimezone($this->timeZones->system())->format('Y-m-d'));
         }
 
         $url = 'entertainmentAndEvent';

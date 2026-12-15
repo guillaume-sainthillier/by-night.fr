@@ -14,7 +14,7 @@ use App\Digest\WeekendDigestSender;
 use App\Message\SendWeekendDigest;
 use App\Repository\UserRepository;
 use App\Search\DateRange;
-use Psr\Clock\ClockInterface;
+use Silarhi\TimeBundle\Calendar\AppCalendar;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 
 #[AsMessageHandler]
@@ -23,7 +23,7 @@ final readonly class SendWeekendDigestHandler
     public function __construct(
         private UserRepository $userRepository,
         private WeekendDigestSender $sender,
-        private ClockInterface $clock,
+        private AppCalendar $calendar,
     ) {
     }
 
@@ -31,7 +31,7 @@ final readonly class SendWeekendDigestHandler
     {
         // A weekend over is no news anymore
         $user = $this->userRepository->find($message->userId);
-        if (null === $user || $message->to < $this->clock->now()->setTime(0, 0)) {
+        if (null === $user || $message->to < $this->calendar->today()) {
             return;
         }
 

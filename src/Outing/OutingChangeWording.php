@@ -62,7 +62,9 @@ final class OutingChangeWording
 
     private static function format(string $day, string $pattern): string
     {
-        return (string) new IntlDateFormatter('fr_FR', IntlDateFormatter::NONE, IntlDateFormatter::NONE, null, null, $pattern)
-            ->format(new DateTimeImmutable($day));
+        // A day without time, formatted in its own zone
+        $date = new DateTimeImmutable($day);
+
+        return (string) new IntlDateFormatter('fr_FR', IntlDateFormatter::NONE, IntlDateFormatter::NONE, $date->getTimezone(), null, $pattern)->format($date);
     }
 }

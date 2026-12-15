@@ -5,10 +5,10 @@
 #}
 {# @var event \App\Entity\Event #}
 {% props event, visible = 5 %}
-{% set today = 'now'|date('Y-m-d') %}
+{% set today = app_today()|iso_date %}
 {% set sessions = event.timesheets.toArray %}
-{% set past = sessions|filter(timesheet => timesheet.endAt|date('Y-m-d') < today) %}
-{% set coming = sessions|filter(timesheet => timesheet.endAt|date('Y-m-d') >= today) %}
+{% set past = sessions|filter(timesheet => timesheet.endAt|iso_date < today) %}
+{% set coming = sessions|filter(timesheet => timesheet.endAt|iso_date >= today) %}
 {% if coming is empty %}
     {# Over: nothing to come to put first, the list reads from the start #}
     {% set coming = sessions %}
@@ -40,7 +40,7 @@
     {% endif %}
 
     {% for timesheet in shown %}
-        <twig:Event:Timesheets:Entry timesheet="{{ timesheet }}" past="{{ timesheet.endAt|date('Y-m-d') < today }}" />
+        <twig:Event:Timesheets:Entry timesheet="{{ timesheet }}" past="{{ timesheet.endAt|iso_date < today }}" />
     {% endfor %}
 
     {% if later is not empty %}

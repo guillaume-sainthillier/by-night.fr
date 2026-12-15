@@ -9,8 +9,8 @@
    from one week to the next, its text says which days #}
 {% if datePage %}
     {% set dateDays = dateRange.from == dateRange.to
-        ? dateRange.from|format_date(pattern: 'EEEE d MMMM')
-        : 'du ' ~ dateRange.from|format_date(pattern: dateRange.from|date('m') == dateRange.to|date('m') ? 'EEEE d' : 'EEEE d MMMM') ~ ' au ' ~ dateRange.to|format_date(pattern: 'EEEE d MMMM') %}
+        ? dateRange.from|calendar_format_date('weekday')
+        : 'du ' ~ dateRange.from|calendar_format_date(dateRange.from|calendar_format_date('MM') == dateRange.to|calendar_format_date('MM') ? 'EEEE d' : 'weekday') ~ ' au ' ~ dateRange.to|calendar_format_date('weekday') %}
 {% endif %}
 
 {%- block title -%}
@@ -284,14 +284,15 @@
                 {{ include('location/agenda/_map.html.twig') }}
 
                 {% for section in sections %}
-                    {% set day = section.day|date('Y-m-d') %}
-                    {% set days = ((section.day|date('U') - 'today'|date('U')) / 86400)|round %}
+                    {% set day = section.day|iso_date %}
+                    {% set untilDay = app_today().diff(section.day) %}
+                    {% set days = untilDay.invert ? -untilDay.days : untilDay.days %}
                     <section class="mb-4">
                         <twig:Tabler:Card size="sm" class="bg-secondary-lt border-0 mb-3">
                             <twig:Tabler:Card:Body class="d-flex flex-wrap align-items-center gap-2">
                                 <twig:Tabler:Icon name="lucide:calendar-days" class="text-primary" />
                                 <h2 class="h3 text-start text-body m-0">
-                                    <time datetime="{{ day }}">{{ section.day|format_date(pattern: 'EEEE d MMMM y')|ucfirst }}</time>
+                                    <time datetime="{{ day }}">{{ section.day|calendar_format_date('full')|ucfirst }}</time>
                                 </h2>
                                 {% if facets.dates[day] is defined %}
                                     {% set dayFilters = undatedFilters|merge({dateRange: {from: day, to: day}}) %}

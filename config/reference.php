@@ -2721,6 +2721,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     mcp?: bool|array{
  *         enabled?: bool|Param, // Resolved at compile time // Default: true
  *         format?: scalar|Param|null, // The serialization format used for MCP tool input/output. Must be a format registered in api_platform.formats (e.g. "jsonld", "json", "jsonapi"). // Default: "jsonld"
+ *         servers?: list<scalar|Param|null>,
  *     },
  *     exception_to_status?: array<int|Param>,
  *     formats?: array<array{ // Default: {"jsonld":{"mime_types":["application/ld+json"]}}
@@ -3816,6 +3817,15 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         format?: "ts"|"js"|Param, // ts: .ts files, js: .d.ts declarations for JSDoc (a shape is a type only). // Default: "ts"
  *     },
  * }
+ * @psalm-type SilarhiTimeConfig = array{
+ *     app_timezone?: scalar|Param|null, // The zone of the rules of the app: its days, periods, deadlines and crons
+ *     system_timezone?: scalar|Param|null, // The zone of storage, logs and what a machine reads (TimeZones::system()) // Default: "UTC"
+ *     set_php_timezone?: bool|Param, // Sets PHP's zone to system_timezone when the kernel boots, whatever the php.ini: turn it on with doctrine_utc_types and the migration of the stored dates // Default: false
+ *     formats?: array<mixed>,
+ *     user_timezone_resolver?: scalar|Param|null, // The id of a UserTimeZoneResolverInterface service; by default, UserTimeZoneResolver: the zone of the user entity (UserTimeZoneAwareInterface) // Default: null
+ *     doctrine_utc_types?: bool|Param, // Stores datetime and datetime_immutable in UTC (DBAL's UTC types), whatever the zone of the object // Default: false
+ *     serializer_utc?: bool|Param, // The serializer writes the dates in RFC 3339, in UTC ("2026-12-11T09:30:00Z") // Default: false
+ * }
  * @psalm-type ConfigType = array{
  *     imports?: ImportsConfig,
  *     parameters?: ParametersConfig,
@@ -3871,6 +3881,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     mcp?: McpConfig,
  *     ux_router?: UxRouterConfig,
  *     silarhi_app_js?: SilarhiAppJsConfig,
+ *     silarhi_time?: SilarhiTimeConfig,
  *     "when@dev"?: array{
  *         imports?: ImportsConfig,
  *         parameters?: ParametersConfig,
@@ -3931,6 +3942,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         mcp?: McpConfig,
  *         ux_router?: UxRouterConfig,
  *         silarhi_app_js?: SilarhiAppJsConfig,
+ *         silarhi_time?: SilarhiTimeConfig,
  *     },
  *     "when@prod"?: array{
  *         imports?: ImportsConfig,
@@ -3988,6 +4000,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         mcp?: McpConfig,
  *         ux_router?: UxRouterConfig,
  *         silarhi_app_js?: SilarhiAppJsConfig,
+ *         silarhi_time?: SilarhiTimeConfig,
  *     },
  *     "when@test"?: array{
  *         imports?: ImportsConfig,
@@ -4049,6 +4062,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         mcp?: McpConfig,
  *         ux_router?: UxRouterConfig,
  *         silarhi_app_js?: SilarhiAppJsConfig,
+ *         silarhi_time?: SilarhiTimeConfig,
  *     },
  *     ...<string, ExtensionType|array{ // extra keys must follow the when@%env% pattern or match an extension alias
  *         imports?: ImportsConfig,

@@ -24,9 +24,9 @@ use App\Repository\CountryRepository;
 use App\Utils\LenientJson;
 use DateTimeImmutable;
 use DateTimeInterface;
-use DateTimeZone;
 use Parsedown;
 use Psr\Log\LoggerInterface;
+use Silarhi\TimeBundle\Zone\TimeZones;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Contracts\HttpClient\Exception\HttpExceptionInterface;
@@ -50,6 +50,7 @@ final class OpenAgendaParser extends AbstractParser
         private readonly CountryRepository $countryRepository,
         #[Autowire(env: 'OPEN_AGENDA_KEY')]
         private readonly string $openAgendaKey,
+        private readonly TimeZones $timeZones,
     ) {
         parent::__construct($logger, $messageBus, $eventHandler);
     }
@@ -88,7 +89,7 @@ final class OpenAgendaParser extends AbstractParser
      */
     private function getRemovedEventUids(?DateTimeImmutable $since, int $agendaId): iterable
     {
-        $filter = null === $since ? [] : ['updatedAt' => ['gte' => self::withSafetyMargin($since)->setTimezone(new DateTimeZone('UTC'))->format(DateTimeInterface::ATOM)]];
+        $filter = null === $since ? [] : ['updatedAt' => ['gte' => self::withSafetyMargin($since)->setTimezone($this->timeZones->system())->format(DateTimeInterface::ATOM)]];
 
         foreach ($this->paginate($agendaId, array_merge($filter, ['removed' => 1])) as $event) {
             if (isset($event['uid'])) {
@@ -104,7 +105,7 @@ final class OpenAgendaParser extends AbstractParser
         // month; "current" (a timing under way) and "upcoming" together are exactly the
         // events that have not ended. A backfill takes them all.
         $filter = match (true) {
-            null !== $since => ['updatedAt' => ['gte' => self::withSafetyMargin($since)->setTimezone(new DateTimeZone('UTC'))->format(DateTimeInterface::ATOM)]],
+            null !== $since => ['updatedAt' => ['gte' => self::withSafetyMargin($since)->setTimezone($this->timeZones->system())->format(DateTimeInterface::ATOM)]],
             $includePast => [],
             default => ['relative' => ['current', 'upcoming']],
         };

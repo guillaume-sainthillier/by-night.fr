@@ -12,6 +12,7 @@ namespace App\Tests\EventListener;
 
 use App\EventListener\McpRateLimitListener;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Clock\NativeClock;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
@@ -48,7 +49,7 @@ final class McpRateLimitListenerTest extends TestCase
 
     private function listener(int $limit): McpRateLimitListener
     {
-        return new McpRateLimitListener(new RateLimiterFactory(['id' => 'mcp', 'policy' => 'fixed_window', 'limit' => $limit, 'interval' => '1 minute'], new InMemoryStorage()));
+        return new McpRateLimitListener(new RateLimiterFactory(['id' => 'mcp', 'policy' => 'fixed_window', 'limit' => $limit, 'interval' => '1 minute'], new InMemoryStorage()), new NativeClock());
     }
 
     private function request(string $ip, string $route = '_mcp_endpoint_default', string $method = 'POST'): Request

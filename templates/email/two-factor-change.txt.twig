@@ -5,7 +5,7 @@
 {% block body %}
 {{ include('email/_two-factor-change-sentence.txt.twig') }}
 
-Le {{ at|date('d/m/Y à H:i', 'Europe/Paris') }}{% if ip %}, depuis l'adresse {{ ip }}{% endif %}{% if browser %} ({{ browser }}){% endif %}.
+Le {{ at|user_format_datetime('date_at_time') }}{% if ip %}, depuis l'adresse {{ ip }}{% endif %}{% if browser %} ({{ browser }}){% endif %}.
 
 Votre double authentification : {{ url('app_user_edit', {_fragment: 'security'}) }}
 

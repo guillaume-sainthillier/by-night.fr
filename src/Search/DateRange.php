@@ -36,7 +36,8 @@ final readonly class DateRange
      */
     public function label(): string
     {
-        $formatter = IntlDateFormatter::create(null, IntlDateFormatter::MEDIUM, IntlDateFormatter::NONE);
+        // Days without time, formatted in their own zone
+        $formatter = IntlDateFormatter::create(null, IntlDateFormatter::MEDIUM, IntlDateFormatter::NONE, $this->from->getTimezone());
         $from = (string) $formatter->format($this->from);
 
         return match (true) {

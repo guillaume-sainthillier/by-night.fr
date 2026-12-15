@@ -162,7 +162,7 @@
                             {% set otherSessions = event.countUpcomingSessions() - 1 %}
                             <span class="fw-semibold">
                                 <twig:Tabler:Icon name="lucide:calendar-days" class="text-primary" />
-                                {{ nextSession.startAt|format_date(pattern: 'EEE d MMMM')|ucfirst }}
+                                {{ nextSession.startAt|calendar_format_date('EEE d MMMM')|ucfirst }}
                                 {%- if session_start(nextSession) %} · {{ session_start(nextSession) }}{% endif %}
                                 {%- if otherSessions > 0 %}
                                     <span class="fw-normal text-secondary">{{ '{count, plural, one {+ # autre date} other {+ # autres dates}}'|trans({count: otherSessions}, 'messages+intl-icu') }}</span>
@@ -293,12 +293,12 @@
                                     <div class="fw-semibold">
                                         {% if event.endDate == null or event.startDate == event.endDate %}
                                             Le
-                                            <time datetime="{{ event.startDate|date('Y-m-d\\TH:i:sO') }}">{{ event.startDate|format_date('full') }}</time>
+                                            <time datetime="{{ event.startDate|iso_date }}">{{ event.startDate|calendar_format_date('full') }}</time>
                                         {% else %}
                                             Du
-                                            <time datetime="{{ event.startDate|date('Y-m-d\\TH:i:sO') }}">{{ event.startDate|format_date('full') }}</time>
+                                            <time datetime="{{ event.startDate|iso_date }}">{{ event.startDate|calendar_format_date('full') }}</time>
                                             au
-                                            <time datetime="{{ event.endDate|date('Y-m-d\\TH:i:sO') }}">{{ event.endDate|format_date('full') }}</time>
+                                            <time datetime="{{ event.endDate|iso_date }}">{{ event.endDate|calendar_format_date('full') }}</time>
                                         {% endif %}
                                     </div>
                                 </div>

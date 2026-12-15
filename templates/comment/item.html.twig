@@ -9,7 +9,7 @@
             {% if comment.user.verified %}
                 <twig:Tabler:Icon name="lucide:badge-check" class="text-primary flex-shrink-0" title="Membre vérifié" />
             {% endif %}
-            <span class="ms-auto small text-secondary text-nowrap" title="{{ comment.createdAt|format_datetime('medium', 'medium')|capitalize }}">{{ comment.createdAt|diff_date }}</span>
+            <span class="ms-auto small text-secondary text-nowrap" title="{{ comment.createdAt|user_format_datetime('medium_time')|capitalize }}">{{ comment.createdAt|diff_date }}</span>
         </div>
         <div class="comment-body">
             {{ comment.comment|striptags('<i><b>')|nl2br|parse_tags|raw }}

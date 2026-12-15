@@ -13,6 +13,9 @@ parameters:
         - tests
     symfony:
         containerXmlPath: var/cache/dev/App_KernelDevDebugContainer.xml
+    # The dates of silarhi/time-bundle: no system clock, no zone named, no IntlDateFormatter without a zone
+    silarhiTime:
+        allRules: true
     strictRules:
         booleansInConditions: false
         disallowedEmpty: false
@@ -21,6 +24,13 @@ parameters:
         strictArrayFilter: false
         illegalConstructorMethodCall: true
     ignoreErrors:
+        # The tests build their dates, and the strings they expect, from literals and the real clock on purpose
+        - identifier: silarhiTime.clock
+          path: tests/*
+        - identifier: silarhiTime.zoneName
+          path: tests/*
+        - identifier: silarhiTime.intlZone
+          path: tests/*
         - identifier: missingType.iterableValue
         - identifier: missingType.generics
         - '#is not the same as PHPDoc type .+ of overridden property#'

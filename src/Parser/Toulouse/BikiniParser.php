@@ -16,14 +16,26 @@ use App\Dto\EventDto;
 use App\Dto\PlaceDto;
 use App\Dto\TagDto;
 use App\Enum\EventStatus;
+use App\Handler\EventHandler;
 use App\Parser\AbstractParser;
 use DateTimeImmutable;
-use DateTimeZone;
 use Override;
+use Psr\Log\LoggerInterface;
+use Silarhi\TimeBundle\Zone\TimeZones;
+use Symfony\Component\Messenger\MessageBusInterface;
 
 final class BikiniParser extends AbstractParser
 {
     private const string EVENTS_URL = 'https://lebikini.com/events.json';
+
+    public function __construct(
+        LoggerInterface $logger,
+        MessageBusInterface $messageBus,
+        EventHandler $eventHandler,
+        private readonly TimeZones $timeZones,
+    ) {
+        parent::__construct($logger, $messageBus, $eventHandler);
+    }
 
     public static function getParserName(): string
     {
@@ -52,8 +64,8 @@ final class BikiniParser extends AbstractParser
     private function arrayToDto(array $data): object
     {
         // Timestamps: the times are those of the venue, not UTC (an end equal to the start is dropped by the Cleaner)
-        $startDate = DateTimeImmutable::createFromFormat('U', (string) $data['startTime'])->setTimezone(new DateTimeZone('Europe/Paris'));
-        $endDate = DateTimeImmutable::createFromFormat('U', (string) $data['endTime'])->setTimezone(new DateTimeZone('Europe/Paris'));
+        $startDate = DateTimeImmutable::createFromFormat('U', (string) $data['startTime'])->setTimezone($this->timeZones->app());
+        $endDate = DateTimeImmutable::createFromFormat('U', (string) $data['endTime'])->setTimezone($this->timeZones->app());
 
         $placeParts = explode("\n", (string) $data['place']['address']);
         $placeParts = array_map(trim(...), $placeParts);

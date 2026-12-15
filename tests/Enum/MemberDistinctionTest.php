@@ -107,7 +107,8 @@ final class MemberDistinctionTest extends TestCase
     private function earnedBy(MemberStats $stats, string $createdAt = '2024-01-01'): array
     {
         $user = new User();
-        $user->setCreatedAt(new DateTimeImmutable($createdAt));
+        // An account created at noon in Paris that day
+        $user->setCreatedAt(new DateTimeImmutable($createdAt . ' 12:00 Europe/Paris'));
 
         return MemberDistinction::earnedBy($user, $stats, new DateTimeImmutable(self::TODAY));
     }

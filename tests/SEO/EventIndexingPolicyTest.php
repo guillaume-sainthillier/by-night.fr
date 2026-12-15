@@ -15,15 +15,18 @@ use App\SEO\EventIndexingPolicy;
 use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Silarhi\TimeBundle\PHPUnit\TimeServicesTrait;
 use Symfony\Component\Clock\MockClock;
 
 final class EventIndexingPolicyTest extends TestCase
 {
+    use TimeServicesTrait;
+
     private EventIndexingPolicy $policy;
 
     protected function setUp(): void
     {
-        $this->policy = new EventIndexingPolicy(new MockClock('2026-09-22 10:00:00'), 30);
+        $this->policy = new EventIndexingPolicy(self::createAppCalendar(clock: new MockClock('2026-09-22 10:00:00')), 30);
     }
 
     public function testSitemapSinceIsMidnightAGracePeriodAgo(): void

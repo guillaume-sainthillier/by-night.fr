@@ -21,8 +21,8 @@ use App\Repository\EventRepository;
 use App\Tests\AppKernelTestCase;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
-use Psr\Clock\ClockInterface;
 use Psr\Log\NullLogger;
+use Silarhi\TimeBundle\Calendar\AppCalendar;
 use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
@@ -50,8 +50,9 @@ final class EventsDownloadImagesCommandTest extends AppKernelTestCase
 
     public function testUpcomingOnlyLeavesThePastEventsWaiting(): void
     {
-        $upcoming = EventFactory::createOne(['url' => 'https://cdn.example.org/a-venir.png', 'endDate' => new DateTimeImmutable('today')]);
-        $past = EventFactory::createOne(['url' => 'https://cdn.example.org/passe.png', 'endDate' => new DateTimeImmutable('-1 day')]);
+        $today = self::getContainer()->get(AppCalendar::class)->today();
+        $upcoming = EventFactory::createOne(['url' => 'https://cdn.example.org/a-venir.png', 'endDate' => $today]);
+        $past = EventFactory::createOne(['url' => 'https://cdn.example.org/passe.png', 'endDate' => $today->modify('-1 day')]);
 
         new CommandTester($this->command())->execute(['--upcoming' => true]);
 
@@ -96,7 +97,7 @@ final class EventsDownloadImagesCommandTest extends AppKernelTestCase
         return new EventsDownloadImagesCommand(
             new EventImageDownloader(self::getContainer()->get(EntityManagerInterface::class), $repository, $handler, self::getContainer()->get(EventPageCachePurgeListener::class)),
             $repository,
-            self::getContainer()->get(ClockInterface::class),
+            self::getContainer()->get(AppCalendar::class),
         );
     }
 }

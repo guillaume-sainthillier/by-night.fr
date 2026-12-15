@@ -54,4 +54,5 @@ return [
     Silarhi\AppJsBundle\SilarhiAppJsBundle::class => ['all' => true],
     Silarhi\VoterBundle\VoterBundle::class => ['all' => true],
     Silarhi\TablerUxComponents\TablerUxComponentsBundle::class => ['all' => true],
+    Silarhi\TimeBundle\TimeBundle::class => ['all' => true],
 ];

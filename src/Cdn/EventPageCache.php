@@ -12,6 +12,7 @@ namespace App\Cdn;
 
 use App\Entity\Event;
 use Psr\Clock\ClockInterface;
+use Silarhi\TimeBundle\Calendar\AppCalendar;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -36,8 +37,10 @@ final readonly class EventPageCache
     /** Below this, Cloudflare would ask the origin again at once: not worth a cache entry */
     private const int MIN_MAX_AGE = 60;
 
-    public function __construct(private ClockInterface $clock)
-    {
+    public function __construct(
+        private ClockInterface $clock,
+        private AppCalendar $calendar,
+    ) {
     }
 
     public static function eventTag(int $eventId): string
@@ -80,7 +83,7 @@ final readonly class EventPageCache
 
         // EventIndexingPolicy::hasEnded(): the event has ended once its last day is before today
         $now = $this->clock->now();
-        $endedAt = $lastDay->setTimezone($now->getTimezone())->setTime(0, 0)->modify('+1 day');
+        $endedAt = $this->calendar->endOfDay($lastDay);
         $untilEnded = $endedAt->getTimestamp() - $now->getTimestamp();
         if ($untilEnded <= 0) {
             return self::ENDED_MAX_AGE;

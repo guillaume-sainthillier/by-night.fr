@@ -33,13 +33,13 @@
                 {% set when = null %}
                 {% if session %}
                     {% set lastDay = session.endAt ?? session.startAt %}
-                    {% if session.startAt|date('Y-m-d') < 'now'|date('Y-m-d') %}
-                        {% set when = 'Jusqu\'au ' ~ lastDay|format_date(pattern: 'd MMMM') %}
-                    {% elseif lastDay|date('Y-m-d') > session.startAt|date('Y-m-d') %}
-                        {% set when = session.startAt|format_date(pattern: 'd MMM') ~ ' – ' ~ lastDay|format_date(pattern: 'd MMM') %}
+                    {% if session.startAt|iso_date < app_today()|iso_date %}
+                        {% set when = 'Jusqu\'au ' ~ lastDay|calendar_format_date('d MMMM') %}
+                    {% elseif lastDay|iso_date > session.startAt|iso_date %}
+                        {% set when = session.startAt|calendar_format_date('d MMM') ~ ' – ' ~ lastDay|calendar_format_date('d MMM') %}
                     {% else %}
                         {% set start = session_start(session) %}
-                        {% set when = session.startAt|format_date(pattern: 'EEE d MMMM')|capitalize ~ (start ? ' · ' ~ start) %}
+                        {% set when = session.startAt|calendar_format_date('EEE d MMMM')|capitalize ~ (start ? ' · ' ~ start) %}
                     {% endif %}
                 {% endif %}
                 <twig:Tabler:ListGroup:Item action href="{{ url('app_event_details', {slug: event.slug, id: event.id, location: event.locationSlug})|utm('event') }}" class="d-flex align-items-center gap-3">

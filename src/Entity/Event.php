@@ -33,6 +33,7 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use FOS\ElasticaBundle\Doctrine\ConditionalUpdate;
 use Gedmo\Mapping\Annotation as Gedmo;
+use Silarhi\TimeBundle\Calendar\AppCalendar;
 use SortDirection;
 use Stringable;
 
@@ -495,7 +496,7 @@ final class Event implements Stringable, ExternalIdentifiableInterface, Internal
 
     public function __construct()
     {
-        $this->startDate = now();
+        $this->startDate = AppCalendar::get()->today();
         $this->userEvents = new ArrayCollection();
         $this->comments = new ArrayCollection();
         $this->timesheets = new ArrayCollection();
@@ -1819,7 +1820,7 @@ final class Event implements Stringable, ExternalIdentifiableInterface, Internal
             return $sessions;
         }
 
-        $today = now()->format('Y-m-d');
+        $today = AppCalendar::get()->today()->format('Y-m-d');
         $first = \count($sessions);
         foreach ($sessions as $index => $session) {
             if (self::sessionEndDay($session) >= $today) {
@@ -1843,7 +1844,7 @@ final class Event implements Stringable, ExternalIdentifiableInterface, Internal
             return null;
         }
 
-        $fromDay = ($from ?? now())->format('Y-m-d');
+        $fromDay = ($from ?? AppCalendar::get()->today())->format('Y-m-d');
         $toDay = $to?->format('Y-m-d');
 
         $upcoming = array_values(array_filter($sessions, static fn (EventTimesheet $session): bool => self::sessionEndDay($session) >= $fromDay));
@@ -1861,7 +1862,7 @@ final class Event implements Stringable, ExternalIdentifiableInterface, Internal
      */
     public function countUpcomingSessions(?DateTimeInterface $from = null): int
     {
-        $fromDay = ($from ?? now())->format('Y-m-d');
+        $fromDay = ($from ?? AppCalendar::get()->today())->format('Y-m-d');
 
         return \count(array_filter($this->getSessions(), static fn (EventTimesheet $session): bool => self::sessionEndDay($session) >= $fromDay));
     }

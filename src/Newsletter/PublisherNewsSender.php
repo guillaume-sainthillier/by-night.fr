@@ -19,9 +19,9 @@ use App\Manager\MailerManager;
 use App\Repository\PublisherRepository;
 use App\Repository\UserRepository;
 use App\Security\UnsubscribeUrl;
-use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Generator;
+use Psr\Clock\ClockInterface;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 /**
@@ -38,6 +38,7 @@ final readonly class PublisherNewsSender
         private MailerManager $mailerManager,
         private EntityManagerInterface $entityManager,
         private UnsubscribeUrl $unsubscribeUrl,
+        private ClockInterface $clock,
     ) {
     }
 
@@ -48,7 +49,7 @@ final readonly class PublisherNewsSender
     {
         return $this->userRepository->findPublisherNewsRecipientIds(
             $edition,
-            new DateTimeImmutable('-' . PublisherNewsAudience::DORMANT_AFTER),
+            $this->clock->now()->modify('-' . PublisherNewsAudience::DORMANT_AFTER),
         );
     }
 

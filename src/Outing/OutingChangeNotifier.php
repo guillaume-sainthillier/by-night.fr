@@ -17,6 +17,7 @@ use App\Repository\EventRepository;
 use App\Repository\UserEventRepository;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
+use Silarhi\TimeBundle\Calendar\AppCalendar;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Symfony\Component\Mime\Exception\RfcComplianceException;
 
@@ -45,6 +46,7 @@ final readonly class OutingChangeNotifier
         private UserEventRepository $userEventRepository,
         private EntityManagerInterface $entityManager,
         private MailerManager $mailerManager,
+        private AppCalendar $calendar,
     ) {
     }
 
@@ -74,7 +76,7 @@ final readonly class OutingChangeNotifier
      */
     private function notify(array $eventIds, DateTimeImmutable $now, OutingAlertRun $run): array
     {
-        $today = $now->setTime(0, 0);
+        $today = $this->calendar->dayOf($now);
         $untold = [];
 
         foreach ($this->userEventRepository->findFollowersOfEvents($eventIds) as $outing) {
@@ -134,7 +136,8 @@ final readonly class OutingChangeNotifier
 
     private function heardOfItToday(UserEvent $outing, DateTimeImmutable $today): bool
     {
-        return null !== $outing->getAlertedAt() && $outing->getAlertedAt() >= $today;
+        // An instant against the instant the day of the app starts at
+        return null !== $outing->getAlertedAt() && $outing->getAlertedAt() >= $this->calendar->startOfDay($today);
     }
 
     private function wantsAlerts(User $user): bool

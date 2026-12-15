@@ -40,7 +40,7 @@
                 </div>
                 <h1 class="mb-2">{{ user.username }}</h1>
                 <div class="d-flex flex-wrap justify-content-center align-items-center gap-2 small text-secondary">
-                    <twig:Tabler:Badge variant="" class="bg-teal-lt">Membre depuis {{ user.createdAt|format_date(pattern: 'LLLL yyyy') }}</twig:Tabler:Badge>
+                    <twig:Tabler:Badge variant="" class="bg-teal-lt">Membre depuis {{ user.createdAt|user_format_date('LLLL yyyy') }}</twig:Tabler:Badge>
                 </div>
             </header>
 

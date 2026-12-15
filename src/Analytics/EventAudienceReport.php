@@ -14,7 +14,7 @@ use App\Entity\Event;
 use App\Repository\EventVisitStatRepository;
 use App\Search\DateRange;
 use DateTimeImmutable;
-use Psr\Clock\ClockInterface;
+use Silarhi\TimeBundle\Calendar\AppCalendar;
 
 /**
  * The audience of the member's events, read from what EventVisitSync copied. An event that turned out to be a
@@ -28,7 +28,7 @@ final readonly class EventAudienceReport
 
     public function __construct(
         private EventVisitStatRepository $eventVisitStatRepository,
-        private ClockInterface $clock,
+        private AppCalendar $calendar,
     ) {
     }
 
@@ -38,7 +38,7 @@ final readonly class EventAudienceReport
     public function forEvent(Event $event, DateRange $range): EventAudience
     {
         $id = (int) $event->getCanonicalEvent()->getId();
-        $to = $range->to ?? $this->clock->now()->setTime(0, 0);
+        $to = $range->to ?? $this->calendar->today();
         $daily = $this->eventVisitStatRepository->findDaily($id, $range);
 
         $days = [];
@@ -65,7 +65,7 @@ final readonly class EventAudienceReport
             $canonicalIds[(int) $event->getId()] = (int) $event->getCanonicalEvent()->getId();
         }
 
-        $since = new DateTimeImmutable(\sprintf('today -%d days', self::DAYS - 1));
+        $since = $this->calendar->today()->modify(\sprintf('-%d days', self::DAYS - 1));
         $totals = $this->eventVisitStatRepository->findTotalsByEvents(array_values($canonicalIds), $since);
 
         return array_map(static fn (int $canonicalId): array => $totals[$canonicalId] ?? self::NONE, $canonicalIds);

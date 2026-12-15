@@ -14,7 +14,7 @@
         {% set mapEvents = mapEvents|merge([{
             name: event.name,
             url: path('app_event_details', {slug: event.slug, id: event.id, location: event.locationSlug}),
-            date: session and session.startAt|date('Y-m-d') >= 'today'|date('Y-m-d') ? session.startAt|date('Y-m-d') : null,
+            date: session and session.startAt|iso_date >= app_today()|iso_date ? session.startAt|iso_date : null,
             venue: venue.id ?? null,
             venueName: event.placeName,
             lat: lat,

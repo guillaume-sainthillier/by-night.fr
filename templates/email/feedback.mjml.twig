@@ -5,7 +5,7 @@
 
 {% block icon 'message' %}
 {% block heading %}Nouveau feedback{% endblock %}
-{% block subheading %}{{ 'now'|date('d/m/Y à H:i') }}{% endblock %}
+{% block subheading %}{{ sentAt|user_format_datetime('date_at_time') }}{% endblock %}
 
 {% block body %}
     <mj-text>

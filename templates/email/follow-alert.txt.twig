@@ -11,7 +11,7 @@ Voici ce que les organisateurs et les lieux que vous suivez viennent d'annoncer 
 
 {{ event.name }}
 {% if session %}
-{{ session.startAt|format_date(pattern: 'EEEE d MMMM')|capitalize }}{{ session_hours(session) ? ' · ' ~ session_hours(session) }}
+{{ session.startAt|calendar_format_date('weekday')|capitalize }}{{ session_hours(session) ? ' · ' ~ session_hours(session) }}
 {% endif %}
 {% if event.placeName %}
 {{ event.placeName }}{{ event.placeCity ? ', ' ~ event.placeCity }}

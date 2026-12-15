@@ -79,6 +79,7 @@
         "silarhi/llms-txt-bundle": "^1.6.2",
         "silarhi/picasso-bundle": "^2.13.0",
         "silarhi/tabler-ux-components": "^1.0",
+        "silarhi/time-bundle": "^0.4",
         "silarhi/ux-icons-js-bundle": "^1.1",
         "silarhi/voter-bundle": "^1.0",
         "smolblog/oauth2-twitter": "^1.2",

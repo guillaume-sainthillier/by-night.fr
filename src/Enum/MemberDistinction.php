@@ -13,8 +13,7 @@ namespace App\Enum;
 use App\Entity\User;
 use App\Stats\MemberStats;
 use DateTimeImmutable;
-
-use function Symfony\Component\Clock\now;
+use Silarhi\TimeBundle\Calendar\AppCalendar;
 
 /**
  * The badges a member earns on their profile (/membres/{slug}--{id}), from what their calendar and their account say.
@@ -75,7 +74,7 @@ enum MemberDistinction: string
      */
     public static function earnedBy(User $user, MemberStats $stats, ?DateTimeImmutable $today = null): array
     {
-        $today ??= now()->setTime(0, 0);
+        $today ??= AppCalendar::get()->today();
 
         $total = $stats->activity->getTotal();
         $byWeekday = $stats->activity->getByWeekday();
@@ -86,7 +85,7 @@ enum MemberDistinction: string
         $earned = [
             self::Organizer->value => $stats->publishedEvents >= self::ORGANIZER_EVENTS,
             self::Commenter->value => $stats->comments >= self::COMMENTER_COMMENTS,
-            self::Veteran->value => null !== $createdAt && $createdAt <= $today->modify(\sprintf('-%d years', self::VETERAN_YEARS)),
+            self::Veteran->value => null !== $createdAt && AppCalendar::get()->dayOf($createdAt) <= $today->modify(\sprintf('-%d years', self::VETERAN_YEARS)),
             self::Regular->value => \count($stats->activity->getYears()) >= self::REGULAR_YEARS,
             // Friday and Saturday are 2 days out of 7: half of the outings is a clear lean
             self::NightOwl->value => $isHabit($byWeekday[5] + $byWeekday[6]),

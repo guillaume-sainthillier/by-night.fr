@@ -11,8 +11,7 @@
 namespace App\Enum;
 
 use App\Search\DateRange;
-
-use function Symfony\Component\Clock\now;
+use Silarhi\TimeBundle\Calendar\AppCalendar;
 
 /**
  * The date shortcuts of an event's statistics, looking back from today, which their URLs name ("?period=last_90_days"),
@@ -39,7 +38,7 @@ enum AudiencePeriod: string
 
     public function range(): DateRange
     {
-        $today = now()->setTime(0, 0);
+        $today = AppCalendar::get()->today();
 
         return match ($this) {
             self::Last7Days => new DateRange($today->modify('-6 days'), $today),

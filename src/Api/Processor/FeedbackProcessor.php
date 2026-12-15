@@ -16,6 +16,7 @@ use App\Api\Model\FeedbackInput;
 use App\Api\Model\FeedbackOutput;
 use App\Entity\User;
 use App\Manager\MailerManager;
+use Psr\Clock\ClockInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
@@ -31,6 +32,7 @@ final readonly class FeedbackProcessor implements ProcessorInterface
         private Security $security,
         #[Autowire(service: 'limiter.feedback')]
         private RateLimiterFactoryInterface $limiterFactory,
+        private ClockInterface $clock,
     ) {
     }
 
@@ -42,7 +44,7 @@ final readonly class FeedbackProcessor implements ProcessorInterface
         // Each message is e-mailed to the moderators
         $limit = $this->limiterFactory->create((string) $user->getId())->consume();
         if (!$limit->isAccepted()) {
-            throw new TooManyRequestsHttpException($limit->getRetryAfter()->getTimestamp() - time(), 'Vous avez envoyé trop de messages, veuillez réessayer plus tard.');
+            throw new TooManyRequestsHttpException($limit->getRetryAfter()->getTimestamp() - $this->clock->now()->getTimestamp(), 'Vous avez envoyé trop de messages, veuillez réessayer plus tard.');
         }
 
         $this->mailerManager->sendFeedbackEmail($user, $data->message);

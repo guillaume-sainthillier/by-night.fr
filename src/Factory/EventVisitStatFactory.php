@@ -11,7 +11,7 @@
 namespace App\Factory;
 
 use App\Entity\EventVisitStat;
-use DateTimeImmutable;
+use Silarhi\TimeBundle\Calendar\AppCalendar;
 use Zenstruck\Foundry\Persistence\PersistentObjectFactory;
 
 /**
@@ -28,7 +28,7 @@ final class EventVisitStatFactory extends PersistentObjectFactory
     {
         return [
             'event' => EventFactory::new(),
-            'day' => new DateTimeImmutable('yesterday'),
+            'day' => AppCalendar::get()->today()->modify('-1 day'),
             'visitors' => self::faker()->numberBetween(0, 100),
             'ticketClicks' => self::faker()->numberBetween(0, 10),
         ];

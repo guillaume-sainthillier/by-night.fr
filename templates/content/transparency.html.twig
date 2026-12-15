@@ -37,7 +37,7 @@
                     </p>
                     <p class="small text-secondary hstack gap-1 mb-0">
                         <twig:Tabler:Icon name="lucide:clock" />
-                        Dernière mise à jour&nbsp;: <time datetime="{{ updated }}">{{ updated|format_date('long') }}</time>
+                        Dernière mise à jour&nbsp;: <time datetime="{{ updated }}">{{ updated|calendar_format_date('long') }}</time>
                     </p>
                 </div>
                 <div class="col-lg-5 d-grid gap-3" id="en-bref">

@@ -14,6 +14,7 @@ use App\Entity\Comment;
 use App\Entity\Event;
 use App\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
+use Psr\Clock\ClockInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
@@ -27,6 +28,7 @@ final readonly class CommentManager
         private EntityManagerInterface $entityManager,
         #[Autowire(service: 'limiter.comment')]
         private RateLimiterFactoryInterface $limiterFactory,
+        private ClockInterface $clock,
     ) {
     }
 
@@ -60,7 +62,7 @@ final readonly class CommentManager
     {
         $limit = $this->limiterFactory->create((string) $comment->getUser()?->getId())->consume();
         if (!$limit->isAccepted()) {
-            throw new TooManyRequestsHttpException($limit->getRetryAfter()->getTimestamp() - time(), 'Too many comments in a short while.');
+            throw new TooManyRequestsHttpException($limit->getRetryAfter()->getTimestamp() - $this->clock->now()->getTimestamp(), 'Too many comments in a short while.');
         }
 
         $comment->getParent()?->addChild($comment);

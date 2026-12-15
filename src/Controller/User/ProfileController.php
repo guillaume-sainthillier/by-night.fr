@@ -20,6 +20,7 @@ use App\Repository\EventRepository;
 use App\Repository\PublisherRepository;
 use App\Security\EmailVerifier;
 use App\Security\PasswordManager;
+use Psr\Clock\ClockInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -99,7 +100,7 @@ final class ProfileController extends AbstractController
     }
 
     #[Route(path: '/mail-de-verification', name: 'app_send_verification_email', options: ['expose' => true], methods: ['POST'])]
-    public function verifyUserEmail(EmailVerifier $emailVerifier, #[Autowire(service: 'limiter.verification_email')] RateLimiterFactoryInterface $limiterFactory): Response
+    public function verifyUserEmail(EmailVerifier $emailVerifier, #[Autowire(service: 'limiter.verification_email')] RateLimiterFactoryInterface $limiterFactory, ClockInterface $clock): Response
     {
         $user = $this->getAppUser();
         // Verified meanwhile (in another tab): nothing to send
@@ -109,7 +110,7 @@ final class ProfileController extends AbstractController
 
         $limit = $limiterFactory->create((string) $user->getId())->consume();
         if (!$limit->isAccepted()) {
-            throw new TooManyRequestsHttpException($limit->getRetryAfter()->getTimestamp() - time(), 'Too many verification e-mails asked.');
+            throw new TooManyRequestsHttpException($limit->getRetryAfter()->getTimestamp() - $clock->now()->getTimestamp(), 'Too many verification e-mails asked.');
         }
 
         $emailVerifier->sendEmailConfirmation($user);

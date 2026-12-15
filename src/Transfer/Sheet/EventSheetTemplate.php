@@ -12,7 +12,7 @@ namespace App\Transfer\Sheet;
 
 use App\Enum\Category;
 use App\Enum\TransferFormat;
-use DateTimeImmutable;
+use Silarhi\TimeBundle\Calendar\AppCalendar;
 
 /**
  * The blank spreadsheet a member fills in: every column, and two examples, an event on two dates (two rows sharing
@@ -23,6 +23,7 @@ final readonly class EventSheetTemplate
 {
     public function __construct(
         private SheetWriter $writer,
+        private AppCalendar $calendar,
     ) {
     }
 
@@ -62,7 +63,7 @@ final readonly class EventSheetTemplate
      */
     private function examples(): array
     {
-        $first = new DateTimeImmutable('first friday of next month');
+        $first = $this->calendar->today()->modify('first friday of next month');
         $concert = [
             EventColumn::Reference->value => 'CONCERT-JAZZ',
             EventColumn::Name->value => 'Soirée jazz au bord de l’eau',

@@ -3,10 +3,10 @@
     when it differs from the end's). A narrow column breaks a period between its two dates, never inside one.
 #}
 {% props from, to = null %}
-{% if to == null or from|date('Y-m-d') == to|date('Y-m-d') %}
-    <time datetime="{{ from|date('Y-m-d') }}" class="text-nowrap">{{ from|format_date(pattern: 'EEEE d MMMM y')|capitalize }}</time>
+{% if to == null or from|iso_date == to|iso_date %}
+    <time datetime="{{ from|iso_date }}" class="text-nowrap">{{ from|calendar_format_date('full')|capitalize }}</time>
 {% else %}
-    Du&nbsp;<time datetime="{{ from|date('Y-m-d') }}" class="text-nowrap">{{ from|format_date(pattern: from|date('Y') == to|date('Y') ? 'EEE d MMM' : 'EEE d MMM y') }}</time>
+    Du&nbsp;<time datetime="{{ from|iso_date }}" class="text-nowrap">{{ from|calendar_format_date(from|calendar_format_date('y') == to|calendar_format_date('y') ? 'short_weekday' : 'EEE d MMM y') }}</time>
     au
-    <time datetime="{{ to|date('Y-m-d') }}" class="text-nowrap">{{ to|format_date(pattern: 'EEE d MMM y') }}</time>
+    <time datetime="{{ to|iso_date }}" class="text-nowrap">{{ to|calendar_format_date('EEE d MMM y') }}</time>
 {% endif %}

@@ -12,8 +12,7 @@ namespace App\Enum;
 
 use App\Search\DateRange;
 use DateTimeImmutable;
-
-use function Symfony\Component\Clock\now;
+use Silarhi\TimeBundle\Calendar\AppCalendar;
 
 /**
  * The date shortcuts of the agenda, which its URLs name ("?when=this_weekend"): a link stays true the next week. The
@@ -85,7 +84,7 @@ enum DateRangePreset: string
      */
     public function range(?DateTimeImmutable $today = null): DateRange
     {
-        $today = ($today ?? now())->setTime(0, 0);
+        $today = ($today ?? AppCalendar::get()->today())->setTime(0, 0);
         [$from, $to] = match ($this) {
             self::Anytime => [$today, null],
             self::Today => [$today, $today],

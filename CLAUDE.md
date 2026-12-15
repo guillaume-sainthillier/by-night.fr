@@ -120,10 +120,12 @@ Detailed conventions live in `.claude/rules/` and load automatically when a matc
 | `search.md`          | Elasticsearch `event` and `place` indexes, keyword search          | `src/SearchRepository`, `src/Elasticsearch`, `src/Search`, …                |
 | `frontend.md`        | TS app, modules, listeners, pages, DI, Vite, code style            | `assets`, `vite.config.ts`, `tsconfig.json`, `package.json`, …              |
 | `ui-components.md`   | Tabler UX components, icons                                        | `templates`, `assets/icons`, `assets/js/icons`, …                           |
+| `dates.md`           | Time zones, days of the app, date filters, the clock in tests      | `config/packages/silarhi_time.yaml`, `src/Entity/Event.php`, `src/Enum`, …  |
 
 Applies everywhere, even outside those paths:
 
 - **Analytics**: a click worth counting carries `data-analytics-event` / `data-analytics-*`, never `data-umami-*` in a template (see `analytics.md`).
+- **Dates**: "now" comes from the clock and today from `AppCalendar`, a template formats through the filters of `silarhi/time-bundle`, never Twig's `date` (see `dates.md`).
 - **Authorization** goes through the voters of `src/Security/Voter/` (see `security.md`).
 - **Public pages and the session**: reading the security token makes a response private, and never read the session (e.g. `app.flashes`) without checking `app.request.hasPreviousSession` first (see `caching.md`).
 - **DQL bulk updates** bypass the Doctrine listeners: they purge no CDN tag, flag no outing alert and refresh no place document (see `caching.md`, `member-emails.md`, `search.md`).

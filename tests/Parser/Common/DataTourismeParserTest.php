@@ -23,9 +23,10 @@ use DateTimeInterface;
 use DateTimeZone;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Psr\Clock\ClockInterface;
 use Psr\Log\NullLogger;
 use ReflectionMethod;
+use Silarhi\TimeBundle\Calendar\AppCalendar;
+use Silarhi\TimeBundle\Zone\TimeZones;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
 use Symfony\Component\HttpClient\ScopingHttpClient;
@@ -83,7 +84,7 @@ final class DataTourismeParserTest extends AppKernelTestCase
             return new Envelope($message, $stamps);
         });
 
-        $this->parser = new DataTourismeParser(new NullLogger(), $bus, self::getContainer()->get(EventHandler::class), $client, self::getContainer()->get(ClockInterface::class));
+        $this->parser = new DataTourismeParser(new NullLogger(), $bus, self::getContainer()->get(EventHandler::class), $client, self::getContainer()->get(AppCalendar::class), self::getContainer()->get(TimeZones::class));
         $this->parser->setPublicationGuard(self::getContainer()->get(EventPublicationGuard::class));
     }
 
@@ -103,7 +104,7 @@ final class DataTourismeParserTest extends AppKernelTestCase
         $query = $this->query($first['url']);
         self::assertSame('250', $query['page_size'], 'The API maximum');
         self::assertSame('fr', $query['lang']);
-        self::assertSame(\sprintf('takesPlaceAt.endDate[gte]=%s', date('Y-m-d')), $query['filters'], 'A full import takes every event still to come, whenever it changed');
+        self::assertSame(\sprintf('takesPlaceAt.endDate[gte]=%s', self::getContainer()->get(AppCalendar::class)->today()->format('Y-m-d')), $query['filters'], 'A full import takes every event still to come, whenever it changed');
         self::assertStringContainsString('takesPlaceAt', $query['fields']);
         self::assertStringContainsString('offers.priceSpecification.minPrice', $query['fields'], 'Left out, the API sends no price');
         self::assertSame(['X-API-Key: test-key'], $first['apiKey']);
@@ -133,7 +134,7 @@ final class DataTourismeParserTest extends AppKernelTestCase
 
         self::assertCount(1, $this->requests);
         self::assertSame(
-            \sprintf('takesPlaceAt.endDate[gte]=%s and lastUpdateDatatourisme[gte]=2026-09-21', date('Y-m-d')),
+            \sprintf('takesPlaceAt.endDate[gte]=%s and lastUpdateDatatourisme[gte]=2026-09-21', self::getContainer()->get(AppCalendar::class)->today()->format('Y-m-d')),
             $this->query($this->requests[0]['url'])['filters']
         );
         self::assertSame(0, $this->parser->getParsedEvents());

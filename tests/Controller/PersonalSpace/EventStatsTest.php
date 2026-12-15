@@ -15,6 +15,7 @@ use App\Factory\EventVisitStatFactory;
 use App\Factory\UserFactory;
 use App\Tests\AppWebTestCase;
 use DateTimeImmutable;
+use Silarhi\TimeBundle\Calendar\AppCalendar;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -24,10 +25,10 @@ final class EventStatsTest extends AppWebTestCase
     {
         $client = self::createClient();
         $event = EventFactory::createOne(['name' => 'Concert de jazz']);
-        EventVisitStatFactory::createOne(['event' => $event, 'day' => new DateTimeImmutable('today'), 'visitors' => 12, 'ticketClicks' => 3]);
-        EventVisitStatFactory::createOne(['event' => $event, 'day' => new DateTimeImmutable('-10 days'), 'visitors' => 28, 'ticketClicks' => 1]);
+        EventVisitStatFactory::createOne(['event' => $event, 'day' => AppCalendar::get()->today(), 'visitors' => 12, 'ticketClicks' => 3]);
+        EventVisitStatFactory::createOne(['event' => $event, 'day' => AppCalendar::get()->today()->modify('-10 days'), 'visitors' => 28, 'ticketClicks' => 1]);
         // Before the 30 days: only in the total
-        EventVisitStatFactory::createOne(['event' => $event, 'day' => new DateTimeImmutable('-60 days'), 'visitors' => 100, 'ticketClicks' => 9]);
+        EventVisitStatFactory::createOne(['event' => $event, 'day' => AppCalendar::get()->today()->modify('-60 days'), 'visitors' => 100, 'ticketClicks' => 9]);
         $client->loginUser($event->getUser());
 
         $crawler = $client->request('GET', self::organizerPath($event->getUser(), \sprintf('evenements/%d/statistiques', $event->getId())));
@@ -46,8 +47,8 @@ final class EventStatsTest extends AppWebTestCase
     {
         $client = self::createClient();
         $event = EventFactory::createOne();
-        EventVisitStatFactory::createOne(['event' => $event, 'day' => new DateTimeImmutable('today'), 'visitors' => 12, 'ticketClicks' => 3]);
-        EventVisitStatFactory::createOne(['event' => $event, 'day' => new DateTimeImmutable('-10 days'), 'visitors' => 28, 'ticketClicks' => 1]);
+        EventVisitStatFactory::createOne(['event' => $event, 'day' => AppCalendar::get()->today(), 'visitors' => 12, 'ticketClicks' => 3]);
+        EventVisitStatFactory::createOne(['event' => $event, 'day' => AppCalendar::get()->today()->modify('-10 days'), 'visitors' => 28, 'ticketClicks' => 1]);
         $client->loginUser($event->getUser());
 
         $crawler = $client->request('GET', self::organizerPath($event->getUser(), \sprintf('evenements/%d/statistiques?period=last_7_days', $event->getId())));
@@ -64,8 +65,8 @@ final class EventStatsTest extends AppWebTestCase
         $event = EventFactory::createOne();
         $from = new DateTimeImmutable('-12 days');
         $to = new DateTimeImmutable('-8 days');
-        EventVisitStatFactory::createOne(['event' => $event, 'day' => new DateTimeImmutable('-10 days'), 'visitors' => 28, 'ticketClicks' => 1]);
-        EventVisitStatFactory::createOne(['event' => $event, 'day' => new DateTimeImmutable('today'), 'visitors' => 12, 'ticketClicks' => 3]);
+        EventVisitStatFactory::createOne(['event' => $event, 'day' => AppCalendar::get()->today()->modify('-10 days'), 'visitors' => 28, 'ticketClicks' => 1]);
+        EventVisitStatFactory::createOne(['event' => $event, 'day' => AppCalendar::get()->today(), 'visitors' => 12, 'ticketClicks' => 3]);
         $client->loginUser($event->getUser());
 
         $crawler = $client->request('GET', self::organizerPath($event->getUser(), \sprintf('evenements/%d/statistiques', $event->getId())), [
@@ -125,7 +126,7 @@ final class EventStatsTest extends AppWebTestCase
     {
         $client = self::createClient();
         $event = EventFactory::createOne();
-        EventVisitStatFactory::createOne(['event' => $event, 'day' => new DateTimeImmutable('-60 days'), 'visitors' => 4, 'ticketClicks' => 0, 'fromGoogleAnalytics' => true]);
+        EventVisitStatFactory::createOne(['event' => $event, 'day' => AppCalendar::get()->today()->modify('-60 days'), 'visitors' => 4, 'ticketClicks' => 0, 'fromGoogleAnalytics' => true]);
         EventVisitStatFactory::createOne(['event' => $event, 'day' => new DateTimeImmutable('-2 days'), 'visitors' => 10, 'ticketClicks' => 1]);
         $client->loginUser($event->getUser());
 
@@ -151,7 +152,7 @@ final class EventStatsTest extends AppWebTestCase
         $client = self::createClient();
         $canonical = EventFactory::createOne();
         $event = EventFactory::createOne(['duplicateOf' => $canonical]);
-        EventVisitStatFactory::createOne(['event' => $canonical, 'day' => new DateTimeImmutable('today'), 'visitors' => 7, 'ticketClicks' => 2]);
+        EventVisitStatFactory::createOne(['event' => $canonical, 'day' => AppCalendar::get()->today(), 'visitors' => 7, 'ticketClicks' => 2]);
         $client->loginUser($event->getUser());
 
         $crawler = $client->request('GET', self::organizerPath($event->getUser(), \sprintf('evenements/%d/statistiques', $event->getId())));
@@ -166,8 +167,8 @@ final class EventStatsTest extends AppWebTestCase
         $user = UserFactory::createOne();
         $event = EventFactory::createOne(['user' => $user]);
         $quiet = EventFactory::createOne(['user' => $user]);
-        EventVisitStatFactory::createOne(['event' => $event, 'day' => new DateTimeImmutable('yesterday'), 'visitors' => 21, 'ticketClicks' => 1]);
-        EventVisitStatFactory::createOne(['event' => $event, 'day' => new DateTimeImmutable('-45 days'), 'visitors' => 500, 'ticketClicks' => 50]);
+        EventVisitStatFactory::createOne(['event' => $event, 'day' => AppCalendar::get()->today()->modify('-1 day'), 'visitors' => 21, 'ticketClicks' => 1]);
+        EventVisitStatFactory::createOne(['event' => $event, 'day' => AppCalendar::get()->today()->modify('-45 days'), 'visitors' => 500, 'ticketClicks' => 50]);
         $client->loginUser($user);
 
         $crawler = $client->request('GET', self::organizerPath($user));

@@ -16,7 +16,7 @@
             </h3>
             <p class="card-text">
                 Membre depuis le
-                <span class="date text-primary">{{ user.createdAt|date('d/m/Y') }}</span>
+                <span class="date text-primary">{{ user.createdAt|user_format_date }}</span>
             </p>
         </twig:Tabler:Card:Body>
         <twig:User:Socials user="{{ user }}" />

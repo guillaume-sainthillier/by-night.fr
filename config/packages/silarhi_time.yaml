@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=../schema.json
+silarhi_time:
+    app_timezone: Europe/Paris
+    formats:
+        # "jeudi 11 décembre 2026"
+        full: 'EEEE d MMMM y'
+        # "jeudi 11 décembre"
+        weekday: 'EEEE d MMMM'
+        # "jeu. 11 déc."
+        short_weekday: 'EEE d MMM'
+        # "11 déc. 2026"
+        medium: 'd MMM y'
+        # "11 déc. 2026, 10:30:00"
+        medium_time: 'd MMM y, HH:mm:ss'
+        # "11/12/2026 à 10:30"
+        date_at_time: "dd/MM/y 'à' HH:mm"

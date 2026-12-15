@@ -17,7 +17,6 @@ use App\Utils\Utm;
 use DateInterval;
 use DateTimeImmutable;
 use DateTimeInterface;
-use DateTimeZone;
 use Eluceo\iCal\Domain\Entity\Calendar;
 use Eluceo\iCal\Domain\Entity\Event as CalendarEvent;
 use Eluceo\iCal\Domain\Entity\TimeZone;
@@ -33,6 +32,7 @@ use Eluceo\iCal\Domain\ValueObject\TimeSpan;
 use Eluceo\iCal\Domain\ValueObject\UniqueIdentifier;
 use Eluceo\iCal\Domain\ValueObject\Uri;
 use Eluceo\iCal\Presentation\Factory\CalendarFactory;
+use Silarhi\TimeBundle\Zone\TimeZones;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 /**
@@ -42,10 +42,10 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
  */
 final readonly class EventCalendarWriter
 {
-    private const string TIME_ZONE = 'Europe/Paris';
-
-    public function __construct(private UrlGeneratorInterface $urlGenerator)
-    {
+    public function __construct(
+        private UrlGeneratorInterface $urlGenerator,
+        private TimeZones $timeZones,
+    ) {
     }
 
     /**
@@ -84,7 +84,7 @@ final readonly class EventCalendarWriter
         }
 
         if (null !== $first) {
-            $calendar->addTimeZone(TimeZone::createFromPhpDateTimeZone(new DateTimeZone(self::TIME_ZONE), $first, new DateTimeImmutable($last->format('Y-m-d'))->modify('+1 day')));
+            $calendar->addTimeZone(TimeZone::createFromPhpDateTimeZone($this->timeZones->app(), $first, new DateTimeImmutable($last->format('Y-m-d'))->modify('+1 day')));
         }
 
         return (string) new CalendarFactory()->createCalendar($calendar);
@@ -142,7 +142,7 @@ final readonly class EventCalendarWriter
             return $start->format('Y-m-d') === $end->format('Y-m-d') ? new SingleDay(new Date($start)) : new MultiDay(new Date($start), new Date($end));
         }
 
-        $zone = new DateTimeZone(self::TIME_ZONE);
+        $zone = $this->timeZones->app();
         $begin = new DateTimeImmutable($start->format('Y-m-d') . ' ' . $startTime->format('H:i'), $zone);
         $finish = null === $endTime ? $begin->modify('+2 hours') : new DateTimeImmutable($end->format('Y-m-d') . ' ' . $endTime->format('H:i'), $zone);
         // An end earlier than the start goes past midnight

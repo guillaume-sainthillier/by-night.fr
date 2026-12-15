@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "201a3a0d2c0bd202e24ad7f240595b8f",
+    "content-hash": "64d4733cd610ebebaf0c3a63700386a9",
     "packages": [
         {
             "name": "api-platform/core",
@@ -7918,6 +7918,126 @@
             },
             "time": "2026-12-10T15:52:30+00:00",
             "published-time": "2026-12-10T15:53:02+00:00"
+        },
+        {
+            "name": "silarhi/time-bundle",
+            "version": "v0.4.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/silarhi/time-bundle.git",
+                "reference": "25a22bd015e068c9c8cb6361aaf06e0b93dce182"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/silarhi/time-bundle/zipball/25a22bd015e068c9c8cb6361aaf06e0b93dce182",
+                "reference": "25a22bd015e068c9c8cb6361aaf06e0b93dce182",
+                "shasum": ""
+            },
+            "require": {
+                "ext-intl": "*",
+                "php": ">=8.2",
+                "psr/clock": "^1.0",
+                "symfony/translation-contracts": "^2.5 || ^3.0"
+            },
+            "conflict": {
+                "doctrine/dbal": "<3.6",
+                "easycorp/easyadmin-bundle": "<4.10",
+                "phpunit/phpunit": "<11.5",
+                "symfony/config": "<6.4",
+                "symfony/dependency-injection": "<6.4",
+                "symfony/form": "<6.4",
+                "symfony/http-kernel": "<6.4",
+                "symfony/security-core": "<6.4",
+                "twig/twig": "<3.0",
+                "vincentlanglet/twig-cs-fixer": "<3.6"
+            },
+            "require-dev": {
+                "doctrine/dbal": "^3.6 || ^4.0",
+                "doctrine/doctrine-bundle": "^2.11 || ^3.0",
+                "easycorp/easyadmin-bundle": "^4.10 || ^5.0",
+                "ergebnis/composer-normalize": "^2.59.0",
+                "friendsofphp/php-cs-fixer": "^3.95.33",
+                "nikic/php-parser": "^5.10.0",
+                "phpstan/extension-installer": "^1.4.4",
+                "phpstan/phpstan": "^2.4.0",
+                "phpstan/phpstan-phpunit": "^2.1.11",
+                "phpstan/phpstan-strict-rules": "^2.1.3",
+                "phpstan/phpstan-symfony": "^2.1.3",
+                "phpunit/phpunit": "^11.5.57 || ^12.5.38 || ^13.4.1",
+                "rector/rector": "^2.9.4",
+                "symfony/clock": "^6.4 || ^7.0 || ^8.0",
+                "symfony/config": "^6.4 || ^7.0 || ^8.0",
+                "symfony/dependency-injection": "^6.4 || ^7.0 || ^8.0",
+                "symfony/filesystem": "^6.4 || ^7.0 || ^8.0",
+                "symfony/form": "^6.4 || ^7.0 || ^8.0",
+                "symfony/framework-bundle": "^6.4 || ^7.0 || ^8.0",
+                "symfony/http-kernel": "^6.4 || ^7.0 || ^8.0",
+                "symfony/polyfill-php83": "^1.44.1",
+                "symfony/property-info": "^6.4 || ^7.0 || ^8.0",
+                "symfony/security-core": "^6.4 || ^7.0 || ^8.0",
+                "symfony/serializer": "^6.4 || ^7.0 || ^8.0",
+                "symfony/twig-bundle": "^6.4 || ^7.0 || ^8.0",
+                "symfony/yaml": "^6.4 || ^7.0 || ^8.0",
+                "twig/twig": "^3.31.1",
+                "vincentlanglet/twig-cs-fixer": "^3.6 || ^4.0"
+            },
+            "suggest": {
+                "doctrine/dbal": "TimeZoneShift: the SQL that moves stored instants from one zone to another (PostgreSQL, MySQL, MariaDB)",
+                "doctrine/doctrine-bundle": "doctrine_utc_types: datetime and datetime_immutable stored in UTC (DBAL 4.5+, which has the UTC types)",
+                "easycorp/easyadmin-bundle": "The date fields of EasyAdmin in the zone of their kind, without a timezone on each field",
+                "phpstan/phpstan": "PHPStan rules (registered by phpstan/extension-installer, off until silarhiTime.allRules) that refuse a date read from the system clock, a zone named in the code and a zone-less IntlDateFormatter",
+                "phpunit/phpunit": "TimeZoneExtension and #[WithTimeZone] (PHP's zone for a run or a test), mockUserTimeZone() in kernel tests, assertSameInstant() and assertCalendarDate()",
+                "symfony/form": "A date-time field shown in the user zone, AppDayType for an instant typed as a day",
+                "symfony/framework-bundle": "Register Silarhi\\TimeBundle\\TimeBundle to wire the services, Twig filters and form types (optional: TimeZones, AppCalendar and DateFormatter work without a container)",
+                "symfony/security-core": "UserTimeZoneResolver reads the zone of the logged-in user (UserTimeZoneAwareInterface)",
+                "symfony/serializer": "serializer_utc: dates written in RFC 3339, in UTC",
+                "twig/twig": "app_format_*, user_format_*, calendar_format_date, iso_datetime and app_today()",
+                "vincentlanglet/twig-cs-fixer": "twig-cs-fixer rules (TimeStandard) that refuse the date filters of Twig, which format in PHP's zone, and a date read from the system clock in a template"
+            },
+            "type": "symfony-bundle",
+            "extra": {
+                "phpstan": {
+                    "includes": [
+                        "extension.neon"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Silarhi\\TimeBundle\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Guillaume Sainthillier",
+                    "email": "guillaume@silarhi.fr"
+                }
+            ],
+            "description": "Time zones for Symfony apps: UTC for storage and machines, one app zone for the rules, a user zone for display, calendar dates never converted. Twig filters, form types, a Doctrine migration helper and opt-in UTC storage.",
+            "homepage": "https://time-bundle.silarhi.dev",
+            "keywords": [
+                "PHPStan",
+                "date",
+                "doctrine",
+                "easyadmin",
+                "intl",
+                "phpunit",
+                "symfony",
+                "symfony-bundle",
+                "timezone",
+                "twig"
+            ],
+            "support": {
+                "docs": "https://time-bundle.silarhi.dev",
+                "issues": "https://github.com/silarhi/time-bundle/issues",
+                "source": "https://github.com/silarhi/time-bundle"
+            },
+            "time": "2026-12-15T14:18:13+00:00",
+            "published-time": "2026-12-15T14:21:17+00:00"
         },
         {
             "name": "silarhi/ux-icons-js-bundle",
