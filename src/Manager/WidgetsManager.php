@@ -66,7 +66,8 @@ final readonly class WidgetsManager
 
     public function getSimilarEventsData(Event $event, Location $location, int $page = 1): EventsWidgetData
     {
-        // Sorted by name, which no index serves: the ids first
+        // Sorted by name: event_similar_name_idx serves the cities with many events that day, the others sort a
+        // handful of rows, their ids first
         $paginator = $this->createIdsFirstPaginator(
             $this->eventRepository->findAllSimilarsQueryBuilder($event),
             $this->eventRepository,
