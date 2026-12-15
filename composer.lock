@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "df1f8ae9aeb4449f945ca71d723b381d",
+    "content-hash": "64d4733cd610ebebaf0c3a63700386a9",
     "packages": [
         {
             "name": "api-platform/core",
@@ -7921,22 +7921,23 @@
         },
         {
             "name": "silarhi/time-bundle",
-            "version": "v0.3.0",
+            "version": "v0.4.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/silarhi/time-bundle.git",
-                "reference": "3b243cc0ab787dbe4351b6f94da4400b4ffab38d"
+                "reference": "25a22bd015e068c9c8cb6361aaf06e0b93dce182"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/silarhi/time-bundle/zipball/3b243cc0ab787dbe4351b6f94da4400b4ffab38d",
-                "reference": "3b243cc0ab787dbe4351b6f94da4400b4ffab38d",
+                "url": "https://api.github.com/repos/silarhi/time-bundle/zipball/25a22bd015e068c9c8cb6361aaf06e0b93dce182",
+                "reference": "25a22bd015e068c9c8cb6361aaf06e0b93dce182",
                 "shasum": ""
             },
             "require": {
                 "ext-intl": "*",
                 "php": ">=8.2",
-                "psr/clock": "^1.0"
+                "psr/clock": "^1.0",
+                "symfony/translation-contracts": "^2.5 || ^3.0"
             },
             "conflict": {
                 "doctrine/dbal": "<3.6",
@@ -8035,8 +8036,8 @@
                 "issues": "https://github.com/silarhi/time-bundle/issues",
                 "source": "https://github.com/silarhi/time-bundle"
             },
-            "time": "2026-12-15T08:37:51+00:00",
-            "published-time": "2026-12-15T08:38:03+00:00"
+            "time": "2026-12-15T14:18:13+00:00",
+            "published-time": "2026-12-15T14:21:17+00:00"
         },
         {
             "name": "silarhi/ux-icons-js-bundle",

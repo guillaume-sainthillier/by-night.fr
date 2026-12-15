@@ -18330,17 +18330,24 @@
                         "default": false,
                         "description": "Sets PHP's zone to system_timezone when the kernel boots, whatever the php.ini: turn it on with doctrine_utc_types and the migration of the stored dates"
                     },
-                    "locale": {
-                        "$ref": "#/$defs/types/scalar",
-                        "default": "%kernel.default_locale%",
-                        "description": "The locale the dates are written in"
-                    },
                     "formats": {
                         "$ref": "#/$defs/types/object_null_or_true",
                         "additionalProperties": {
-                            "$ref": "#/$defs/types/scalar"
+                            "$ref": "#/$defs/types/variable"
                         },
-                        "description": "ICU patterns by name, added to or replacing date, date_time, time and long (DateFormatter::DEFAULT_PATTERNS)"
+                        "description": "Formats by name, added to or replacing date, date_time, time and long (DateFormatter::DEFAULT_SKELETONS): an ICU pattern, written as it is in every locale, or ICU patterns by locale (\"fr_CA\", then \"fr\") and a \"skeleton\" for the other locales",
+                        "examples": [
+                            {
+                                "seconds": {
+                                    "skeleton": "ddMMyjjmmss"
+                                },
+                                "receipt": {
+                                    "fr": "dd/MM/y 'à' HH:mm",
+                                    "en": "MM/dd/y 'at' h:mm a"
+                                },
+                                "filename": "y-MM-dd_HHmmss"
+                            }
+                        ]
                     },
                     "user_timezone_resolver": {
                         "$ref": "#/$defs/types/scalar",
