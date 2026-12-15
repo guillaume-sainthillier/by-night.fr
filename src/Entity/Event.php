@@ -54,6 +54,9 @@ use Vich\UploaderBundle\Mapping\Attribute as Vich;
 #[ORM\Index(name: 'event_place_upcoming_idx', columns: ['place_id', 'duplicate_of_id', 'draft', 'end_date'])]
 #[ORM\Index(name: 'event_place_start_date_idx', columns: ['place_id', 'start_date'])]
 #[ORM\Index(name: 'event_similar_idx', columns: ['start_date', 'draft', 'duplicate_of_id', 'place_id'])]
+// The same day's events of a city that has many, in name order: MySQL walks them in that order and stops at the page's
+// end instead of sorting the whole day of the country (EventRepository::findAllSimilarsQueryBuilder())
+#[ORM\Index(name: 'event_similar_name_idx', columns: ['start_date', 'draft', 'duplicate_of_id', 'name', 'place_id'])]
 #[ORM\Index(name: 'event_upcoming_idx', columns: ['duplicate_of_id', 'draft', 'end_date', 'participations', 'place_id'])]
 #[ORM\Index(name: 'event_popular_idx', columns: ['duplicate_of_id', 'draft', 'has_image', 'end_date', 'start_date', 'participations', 'place_id'])]
 #[ORM\UniqueConstraint(name: 'event_external_id_unique', columns: ['external_id', 'external_origin'])]
