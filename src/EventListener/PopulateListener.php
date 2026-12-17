@@ -10,7 +10,6 @@
 
 namespace App\EventListener;
 
-use App\Elasticsearch\ElasticaMode;
 use App\Elasticsearch\Handler\RefreshElasticaIndexHandler;
 use App\Elasticsearch\Message\RefreshElasticaIndex;
 use FOS\ElasticaBundle\Event\AbstractIndexPopulateEvent;
@@ -24,7 +23,6 @@ final readonly class PopulateListener
 {
     public function __construct(
         private IndexManager $indexManager,
-        private ElasticaMode $elasticaMode,
         private MessageBusInterface $messageBus,
         private RefreshElasticaIndexHandler $refreshElasticaIndexHandler,
     ) {
@@ -35,10 +33,6 @@ final readonly class PopulateListener
     {
         $index = $this->indexManager->getIndex($event->getIndex());
         $index->getSettings()->setRefreshInterval('-1');
-
-        if (!$this->isAsync($event)) {
-            $this->elasticaMode->setSynchronous(true);
-        }
     }
 
     #[AsEventListener(event: PostIndexPopulateEvent::class)]
@@ -49,8 +43,6 @@ final readonly class PopulateListener
 
             return;
         }
-
-        $this->elasticaMode->setSynchronous(false);
 
         ($this->refreshElasticaIndexHandler)(new RefreshElasticaIndex($event->getIndex()));
     }

@@ -10,18 +10,17 @@
 
 namespace App\Elasticsearch;
 
-use App\Elasticsearch\Message\DeleteManyDocumentsByIdentifiers;
-use App\Elasticsearch\Message\DocumentsAction;
-use App\Elasticsearch\Message\InsertManyDocuments;
-use App\Elasticsearch\Message\ReplaceManyDocuments;
+use FOS\ElasticaBundle\Message\AsyncDeleteObjects;
+use FOS\ElasticaBundle\Message\AsyncInsertObjects;
+use FOS\ElasticaBundle\Message\AsyncReplaceObjects;
 use LogicException;
 
 /**
  * Folds the Elasticsearch messages of a transaction into one message per index and action.
  *
- * Every flush of an import batch has the FOS Elastica listener send its own insert, replace and delete messages, each
- * costing its worker a few queries to load the documents again. Their handlers index what the database holds when
- * they run, so only the last action on a document matters: a deletion after an indexing wins, an indexing after a
+ * Every flush of an import batch has FOSElastica's async listener send its own insert, replace and delete messages,
+ * each costing its worker a few queries to load the documents again. Their handler indexes what the database holds
+ * when it runs, so only the last action on a document matters: a deletion after an indexing wins, an indexing after a
  * deletion (the event became indexable again) wins, and an insertion stays one when the document is replaced next.
  */
 final class DocumentsActionCoalescer
@@ -37,13 +36,13 @@ final class DocumentsActionCoalescer
      */
     public static function coalesce(array $messages): array
     {
-        /** @var array<string, array<string, array{string, string|bool, string|int}>> $documents by index, then by document id: its last action, its class (its routing for a deletion) and its id */
+        /** @var array<string, array<array-key, array{string, string|bool}>> $documents by index, then by document id: its last action and, for a deletion, its routing */
         $documents = [];
         /** @var list<object|string> $coalesced an index's name holds the place of its actions */
         $coalesced = [];
 
         foreach ($messages as $message) {
-            if (!$message instanceof DocumentsAction) {
+            if (!self::isDocumentsAction($message)) {
                 $coalesced[] = $message;
 
                 continue;
@@ -55,13 +54,19 @@ final class DocumentsActionCoalescer
                 $coalesced[] = $indexName;
             }
 
-            foreach (self::getActions($message) as [$action, $classOrRouting, $id]) {
-                $previous = $documents[$indexName][(string) $id][0] ?? null;
+            [$action, $routing] = match (true) {
+                $message instanceof AsyncInsertObjects => [self::INSERT, false],
+                $message instanceof AsyncReplaceObjects => [self::REPLACE, false],
+                $message instanceof AsyncDeleteObjects => [self::DELETE, $message->getRouting()],
+            };
+
+            foreach ($message->getIdentifiers() as $id) {
+                $previous = $documents[$indexName][$id][0] ?? null;
                 if (self::REPLACE === $action && self::INSERT === $previous) {
                     continue;
                 }
 
-                $documents[$indexName][(string) $id] = [$action, $classOrRouting, $id];
+                $documents[$indexName][$id] = [$action, $routing];
             }
         }
 
@@ -80,49 +85,34 @@ final class DocumentsActionCoalescer
     }
 
     /**
-     * @return iterable<array{string, string|bool, string|int}>
+     * @phpstan-assert-if-true AsyncInsertObjects|AsyncReplaceObjects|AsyncDeleteObjects $message
      */
-    private static function getActions(DocumentsAction $message): iterable
+    private static function isDocumentsAction(object $message): bool
     {
-        if ($message instanceof DeleteManyDocumentsByIdentifiers) {
-            foreach ($message->getDocumentIds() as $id) {
-                yield [self::DELETE, $message->getRouting(), $id];
-            }
-
-            return;
-        }
-
-        if (!$message instanceof InsertManyDocuments && !$message instanceof ReplaceManyDocuments) {
-            throw new LogicException(\sprintf('Unable to coalesce a "%s" message', $message::class));
-        }
-
-        $action = $message instanceof InsertManyDocuments ? self::INSERT : self::REPLACE;
-        foreach ($message->getEntityIds() as $id) {
-            yield [$action, $message->getEntityClass(), $id];
-        }
+        return $message instanceof AsyncInsertObjects || $message instanceof AsyncReplaceObjects || $message instanceof AsyncDeleteObjects;
     }
 
     /**
-     * @param array<string, array{string, string|bool, string|int}> $documents
+     * @param array<array-key, array{string, string|bool}> $documents
      *
-     * @return list<DocumentsAction>
+     * @return list<AsyncInsertObjects|AsyncReplaceObjects|AsyncDeleteObjects>
      */
     private static function buildMessages(string $indexName, array $documents): array
     {
-        /** @var array<string, array{string, string|bool, list<string|int>}> $groups by action and class (or routing) */
+        /** @var array<string, array{string, string|bool, list<string>}> $groups by action and routing */
         $groups = [];
-        foreach ($documents as [$action, $classOrRouting, $id]) {
-            $key = $action . ' ' . json_encode($classOrRouting);
-            $groups[$key] ??= [$action, $classOrRouting, []];
-            $groups[$key][2][] = $id;
+        foreach ($documents as $id => [$action, $routing]) {
+            $key = $action . ' ' . json_encode($routing);
+            $groups[$key] ??= [$action, $routing, []];
+            $groups[$key][2][] = (string) $id;
         }
 
         $messages = [];
-        foreach ($groups as [$action, $classOrRouting, $ids]) {
+        foreach ($groups as [$action, $routing, $ids]) {
             $messages[] = match ($action) {
-                self::INSERT => new InsertManyDocuments($indexName, (string) $classOrRouting, $ids),
-                self::REPLACE => new ReplaceManyDocuments($indexName, (string) $classOrRouting, $ids),
-                self::DELETE => new DeleteManyDocumentsByIdentifiers($indexName, $ids, $classOrRouting),
+                self::INSERT => new AsyncInsertObjects($indexName, $ids),
+                self::REPLACE => new AsyncReplaceObjects($indexName, $ids),
+                self::DELETE => new AsyncDeleteObjects($indexName, $ids, $routing),
                 default => throw new LogicException('This code should not be reached!'),
             };
         }
