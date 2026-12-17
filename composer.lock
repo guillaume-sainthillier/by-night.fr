@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "64d4733cd610ebebaf0c3a63700386a9",
+    "content-hash": "8a64eb33cda212b9a0706fe158013faf",
     "packages": [
         {
             "name": "api-platform/core",
@@ -2335,16 +2335,16 @@
         },
         {
             "name": "friendsofsymfony/elastica-bundle",
-            "version": "v7.2.0",
+            "version": "dev-master",
             "source": {
                 "type": "git",
                 "url": "https://github.com/FriendsOfSymfony/FOSElasticaBundle.git",
-                "reference": "16ae7e8c0abf6b78e68feb7f9c612a91f8ce0f0d"
+                "reference": "89d2c45d668fc22a76b0c607941c3aec913d66e6"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/FriendsOfSymfony/FOSElasticaBundle/zipball/16ae7e8c0abf6b78e68feb7f9c612a91f8ce0f0d",
-                "reference": "16ae7e8c0abf6b78e68feb7f9c612a91f8ce0f0d",
+                "url": "https://api.github.com/repos/FriendsOfSymfony/FOSElasticaBundle/zipball/89d2c45d668fc22a76b0c607941c3aec913d66e6",
+                "reference": "89d2c45d668fc22a76b0c607941c3aec913d66e6",
                 "shasum": ""
             },
             "require": {
@@ -2391,6 +2391,7 @@
                 "enqueue/elastica-bundle": "For populating Elasticsearch indexes asynchronously and using significanly less resources. Uses Enqueue.",
                 "symfony/messenger": "For populating Elasticsearch indexes asynchronously and using significanly less resources."
             },
+            "default-branch": true,
             "type": "symfony-bundle",
             "extra": {
                 "branch-alias": {
@@ -2435,10 +2436,10 @@
             ],
             "support": {
                 "issues": "https://github.com/FriendsOfSymfony/FOSElasticaBundle/issues",
-                "source": "https://github.com/FriendsOfSymfony/FOSElasticaBundle/tree/v7.2.0"
+                "source": "https://github.com/FriendsOfSymfony/FOSElasticaBundle/tree/master"
             },
-            "time": "2026-06-01T21:22:44+00:00",
-            "published-time": "2026-06-01T21:24:38+00:00"
+            "time": "2026-12-16T20:05:34+00:00",
+            "published-time": "2026-12-16T20:05:39+00:00"
         },
         {
             "name": "gedmo/doctrine-extensions",
@@ -21405,7 +21406,9 @@
     ],
     "aliases": [],
     "minimum-stability": "stable",
-    "stability-flags": {},
+    "stability-flags": {
+        "friendsofsymfony/elastica-bundle": 20
+    },
     "prefer-stable": false,
     "prefer-lowest": false,
     "platform": {
