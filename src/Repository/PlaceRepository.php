@@ -56,7 +56,7 @@ final class PlaceRepository extends ServiceEntityRepository implements DtoFindab
     }
 
     /**
-     * The venues of the search index (fos_elastica.yaml, place, paged by PlacePagerProvider), with their cities: each
+     * The venues of the search index (fos_elastica.yaml, place, paged by blocks of ids), with their cities: each
      * document holds its city's location. Those without a page (no city nor country, see Place::isSearchable()) are
      * left out.
      */
@@ -67,18 +67,6 @@ final class PlaceRepository extends ServiceEntityRepository implements DtoFindab
             ->addSelect('search_city')
             ->leftJoin($alias . '.city', 'search_city')
             ->where(\sprintf('%1$s.city IS NOT NULL OR %1$s.country IS NOT NULL', $alias));
-    }
-
-    /**
-     * The highest id a venue has, which a populate of the place index counts its pages down from (IdRangePager).
-     */
-    public function findMaxId(): int
-    {
-        return (int) $this
-            ->createQueryBuilder('p')
-            ->select('MAX(p.id)')
-            ->getQuery()
-            ->getSingleScalarResult();
     }
 
     /**

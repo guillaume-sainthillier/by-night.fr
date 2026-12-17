@@ -107,9 +107,10 @@ fos_elastica:
                     insert: true
                     update: true
                     delete: true
-                # Pages by blocks of ids, newest first (App\Elasticsearch\Pager\IdRangePager)
+                # Pages by blocks of ids: an OFFSET page cost ~17 s of SQL on the 2.15M events
                 provider:
-                    service: App\Elasticsearch\Pager\EventPagerProvider
+                    query_builder_method: createIsActiveQueryBuilder
+                    pagination_mode: id_range
             serializer:
                 groups:
                     - 'elasticsearch:event:details'
@@ -445,9 +446,10 @@ fos_elastica:
                 driver: orm
                 model: App\Entity\Place
                 repository: App\SearchRepository\PlaceElasticaRepository
-                # Pages by blocks of ids, newest first (App\Elasticsearch\Pager\PlacePagerProvider)
+                # Pages by blocks of ids, as the event index
                 provider:
-                    service: App\Elasticsearch\Pager\PlacePagerProvider
+                    query_builder_method: createSearchIndexQueryBuilder
+                    pagination_mode: id_range
                 elastica_to_model_transformer:
                     # A venue deleted by SQL may still be in the index for a moment: left out of the hits, not an error
                     ignore_missing: true

@@ -13,7 +13,6 @@ namespace App\EventListener;
 use App\Elasticsearch\ElasticaMode;
 use App\Elasticsearch\Handler\RefreshElasticaIndexHandler;
 use App\Elasticsearch\Message\RefreshElasticaIndex;
-use App\Elasticsearch\Pager\IdRangeCeilings;
 use FOS\ElasticaBundle\Event\AbstractIndexPopulateEvent;
 use FOS\ElasticaBundle\Event\PostIndexPopulateEvent;
 use FOS\ElasticaBundle\Event\PreIndexPopulateEvent;
@@ -27,7 +26,6 @@ final readonly class PopulateListener
         private IndexManager $indexManager,
         private ElasticaMode $elasticaMode,
         private MessageBusInterface $messageBus,
-        private IdRangeCeilings $idRangeCeilings,
         private RefreshElasticaIndexHandler $refreshElasticaIndexHandler,
     ) {
     }
@@ -37,10 +35,6 @@ final readonly class PopulateListener
     {
         $index = $this->indexManager->getIndex($event->getIndex());
         $index->getSettings()->setRefreshInterval('-1');
-
-        // Each populate counts its pages down from the highest id at its start (see IdRangePager):
-        // the pager provider, called right after this event, reads it again for the workers
-        $this->idRangeCeilings->forget($event->getIndex());
 
         if (!$this->isAsync($event)) {
             $this->elasticaMode->setSynchronous(true);

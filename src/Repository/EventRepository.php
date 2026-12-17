@@ -465,7 +465,7 @@ final class EventRepository extends ServiceEntityRepository implements DtoFindab
     }
 
     /**
-     * The events of the search index, paged by id by App\Elasticsearch\Pager\EventPagerProvider.
+     * The events of the search index (fos_elastica.yaml, event, paged by blocks of ids).
      */
     public function createIsActiveQueryBuilder(): QueryBuilder
     {
