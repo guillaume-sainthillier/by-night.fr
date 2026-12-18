@@ -14,6 +14,7 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\Pagination\Pagination;
 use ApiPlatform\State\ProviderInterface;
 use App\Api\ApiResource\SearchResult;
+use App\Api\Factory\SearchResultFactory;
 use App\Api\Pagination\ArrayPaginator;
 use App\App\LazyLocationFactory;
 use App\Entity\City;
@@ -29,13 +30,9 @@ use App\SearchRepository\PlaceElasticaRepository;
 use App\SearchRepository\ResultWindow;
 use App\SearchRepository\TagElasticaRepository;
 use App\SearchRepository\UserElasticaRepository;
-use App\Utils\NextSessionLabel;
 use FOS\ElasticaBundle\HybridResult;
 use FOS\ElasticaBundle\Manager\RepositoryManagerInterface;
-use MessageFormatter;
 use Pagerfanta\PagerfantaInterface;
-use RuntimeException;
-use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 /**
  * @implements ProviderInterface<SearchResult>
@@ -45,7 +42,7 @@ final readonly class SearchProvider implements ProviderInterface
     public function __construct(
         private RepositoryManagerInterface $repositoryManager,
         private LazyLocationFactory $lazyLocationFactory,
-        private UrlGeneratorInterface $urlGenerator,
+        private SearchResultFactory $searchResultFactory,
         private Pagination $pagination,
         private EventRepository $eventRepository,
         private PlaceRepository $placeRepository,
@@ -72,8 +69,7 @@ final readonly class SearchProvider implements ProviderInterface
         }
 
         // A slug the page sends back, which may name a city renamed or merged since: no city then
-        $citySlug = $context['filters']['city'] ?? null;
-        $near = \is_string($citySlug) && '' !== $citySlug ? $this->lazyLocationFactory->createWithCity($citySlug)?->getCity() : null;
+        $near = $this->lazyLocationFactory->createWithCitySlug($context['filters']['city'] ?? null)?->getCity();
 
         // Get paginated hybrid results from each repository
         $eventsPaginator = $this->getEventsPaginator($query, $near, $page, $itemsPerType);
@@ -194,35 +190,7 @@ final readonly class SearchProvider implements ProviderInterface
         // Asked on each keystroke, uncached: their sessions (NextSessionLabel), venues and cities in a query each
         $this->eventRepository->loadAllEager(array_map(static fn (HybridResult $hit): Event => $hit->getTransformed(), $hits), ['view' => 'events:search:suggestions']);
 
-        $results = [];
-        foreach ($hits as $result) {
-            $event = $result->getTransformed();
-            $highlights = $result->getResult()->getHighlights();
-
-            $results[] = new SearchResult(
-                id: 'event-' . $event->getId(),
-                type: 'events',
-                category: 'Événements',
-                label: $event->getName(),
-                shortDescription: $event->getPlace()?->getName() ?? '',
-                description: NextSessionLabel::of($event),
-                url: $this->urlGenerator->generate('app_event_details', [
-                    'slug' => $event->getSlug(),
-                    'id' => $event->getId(),
-                    'location' => $event->getLocationSlug(),
-                ]),
-                highlightResult: [
-                    'label' => [
-                        'value' => $highlights['name'][0] ?? $event->getName(),
-                    ],
-                    'shortDescription' => [
-                        'value' => $highlights['place.name'][0] ?? ($event->getPlace()?->getName() ?? ''),
-                    ],
-                ],
-            );
-        }
-
-        return $results;
+        return array_map(fn (HybridResult $hit): SearchResult => $this->searchResultFactory->event($hit->getTransformed(), 'Événements', $hit->getResult()->getHighlights()), $hits);
     }
 
     /**
@@ -233,38 +201,14 @@ final readonly class SearchProvider implements ProviderInterface
     private function transformCityResults(PagerfantaInterface $paginator): array
     {
         $results = [];
-        foreach ($paginator as $result) {
-            /** @var City $city */
-            $city = $result->getTransformed();
-            $highlights = $result->getResult()->getHighlights();
-
-            $results[] = new SearchResult(
-                id: 'city-' . $city->getId(),
-                type: 'cities',
-                category: 'Villes',
-                label: $city->getName(),
-                shortDescription: $city->getCountry()?->getName() ?? '',
-                description: null !== $city->getPopulation()
-                    ? $this->formatCount('{count, plural, one {# habitant} other {# habitants}}', $city->getPopulation())
-                    : null,
-                url: $this->urlGenerator->generate('app_location_index', ['location' => $city->getSlug()]),
-                highlightResult: [
-                    'label' => [
-                        'value' => $highlights['name'][0] ?? $city->getName(),
-                    ],
-                    'shortDescription' => [
-                        'value' => $highlights['country.name'][0] ?? ($city->getCountry()?->getName() ?? ''),
-                    ],
-                ],
-            );
+        foreach ($paginator as $hit) {
+            $results[] = $this->searchResultFactory->city($hit->getTransformed(), $hit->getResult()->getHighlights());
         }
 
         return $results;
     }
 
     /**
-     * The venues, those without events to come too: their page says so.
-     *
      * @param PagerfantaInterface<HybridResult<Place>> $paginator
      *
      * @return list<SearchResult>
@@ -276,35 +220,7 @@ final readonly class SearchProvider implements ProviderInterface
         // Asked on each keystroke, uncached: their cities and countries (the link) in a query each
         $this->placeRepository->loadAllEager(array_map(static fn (HybridResult $hit): Place => $hit->getTransformed(), $hits), ['view' => 'places:search:list']);
 
-        $results = [];
-        foreach ($hits as $result) {
-            $place = $result->getTransformed();
-            $highlights = $result->getResult()->getHighlights();
-            $town = $place->getCityName() ?? $place->getCity()?->getName() ?? $place->getCountry()?->getName() ?? '';
-
-            $results[] = new SearchResult(
-                id: 'place-' . $place->getId(),
-                type: 'places',
-                category: 'Lieux',
-                label: (string) $place->getName(),
-                shortDescription: $town,
-                description: $this->formatCount('{count, plural, =0 {Aucune sortie à venir} one {# sortie à venir} other {# sorties à venir}}', $place->getUpcomingEvents()),
-                url: $this->urlGenerator->generate('app_agenda_by_place', [
-                    'location' => $place->getLocationSlug(),
-                    'placeSlug' => $place->getSlug(),
-                ]),
-                highlightResult: [
-                    'label' => [
-                        'value' => $highlights['name'][0] ?? $place->getName(),
-                    ],
-                    'shortDescription' => [
-                        'value' => $highlights['cityName'][0] ?? $town,
-                    ],
-                ],
-            );
-        }
-
-        return $results;
+        return array_map(fn (HybridResult $hit): SearchResult => $this->searchResultFactory->place($hit->getTransformed(), $hit->getResult()->getHighlights()), $hits);
     }
 
     /**
@@ -315,29 +231,8 @@ final readonly class SearchProvider implements ProviderInterface
     private function transformUserResults(PagerfantaInterface $paginator): array
     {
         $results = [];
-        foreach ($paginator as $result) {
-            /** @var User $user */
-            $user = $result->getTransformed();
-            $highlights = $result->getResult()->getHighlights();
-
-            // Only what the member's public profile shows: never their first or last name
-            $memberSince = $user->getCreatedAt()?->format('Y');
-            $shortDescription = null !== $memberSince ? 'Membre depuis ' . $memberSince : '';
-
-            $results[] = new SearchResult(
-                id: 'user-' . $user->getId(),
-                type: 'users',
-                category: 'Membres',
-                label: $user->getUsername(),
-                shortDescription: $shortDescription,
-                description: $this->formatCount('{count, plural, one {# événement} other {# événements}}', $user->getUserEvents()->count()),
-                url: $this->urlGenerator->generate('app_user_index', ['slug' => $user->getSlug(), 'id' => $user->getId()]),
-                highlightResult: [
-                    'label' => [
-                        'value' => $highlights['username'][0] ?? $user->getUsername(),
-                    ],
-                ],
-            );
+        foreach ($paginator as $hit) {
+            $results[] = $this->searchResultFactory->user($hit->getTransformed(), $hit->getResult()->getHighlights());
         }
 
         return $results;
@@ -351,40 +246,10 @@ final readonly class SearchProvider implements ProviderInterface
     private function transformTagResults(PagerfantaInterface $paginator): array
     {
         $results = [];
-        foreach ($paginator as $result) {
-            /** @var Tag $tag */
-            $tag = $result->getTransformed();
-            $highlights = $result->getResult()->getHighlights();
-
-            $results[] = new SearchResult(
-                id: 'tag-' . $tag->getId(),
-                type: 'tags',
-                category: 'Catégories',
-                label: $tag->getName(),
-                shortDescription: '',
-                description: null,
-                url: $this->urlGenerator->generate('app_agenda_by_tag', [
-                    'location' => 'france',
-                    'tagSlug' => $tag->getSlug(),
-                    'tagId' => $tag->getId(),
-                ]),
-                highlightResult: [
-                    'label' => [
-                        'value' => $highlights['name'][0] ?? $tag->getName(),
-                    ],
-                ],
-            );
+        foreach ($paginator as $hit) {
+            $results[] = $this->searchResultFactory->tag($hit->getTransformed(), 'france', highlights: $hit->getResult()->getHighlights());
         }
 
         return $results;
-    }
-
-    /**
-     * Agrees the noun with the count and groups thousands the French way ("1 habitant", "12 345 habitants").
-     */
-    private function formatCount(string $pattern, int $count): string
-    {
-        return MessageFormatter::formatMessage('fr', $pattern, ['count' => $count])
-            ?: throw new RuntimeException(intl_get_error_message());
     }
 }

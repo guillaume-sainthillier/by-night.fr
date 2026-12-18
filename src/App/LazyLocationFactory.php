@@ -75,6 +75,14 @@ final readonly class LazyLocationFactory
     }
 
     /**
+     * The city named by the slug a page sends back (?city= of the search), null when it is empty or names no city.
+     */
+    public function createWithCitySlug(mixed $slug): ?Location
+    {
+        return \is_string($slug) && '' !== $slug ? $this->createWithCity($slug) : null;
+    }
+
+    /**
      * Create a Location with a lazy-loaded Country.
      * The Country entity will only be loaded from the database when accessed.
      */

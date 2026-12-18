@@ -13,16 +13,14 @@ namespace App\Api\Provider;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\Api\ApiResource\SearchResult;
+use App\Api\Factory\SearchResultFactory;
 use App\App\LazyLocationFactory;
 use App\App\Location;
 use App\Entity\City;
 use App\Entity\Event;
-use App\Entity\Tag;
 use App\Repository\CityRepository;
 use App\Repository\EventRepository;
-use App\Utils\NextSessionLabel;
 use Doctrine\ORM\QueryBuilder;
-use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 /**
  * What the global search shows before a word is typed, around the city of the visitor when the page knows one: the
@@ -46,7 +44,7 @@ final readonly class SearchSuggestionsProvider implements ProviderInterface
         private LazyLocationFactory $lazyLocationFactory,
         private EventRepository $eventRepository,
         private CityRepository $cityRepository,
-        private UrlGeneratorInterface $urlGenerator,
+        private SearchResultFactory $searchResultFactory,
     ) {
     }
 
@@ -56,8 +54,7 @@ final readonly class SearchSuggestionsProvider implements ProviderInterface
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): array
     {
         // A slug the page sends back, which may name a city renamed or merged since: no city then
-        $citySlug = $context['filters']['city'] ?? null;
-        $location = \is_string($citySlug) && '' !== $citySlug ? $this->lazyLocationFactory->createWithCity($citySlug) : null;
+        $location = $this->lazyLocationFactory->createWithCitySlug($context['filters']['city'] ?? null);
 
         if (null === $location) {
             return [
@@ -77,24 +74,7 @@ final readonly class SearchSuggestionsProvider implements ProviderInterface
      */
     private function categoryResults(City $city): array
     {
-        return array_map(fn (array $row): SearchResult => $this->categoryResult($row[0], $city, (int) $row['events']), $this->eventRepository->findUpcomingCategoriesOfCity($city, self::CHIPS));
-    }
-
-    private function categoryResult(Tag $tag, City $city, int $events): SearchResult
-    {
-        return new SearchResult(
-            id: 'tag-' . $tag->getId(),
-            type: 'tags',
-            category: 'Catégories',
-            label: $tag->getName(),
-            shortDescription: (string) $events,
-            description: null,
-            url: $this->urlGenerator->generate('app_agenda_by_tag', [
-                'location' => $city->getSlug(),
-                'tagSlug' => $tag->getSlug(),
-                'tagId' => $tag->getId(),
-            ]),
-        );
+        return array_map(fn (array $row): SearchResult => $this->searchResultFactory->tag($row[0], (string) $city->getSlug(), (string) (int) $row['events']), $this->eventRepository->findUpcomingCategoriesOfCity($city, self::CHIPS));
     }
 
     /**
@@ -102,15 +82,7 @@ final readonly class SearchSuggestionsProvider implements ProviderInterface
      */
     private function cityResults(): array
     {
-        return array_map(fn (City $city): SearchResult => new SearchResult(
-            id: 'city-' . $city->getId(),
-            type: 'cities',
-            category: 'Villes',
-            label: $city->getName(),
-            shortDescription: '',
-            description: null,
-            url: $this->urlGenerator->generate('app_location_index', ['location' => $city->getSlug()]),
-        ), $this->cityRepository->findBiggestOfCountry(self::DEFAULT_COUNTRY, self::CHIPS));
+        return array_map($this->searchResultFactory->cityChip(...), $this->cityRepository->findBiggestOfCountry(self::DEFAULT_COUNTRY, self::CHIPS));
     }
 
     /**
@@ -127,19 +99,7 @@ final readonly class SearchSuggestionsProvider implements ProviderInterface
             $events = $this->findEvents($this->eventRepository->findUpcomingEvents($location));
         }
 
-        return array_map(fn (Event $event): SearchResult => new SearchResult(
-            id: 'event-' . $event->getId(),
-            type: 'events',
-            category: $group,
-            label: (string) $event->getName(),
-            shortDescription: $event->getPlace()?->getName() ?? '',
-            description: NextSessionLabel::of($event),
-            url: $this->urlGenerator->generate('app_event_details', [
-                'slug' => $event->getSlug(),
-                'id' => $event->getId(),
-                'location' => $event->getLocationSlug(),
-            ]),
-        ), $events);
+        return array_map(fn (Event $event): SearchResult => $this->searchResultFactory->event($event, $group), $events);
     }
 
     /**

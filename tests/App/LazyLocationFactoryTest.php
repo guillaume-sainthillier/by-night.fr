@@ -61,6 +61,16 @@ final class LazyLocationFactoryTest extends AppKernelTestCase
         self::assertNull($this->getFactory()->createWithCity('ville-inconnue'), 'An unknown slug leaves the visitor without a location');
     }
 
+    public function testTheCitySlugAPageSendsBackIsResolvedWhenItNamesOne(): void
+    {
+        CityFactory::toulouse()->create();
+
+        self::assertSame('Toulouse', $this->getFactory()->createWithCitySlug('toulouse')?->getCity()?->getName());
+        self::assertNull($this->getFactory()->createWithCitySlug(''));
+        self::assertNull($this->getFactory()->createWithCitySlug(['toulouse']), 'A query string can send an array');
+        self::assertNull($this->getFactory()->createWithCitySlug(null));
+    }
+
     private function getFactory(): LazyLocationFactory
     {
         return self::getContainer()->get(LazyLocationFactory::class);

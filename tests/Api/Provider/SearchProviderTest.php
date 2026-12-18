@@ -13,6 +13,7 @@ namespace App\Tests\Api\Provider;
 use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\State\Pagination\Pagination;
 use App\Api\ApiResource\SearchResult;
+use App\Api\Factory\SearchResultFactory;
 use App\Api\Pagination\ArrayPaginator;
 use App\Api\Provider\SearchProvider;
 use App\App\LazyLocationFactory;
@@ -44,7 +45,6 @@ use FOS\ElasticaBundle\Manager\RepositoryManagerInterface;
 use FOS\ElasticaBundle\Paginator\PaginatorAdapterInterface;
 use FOS\ElasticaBundle\Paginator\PartialResultsInterface;
 use FOS\ElasticaBundle\Repository;
-use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 /**
  * GET /api/search lists, on each page, the next few hits of each type: events, cities,
@@ -216,7 +216,7 @@ final class SearchProviderTest extends AppKernelTestCase
         $repositoryManager = $this->createStub(RepositoryManagerInterface::class);
         $repositoryManager->method('getRepository')->willReturnCallback(static fn (string $indexName): Repository => $repositories[$indexName]);
 
-        return new SearchProvider($repositoryManager, self::getContainer()->get(LazyLocationFactory::class), self::getContainer()->get(UrlGeneratorInterface::class), new Pagination(), self::getContainer()->get(EventRepository::class), self::getContainer()->get(PlaceRepository::class));
+        return new SearchProvider($repositoryManager, self::getContainer()->get(LazyLocationFactory::class), self::getContainer()->get(SearchResultFactory::class), new Pagination(), self::getContainer()->get(EventRepository::class), self::getContainer()->get(PlaceRepository::class));
     }
 
     /**

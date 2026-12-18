@@ -49,8 +49,7 @@ final class SearchController extends AbstractController
 
         // The city of the page the search came from (the header): its events and those around come first. A slug,
         // which may name a city renamed or merged since: no city then
-        $citySlug = $request->query->getString('city');
-        $near = '' !== $citySlug ? $lazyLocationFactory->createWithCity($citySlug)?->getCity() : null;
+        $near = $lazyLocationFactory->createWithCitySlug($request->query->getString('city'))?->getCity();
 
         $lists = [];
         foreach (SearchType::cases() as $list) {
