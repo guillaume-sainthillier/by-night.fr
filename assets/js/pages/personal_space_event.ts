@@ -9,24 +9,11 @@ import initEventDateMode from '@/js/listeners/event-date-mode'
 import initEventScheduler from '@/js/listeners/event-scheduler'
 import initTimesheetHoursSync from '@/js/listeners/timesheet-hours-sync'
 import initTimesheetRows from '@/js/listeners/timesheet-rows'
-import { create as createDatepicker } from '@/js/services/ui/DatepickerService'
+import { createForDateRange } from '@/js/services/ui/DatepickerService'
 import { create as createTags } from '@/js/services/ui/TagsService'
 import { create as createTimepicker } from '@/js/services/ui/TimepickerService'
 import * as tomSelectFr from '@/js/services/ui/tomSelectFr'
 import { create as createWysiwyg } from '@/js/services/ui/WysiwygService'
-
-/** The dates of the event, or of one of its rows (a DateRangeType) */
-function initDatepicker(dateRange: FormView<EventForm['dateRange']>) {
-    const element = dateRange.field('range').element
-    if (!element) return
-
-    createDatepicker({
-        element,
-        fromInput: dateRange.field('from').element,
-        toInput: dateRange.field('to').element,
-        singleDate: element.dataset.singleDate === 'true',
-    })
-}
 
 // The hours of the event and of each date (TimeType fields)
 function initTimepicker(element: HTMLInputElement | null) {
@@ -79,7 +66,8 @@ export default definePage<{ form: string }>(({ app, container, form: id }) => {
     const form = formView<EventForm>(id)
     const timesheets = form.get('timesheets')
 
-    initDatepicker(form.get('dateRange'))
+    // The dates of the event, and of each of its rows
+    createForDateRange(form.get('dateRange'))
     initTimepicker(form.field('startTime').element)
     initTimepicker(form.field('endTime').element)
     initThemes(form.field('themes').element)
@@ -95,7 +83,7 @@ export default definePage<{ form: string }>(({ app, container, form: id }) => {
     initTimesheetHoursSync(form, app)
     initTimesheetRows(form, container, app)
     const stopRows = app.get('collectionManager').each(timesheets, ({ form: item }) => {
-        initDatepicker(item.get('dateRange'))
+        createForDateRange(item.get('dateRange'))
         initTimepicker(item.field('startTime').element)
         initTimepicker(item.field('endTime').element)
     })

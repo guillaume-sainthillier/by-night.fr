@@ -1,7 +1,7 @@
 import { definePage } from '@silarhi/app-js'
 import { formView } from '@silarhi/app-js/form'
 import type { AudienceQueryForm } from '@/js/forms/AudienceQueryForm'
-import { create as createDatepicker } from '@/js/services/ui/DatepickerService'
+import { createForDateRange } from '@/js/services/ui/DatepickerService'
 import { formatDay } from '@/js/utils/days'
 
 /**
@@ -15,15 +15,7 @@ export default definePage(({ container }) => {
     }
 
     const form = formView<AudienceQueryForm>(element)
-    const range = form.field('dateRange.range').element
-    if (!range) {
-        return undefined
-    }
-
-    createDatepicker({
-        element: range,
-        fromInput: form.field('dateRange.from').element,
-        toInput: form.field('dateRange.to').element,
+    createForDateRange(form.get('dateRange'), {
         // A period looking back: no day after today
         maxDate: formatDay(new Date()),
         onApply: () => {

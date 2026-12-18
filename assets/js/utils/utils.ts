@@ -5,6 +5,12 @@ declare global {
     }
 }
 
+/**
+ * The element a widget is created on: the one given, or the first matching a selector.
+ */
+export const resolveElement = <T extends Element>(element: string | T): T | null =>
+    typeof element === 'string' ? document.querySelector<T>(element) : element
+
 export const isTouchDevice = () => {
     return 'ontouchstart' in window || navigator.maxTouchPoints > 0
 }

@@ -5,6 +5,7 @@ import { getFailureMessage } from '@/js/utils/http'
 
 import '@/scss/lazy-components/_selects.scss'
 import '@/scss/lazy-components/_tags.scss'
+import { resolveElement } from '@/js/utils/utils'
 
 type TomSelectSettings = ConstructorParameters<typeof TomSelect>[1]
 
@@ -29,15 +30,6 @@ export interface Tags {
     removeItem: (value: string) => void
     clear: () => void
     destroy: () => void
-}
-
-function resolveElement(
-    element: string | HTMLInputElement | HTMLSelectElement
-): HTMLInputElement | HTMLSelectElement | null {
-    if (typeof element === 'string') {
-        return document.querySelector<HTMLInputElement | HTMLSelectElement>(element)
-    }
-    return element
 }
 
 export function create({

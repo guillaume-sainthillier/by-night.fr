@@ -1,11 +1,11 @@
 import { Modal } from '@tabler/core'
-import { getFailureMessage, getHtml } from '@/js/utils/http'
+import { failureMessage, getHtml } from '@/js/utils/http'
 
 /**
  * The message the shared dialog shows when its content cannot be loaded, or its form sent: why the request failed.
  */
 export function loadErrorMessage(error: unknown): string {
-    return `Le contenu n'a pas pu être chargé. ${getFailureMessage(error)}`
+    return failureMessage("Le contenu n'a pas pu être chargé.", error)
 }
 
 /**

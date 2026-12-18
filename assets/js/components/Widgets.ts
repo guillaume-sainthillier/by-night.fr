@@ -1,4 +1,5 @@
-import { getFailureMessage, getHtml } from '@/js/utils/http'
+import { hideSpinner, showSpinner } from '@/js/utils/buttons'
+import { failureMessage, getHtml } from '@/js/utils/http'
 
 export default class Widgets {
     init(container: ParentNode = document) {
@@ -36,10 +37,7 @@ export default class Widgets {
                 }
 
                 moreButton.classList.add('disabled')
-                moreButton.insertAdjacentHTML(
-                    'afterbegin',
-                    '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> '
-                )
+                showSpinner(moreButton, { spaced: true })
                 const items = containerBody?.querySelectorAll('.scroll-item')
                 const scrollAreaLastItem = items?.[items.length - 1]
                 let content: string
@@ -47,11 +45,11 @@ export default class Widgets {
                     content = await getHtml(moreContentLink.dataset.href ?? '')
                 } catch (error) {
                     // The button is offered again
-                    moreButton.querySelector('.spinner-border')?.remove()
+                    hideSpinner(moreButton)
                     moreButton.classList.remove('disabled')
                     window.App.get('toastManager').createToast(
                         'error',
-                        `La suite n'a pas pu être chargée. ${getFailureMessage(error)}`
+                        failureMessage("La suite n'a pas pu être chargée.", error)
                     )
                     return
                 }

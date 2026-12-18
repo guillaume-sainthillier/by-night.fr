@@ -1,6 +1,13 @@
 import { HttpError } from '@silarhi/app-js/http'
 import { afterEach, describe, expect, test, vi } from 'vitest'
-import { getFailureMessage, isAbortError, isLoginNeeded, LOGIN_NEEDED_EVENT, sendJson } from '@/js/utils/http'
+import {
+    failureMessage,
+    getFailureMessage,
+    isAbortError,
+    isLoginNeeded,
+    LOGIN_NEEDED_EVENT,
+    sendJson,
+} from '@/js/utils/http'
 
 // What the request fails with
 const { api } = vi.hoisted(() => ({ api: { failure: new Error('none') as Error } }))
@@ -32,6 +39,14 @@ describe('getFailureMessage', () => {
         ['an answer that is not JSON', new SyntaxError('Unexpected token <'), 'Une erreur est survenue'],
     ])('tells why a request failed: %s', (_label, error, message) => {
         expect(getFailureMessage(error)).toContain(message)
+    })
+})
+
+describe('failureMessage', () => {
+    test('says what failed, then why', () => {
+        expect(failureMessage("La suite n'a pas pu être chargée.", new TypeError('Failed to fetch'))).toBe(
+            "La suite n'a pas pu être chargée. La connexion au serveur a échoué : vérifiez votre réseau, puis réessayez."
+        )
     })
 })
 

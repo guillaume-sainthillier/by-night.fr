@@ -1,6 +1,6 @@
 import { type App, definePage } from '@silarhi/app-js'
 import { apiEventUpdate, type EventEventStateInputJsonMergePatch } from '@/js/api/generated'
-import { getFailureMessage } from '@/js/utils/http'
+import { failureMessage } from '@/js/utils/http'
 
 /**
  * Switches of the list of events: each patches the event when it changes (PATCH /api/events/{id}), and is disabled
@@ -20,7 +20,7 @@ function bindSwitches(
                 checkbox.checked = !checkbox.checked
                 app.get('toastManager').createToast(
                     'error',
-                    `La modification n'a pas pu être enregistrée. ${getFailureMessage(error)}`
+                    failureMessage("La modification n'a pas pu être enregistrée.", error)
                 )
             } finally {
                 checkbox.disabled = false

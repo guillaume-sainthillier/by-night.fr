@@ -2,7 +2,7 @@ import { defineListener } from '@silarhi/app-js'
 import { apiEventUpdate } from '@/js/api/generated'
 import { path } from '@/js/router'
 import { confirmPublication } from '@/js/utils/duplicates'
-import { getFailureMessage } from '@/js/utils/http'
+import { failureMessage } from '@/js/utils/http'
 
 /**
  * Puts the event online (PATCH /api/events/{id}), returning whether it worked.
@@ -43,7 +43,7 @@ export default defineListener<HTMLButtonElement>({
                 button.disabled = false
                 app.get('toastManager').createToast(
                     'error',
-                    `L'événement n'a pas pu être publié. ${getFailureMessage(error)}`
+                    failureMessage("L'événement n'a pas pu être publié.", error)
                 )
                 return
             }

@@ -6,7 +6,7 @@ import { LucideLoader2Icon } from '@/js/icons'
 import { path } from '@/js/router'
 import type ToastManager from '@/js/services/modals/ToastManager'
 import { loadingButtons, resetButtons } from '@/js/utils/buttons'
-import { getFailureMessage, getHtml, postForm, violationsOf } from '@/js/utils/http'
+import { failureMessage, getHtml, postForm, violationsOf } from '@/js/utils/http'
 import { plural } from '@/js/utils/plural'
 
 /**
@@ -125,7 +125,7 @@ export default class CommentApp {
                     btn.innerHTML = originalText
                     btn.disabled = false
                 }
-                this.showToast('error', `La suite n'a pas pu être chargée. ${getFailureMessage(error)}`)
+                this.showToast('error', failureMessage("La suite n'a pas pu être chargée.", error))
                 return
             }
 
@@ -171,7 +171,7 @@ export default class CommentApp {
                 html = await getHtml(path('app_comment_reponse_new', { id: thread?.dataset.commentId ?? '' }))
             } catch (error) {
                 link.innerHTML = originalHtml
-                this.showToast('error', `Le formulaire de réponse n'a pas pu être chargé. ${getFailureMessage(error)}`)
+                this.showToast('error', failureMessage("Le formulaire de réponse n'a pas pu être chargé.", error))
                 return
             }
             postAnswerContainer.innerHTML = html
@@ -236,7 +236,7 @@ export default class CommentApp {
                     clearViolations = showViolations(formView(form), violations)
                     this.showToast('error', "Erreur lors de l'envoi de la réponse")
                 } else {
-                    this.showToast('error', `La réponse n'a pas pu être envoyée. ${getFailureMessage(error)}`)
+                    this.showToast('error', failureMessage("La réponse n'a pas pu être envoyée.", error))
                 }
                 return
             } finally {
@@ -303,7 +303,7 @@ export default class CommentApp {
                         clearViolations = showViolations(formView(form), violations)
                         this.showToast('error', "Erreur lors de l'envoi du commentaire")
                     } else {
-                        this.showToast('error', `Le commentaire n'a pas pu être envoyé. ${getFailureMessage(error)}`)
+                        this.showToast('error', failureMessage("Le commentaire n'a pas pu être envoyé.", error))
                     }
                     return
                 } finally {

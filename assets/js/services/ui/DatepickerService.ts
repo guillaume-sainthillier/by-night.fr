@@ -1,3 +1,4 @@
+import type { FormField, FormView } from '@silarhi/app-js/form'
 import { Calendar, months } from 'vanilla-calendar-pro'
 // Only the modules the pickers use: no time picker, week numbers, range tooltip or motion
 import 'vanilla-calendar-pro/styles/layout/core.css'
@@ -104,6 +105,35 @@ function firstMonthShown(
     }
 
     return { selectedMonth: first.getMonth(), selectedYear: first.getFullYear() }
+}
+
+/** The fields of a DateRangeType */
+export interface DateRangeForm {
+    from: FormField<HTMLInputElement, string>
+    to: FormField<HTMLInputElement, string>
+    range: FormField<HTMLInputElement, string>
+}
+
+/**
+ * The picker of a DateRangeType: the dates show in its "range" field and are written into its "from" and "to" fields,
+ * a single day when the field says so (data-single-date). Nothing when the form does not show the range.
+ */
+export function createForDateRange(
+    dateRange: FormView<DateRangeForm>,
+    options: Pick<DatepickerOptions, 'onApply' | 'maxDate'> = {}
+): { destroy: () => void } | null {
+    const element = dateRange.field('range').element
+    if (!element) {
+        return null
+    }
+
+    return create({
+        element,
+        fromInput: dateRange.field('from').element,
+        toInput: dateRange.field('to').element,
+        singleDate: element.dataset.singleDate === 'true',
+        ...options,
+    })
 }
 
 export function create({

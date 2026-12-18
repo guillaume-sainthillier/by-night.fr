@@ -1,7 +1,7 @@
 import { defineListener } from '@silarhi/app-js'
 import { Alert } from '@tabler/core'
 import { path } from '@/js/router'
-import { getFailureMessage, postForm } from '@/js/utils/http'
+import { failureMessage, postForm } from '@/js/utils/http'
 
 /**
  * Send a verification email when the element is clicked, then dismiss its
@@ -15,10 +15,7 @@ export default defineListener<HTMLAnchorElement | HTMLButtonElement>({
             try {
                 await postForm(path('app_send_verification_email'))
             } catch (error) {
-                app.get('toastManager').createToast(
-                    'error',
-                    `L'e-mail n'a pas pu être envoyé. ${getFailureMessage(error)}`
-                )
+                app.get('toastManager').createToast('error', failureMessage("L'e-mail n'a pas pu être envoyé.", error))
                 return
             }
             app.get('toastManager').createToast('success', 'Un e-mail de vérification a bien été envoyé.')

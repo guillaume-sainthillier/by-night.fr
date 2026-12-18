@@ -1,5 +1,6 @@
 import { defineListener } from '@silarhi/app-js'
-import { getFailureMessage, getHtml } from '@/js/utils/http'
+import { hideSpinner, showSpinner } from '@/js/utils/buttons'
+import { failureMessage, getHtml } from '@/js/utils/http'
 
 /**
  * Load the next page of results and insert it before the button, then mount
@@ -12,11 +13,7 @@ export default defineListener<HTMLElement>({
             e.preventDefault()
 
             element.setAttribute('disabled', 'disabled')
-            const spinner = document.createElement('span')
-            spinner.className = 'spinner-border spinner-border-sm'
-            spinner.setAttribute('role', 'status')
-            spinner.setAttribute('aria-hidden', 'true')
-            element.prepend(spinner, ' ')
+            showSpinner(element, { spaced: true })
 
             const wrapper = element.parentElement
             const previousContainer = wrapper?.previousElementSibling
@@ -25,14 +22,9 @@ export default defineListener<HTMLElement>({
                 // Without an href, the current page is read again, as jQuery did for an empty URL
                 html = await getHtml(element.getAttribute('href') ?? '')
             } catch (error) {
-                // The spinner and the space after it
-                spinner.nextSibling?.remove()
-                spinner.remove()
+                hideSpinner(element)
                 element.removeAttribute('disabled')
-                app.get('toastManager').createToast(
-                    'error',
-                    `La suite n'a pas pu être chargée. ${getFailureMessage(error)}`
-                )
+                app.get('toastManager').createToast('error', failureMessage("La suite n'a pas pu être chargée.", error))
                 return
             }
             const currentContainer = document.createElement('div')

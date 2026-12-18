@@ -48,6 +48,13 @@ export function postForm<T = unknown>(...args: Parameters<typeof http.postForm>)
 const UNAVAILABLE_STATUSES = [502, 503, 504]
 
 /**
+ * What failed, then why ("La suite n'a pas pu être chargée. La connexion au serveur a échoué…"), for a toast.
+ */
+export function failureMessage(what: string, error: unknown): string {
+    return `${what} ${getFailureMessage(error)}`
+}
+
+/**
  * Why a request of `@silarhi/app-js/http` failed, for the member: no answer at all (`fetch()`'s `TypeError`), the app
  * down behind its proxy, or the meaning of its error status. The caller says what failed, this says why.
  */

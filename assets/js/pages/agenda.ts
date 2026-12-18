@@ -3,7 +3,7 @@ import { type FormView, formView } from '@silarhi/app-js/form'
 import { Offcanvas } from '@tabler/core'
 import { DEFAULT_RANGE, MAX_RANGE } from '@/js/constants/SearchEvent'
 import type { SearchForm } from '@/js/forms/SearchForm'
-import { create as createDatepicker } from '@/js/services/ui/DatepickerService'
+import { createForDateRange } from '@/js/services/ui/DatepickerService'
 import { create as createSlider } from '@/js/services/ui/SliderService'
 import { groupByVenue, type MapEvent } from '@/js/utils/venues'
 
@@ -45,16 +45,11 @@ function initFiltersBar(): () => void {
 /** The dates of the filters (SearchType's dateRange, a DateRangeType), when the page shows them */
 function initDatepicker(form: FormView<SearchForm>, markDirty: () => void) {
     const dateRange = form.find('dateRange')
-    const element = dateRange?.field('range').element
-    if (!dateRange || !element) {
+    if (!dateRange) {
         return
     }
 
-    createDatepicker({
-        element,
-        fromInput: dateRange.field('from').element,
-        toInput: dateRange.field('to').element,
-        singleDate: element.dataset.singleDate === 'true',
+    createForDateRange(dateRange, {
         // The dates picked replace the shortcut of the chips (SearchType's "when"), which the form would send again
         onApply: () => {
             form.find('when')?.field().setValue('', { silent: true })

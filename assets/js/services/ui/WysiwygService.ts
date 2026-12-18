@@ -8,6 +8,7 @@ import fr from 'jodit/esm/langs/fr.js'
 import 'jodit/es2021/jodit.min.css'
 
 import '@/scss/lazy-components/_wysiwyg.scss'
+import { resolveElement } from '@/js/utils/utils'
 
 Jodit.lang.fr = fr
 
@@ -40,13 +41,6 @@ export interface Wysiwyg {
     getCode: () => string
     setCode: (html: string) => void
     destroy: () => void
-}
-
-function resolveElement(element: string | HTMLTextAreaElement): HTMLTextAreaElement | null {
-    if (typeof element === 'string') {
-        return document.querySelector<HTMLTextAreaElement>(element)
-    }
-    return element
 }
 
 /**

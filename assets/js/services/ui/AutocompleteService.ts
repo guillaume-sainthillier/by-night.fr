@@ -1,6 +1,7 @@
 import autoComplete from '@tarekraafat/autocomplete.js'
 import { highlightMatch } from '@/js/utils/highlight'
 import { getFailureMessage } from '@/js/utils/http'
+import { resolveElement } from '@/js/utils/utils'
 
 /** A result of the API: the fields named by `labelField` and `valueField` among others */
 export type AutocompleteRecord = Record<string, unknown>
@@ -32,13 +33,6 @@ export interface AutocompleteOptions<T extends AutocompleteRecord> {
 export interface Autocomplete {
     start: () => void
     destroy: () => void
-}
-
-function resolveElement(element: string | HTMLInputElement): HTMLInputElement | null {
-    if (typeof element === 'string') {
-        return document.querySelector<HTMLInputElement>(element)
-    }
-    return element
 }
 
 export function create<T extends AutocompleteRecord = AutocompleteRecord>({
