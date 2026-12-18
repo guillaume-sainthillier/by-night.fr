@@ -14,76 +14,49 @@ use App\Entity\Event;
 use App\Entity\UserEvent;
 use App\Manager\EventParticipationManager;
 use Doctrine\Bundle\DoctrineBundle\Attribute\AsDoctrineListener;
-use Doctrine\ORM\Event\OnFlushEventArgs;
 use Doctrine\ORM\Events;
-use Symfony\Contracts\Service\ResetInterface;
 
 /**
  * Recounts the participations and interests of the events whose calendars are changed, by a member's "J'y vais", the
  * deletion of their account or the back office, once flushed (EventParticipationManager).
+ *
+ * @extends AbstractRecountListener<UserEvent, Event>
  */
 #[AsDoctrineListener(event: Events::onFlush)]
 #[AsDoctrineListener(event: Events::postFlush)]
-final class UserEventCountListener implements ResetInterface
+final class UserEventCountListener extends AbstractRecountListener
 {
-    /** What decides whether and where a calendar is counted */
-    private const array COUNTED_FIELDS = ['event', 'going', 'wish'];
-
-    /** @var array<int, Event> */
-    private array $events = [];
-
     public function __construct(private readonly EventParticipationManager $eventParticipationManager)
     {
     }
 
-    public function onFlush(OnFlushEventArgs $args): void
+    protected function getChildClass(): string
     {
-        $unitOfWork = $args->getObjectManager()->getUnitOfWork();
-
-        foreach ([...$unitOfWork->getScheduledEntityInsertions(), ...$unitOfWork->getScheduledEntityDeletions()] as $entity) {
-            if ($entity instanceof UserEvent) {
-                $this->add($entity->getEvent());
-            }
-        }
-
-        foreach ($unitOfWork->getScheduledEntityUpdates() as $entity) {
-            if (!$entity instanceof UserEvent) {
-                continue;
-            }
-
-            $changeSet = $unitOfWork->getEntityChangeSet($entity);
-            if ([] === array_intersect(self::COUNTED_FIELDS, array_keys($changeSet))) {
-                continue;
-            }
-
-            // Moved to another event: the one it leaves loses it
-            if (isset($changeSet['event'])) {
-                $this->add($changeSet['event'][0]);
-            }
-
-            $this->add($entity->getEvent());
-        }
+        return UserEvent::class;
     }
 
-    public function postFlush(): void
+    protected function getParentClass(): string
     {
-        $events = $this->events;
-        $this->reset();
-
-        if ([] !== $events) {
-            $this->eventParticipationManager->recount($events);
-        }
+        return Event::class;
     }
 
-    public function reset(): void
+    protected function getParentField(): string
     {
-        $this->events = [];
+        return 'event';
     }
 
-    private function add(mixed $event): void
+    protected function getCountedFields(): array
     {
-        if ($event instanceof Event) {
-            $this->events[spl_object_id($event)] = $event;
-        }
+        return ['event', 'going', 'wish'];
+    }
+
+    protected function getParent(object $child): mixed
+    {
+        return $child->getEvent();
+    }
+
+    protected function recount(array $parents): void
+    {
+        $this->eventParticipationManager->recount($parents);
     }
 }

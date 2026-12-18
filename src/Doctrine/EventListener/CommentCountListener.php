@@ -14,76 +14,49 @@ use App\Entity\Comment;
 use App\Entity\Event;
 use App\Manager\CommentCountManager;
 use Doctrine\Bundle\DoctrineBundle\Attribute\AsDoctrineListener;
-use Doctrine\ORM\Event\OnFlushEventArgs;
 use Doctrine\ORM\Events;
-use Symfony\Contracts\Service\ResetInterface;
 
 /**
  * Recounts the comments of the events whose comments are written, moderated or deleted (with their member), once
  * flushed (CommentCountManager).
+ *
+ * @extends AbstractRecountListener<Comment, Event>
  */
 #[AsDoctrineListener(event: Events::onFlush)]
 #[AsDoctrineListener(event: Events::postFlush)]
-final class CommentCountListener implements ResetInterface
+final class CommentCountListener extends AbstractRecountListener
 {
-    /** What decides whether and where a comment is counted */
-    private const array COUNTED_FIELDS = ['event', 'parent', 'approved'];
-
-    /** @var array<int, Event> */
-    private array $events = [];
-
     public function __construct(private readonly CommentCountManager $commentCountManager)
     {
     }
 
-    public function onFlush(OnFlushEventArgs $args): void
+    protected function getChildClass(): string
     {
-        $unitOfWork = $args->getObjectManager()->getUnitOfWork();
-
-        foreach ([...$unitOfWork->getScheduledEntityInsertions(), ...$unitOfWork->getScheduledEntityDeletions()] as $entity) {
-            if ($entity instanceof Comment) {
-                $this->add($entity->getEvent());
-            }
-        }
-
-        foreach ($unitOfWork->getScheduledEntityUpdates() as $entity) {
-            if (!$entity instanceof Comment) {
-                continue;
-            }
-
-            $changeSet = $unitOfWork->getEntityChangeSet($entity);
-            if ([] === array_intersect(self::COUNTED_FIELDS, array_keys($changeSet))) {
-                continue;
-            }
-
-            // Moved to another event: the one it leaves loses it
-            if (isset($changeSet['event'])) {
-                $this->add($changeSet['event'][0]);
-            }
-
-            $this->add($entity->getEvent());
-        }
+        return Comment::class;
     }
 
-    public function postFlush(): void
+    protected function getParentClass(): string
     {
-        $events = $this->events;
-        $this->reset();
-
-        if ([] !== $events) {
-            $this->commentCountManager->recount($events);
-        }
+        return Event::class;
     }
 
-    public function reset(): void
+    protected function getParentField(): string
     {
-        $this->events = [];
+        return 'event';
     }
 
-    private function add(mixed $event): void
+    protected function getCountedFields(): array
     {
-        if ($event instanceof Event) {
-            $this->events[spl_object_id($event)] = $event;
-        }
+        return ['event', 'parent', 'approved'];
+    }
+
+    protected function getParent(object $child): mixed
+    {
+        return $child->getEvent();
+    }
+
+    protected function recount(array $parents): void
+    {
+        $this->commentCountManager->recount($parents);
     }
 }

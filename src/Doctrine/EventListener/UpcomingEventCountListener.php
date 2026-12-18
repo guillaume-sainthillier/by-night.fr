@@ -15,10 +15,8 @@ use App\Entity\Place;
 use App\Message\RecountUpcomingEvents;
 use App\Messenger\TransactionalMessageDispatcher;
 use Doctrine\Bundle\DoctrineBundle\Attribute\AsDoctrineListener;
-use Doctrine\ORM\Event\OnFlushEventArgs;
 use Doctrine\ORM\Events;
 use Symfony\Component\HttpFoundation\RequestStack;
-use Symfony\Contracts\Service\ResetInterface;
 
 /**
  * Recounts the events to come of the venues (and their cities and countries) whose events are created, changed or
@@ -27,90 +25,65 @@ use Symfony\Contracts\Service\ResetInterface;
  *
  * Imports are left to the nightly count: they run in workers and commands, outside any request, and change thousands
  * of events a day on venues the parser worker keeps writing.
+ *
+ * @extends AbstractRecountListener<Event, Place>
  */
 #[AsDoctrineListener(event: Events::onFlush)]
 #[AsDoctrineListener(event: Events::postFlush)]
-final class UpcomingEventCountListener implements ResetInterface
+final class UpcomingEventCountListener extends AbstractRecountListener
 {
-    /** What decides whether and where an event is counted (EventRepository::whereUpcoming() and its category) */
-    private const array COUNTED_FIELDS = ['place', 'draft', 'duplicateOf', 'endDate', 'sourceCategory'];
-
-    /**
-     * Read in postFlush: a venue created in the same flush has no id yet in onFlush.
-     *
-     * @var array<int, Place>
-     */
-    private array $places = [];
-
     public function __construct(
         private readonly RequestStack $requestStack,
         private readonly TransactionalMessageDispatcher $messageDispatcher,
     ) {
     }
 
-    public function onFlush(OnFlushEventArgs $args): void
+    protected function watches(): bool
     {
-        if (null === $this->requestStack->getMainRequest()) {
-            return;
-        }
-
-        $unitOfWork = $args->getObjectManager()->getUnitOfWork();
-
-        foreach ([...$unitOfWork->getScheduledEntityInsertions(), ...$unitOfWork->getScheduledEntityDeletions()] as $entity) {
-            if ($entity instanceof Event) {
-                $this->add($entity->getPlace());
-            }
-        }
-
-        foreach ($unitOfWork->getScheduledEntityUpdates() as $entity) {
-            if (!$entity instanceof Event) {
-                continue;
-            }
-
-            $changeSet = $unitOfWork->getEntityChangeSet($entity);
-            if ([] === array_intersect(self::COUNTED_FIELDS, array_keys($changeSet))) {
-                continue;
-            }
-
-            // Moved to another venue: the one it leaves loses it
-            if (isset($changeSet['place'])) {
-                $this->add($changeSet['place'][0]);
-            }
-
-            $this->add($entity->getPlace());
-        }
+        return null !== $this->requestStack->getMainRequest();
     }
 
-    public function postFlush(): void
+    protected function getChildClass(): string
     {
-        if ([] === $this->places) {
-            return;
-        }
+        return Event::class;
+    }
 
+    protected function getParentClass(): string
+    {
+        return Place::class;
+    }
+
+    protected function getParentField(): string
+    {
+        return 'place';
+    }
+
+    /**
+     * What decides whether and where an event is counted (EventRepository::whereUpcoming() and its category).
+     */
+    protected function getCountedFields(): array
+    {
+        return ['place', 'draft', 'duplicateOf', 'endDate', 'sourceCategory'];
+    }
+
+    protected function getParent(object $child): mixed
+    {
+        return $child->getPlace();
+    }
+
+    protected function recount(array $parents): void
+    {
+        // Read now: a venue created in the same flush has no id yet in onFlush
         $placeIds = [];
-        foreach ($this->places as $place) {
+        foreach ($parents as $place) {
             if (null !== $place->getId()) {
                 $placeIds[$place->getId()] = true;
             }
         }
 
-        $this->reset();
-
         if ([] !== $placeIds) {
             // Held until the commit when the flush is part of a transaction (DoctrineEventHandler::handleOne())
             $this->messageDispatcher->dispatch(new RecountUpcomingEvents(array_keys($placeIds)));
-        }
-    }
-
-    public function reset(): void
-    {
-        $this->places = [];
-    }
-
-    private function add(mixed $place): void
-    {
-        if ($place instanceof Place) {
-            $this->places[spl_object_id($place)] = $place;
         }
     }
 }
