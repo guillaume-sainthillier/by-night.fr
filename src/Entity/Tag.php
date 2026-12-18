@@ -68,6 +68,7 @@ use Symfony\Component\Serializer\Attribute\Groups;
 final class Tag implements Stringable, InternalIdentifiableInterface, PrefixableObjectKeyInterface, DependencyObjectInterface, ConditionalUpdate
 {
     use EntityTimestampableTrait;
+    use InternalIdentifiableTrait;
 
     /** The prefix of this entity's keys and of its DTO's, see ObjectKey */
     public const string KEY_PREFIX = 'tag';
@@ -167,20 +168,6 @@ final class Tag implements Stringable, InternalIdentifiableInterface, Prefixable
         $this->slug = $slug;
 
         return $this;
-    }
-
-    public function getKeyPrefix(): string
-    {
-        return self::KEY_PREFIX;
-    }
-
-    public function getInternalId(): ?string
-    {
-        if (null === $this->id) {
-            return null;
-        }
-
-        return ObjectKey::internal(self::KEY_PREFIX, $this->id);
     }
 
     public function getUniqueKey(): string

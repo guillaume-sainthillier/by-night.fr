@@ -30,6 +30,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 final class PlaceDto implements ExternalIdentifiableInterface, DependencyRequirableInterface, DependencyObjectInterface, InternalIdentifiableInterface, PrefixableObjectKeyInterface, DtoEntityIdentifierResolvableInterface
 {
     use DtoExternalIdentifiableTrait;
+    use DtoInternalIdentifiableTrait;
 
     public ?int $entityId = null;
 
@@ -86,19 +87,5 @@ final class PlaceDto implements ExternalIdentifiableInterface, DependencyRequira
             mb_strtolower($this->street ?? ''),
             $this->city?->getUniqueKey() ?? $this->country?->getUniqueKey() ?? '',
         );
-    }
-
-    public function setIdentifierFromEntity(object $entity): void
-    {
-        $this->entityId = $entity->getId();
-    }
-
-    public function getInternalId(): ?string
-    {
-        if (null === $this->entityId) {
-            return null;
-        }
-
-        return ObjectKey::internal($this->getKeyPrefix(), $this->entityId);
     }
 }

@@ -22,6 +22,8 @@ use App\Utils\ObjectKey;
  */
 final class UserDto implements DependencyObjectInterface, DtoEntityIdentifierResolvableInterface, InternalIdentifiableInterface, PrefixableObjectKeyInterface
 {
+    use DtoInternalIdentifiableTrait;
+
     public ?int $entityId = null;
 
     public function getKeyPrefix(): string
@@ -32,19 +34,5 @@ final class UserDto implements DependencyObjectInterface, DtoEntityIdentifierRes
     public function getUniqueKey(): string
     {
         return $this->getInternalId() ?? ObjectKey::transient($this->getKeyPrefix(), $this);
-    }
-
-    public function setIdentifierFromEntity(object $entity): void
-    {
-        $this->entityId = $entity->getId();
-    }
-
-    public function getInternalId(): ?string
-    {
-        if (null === $this->entityId) {
-            return null;
-        }
-
-        return ObjectKey::internal($this->getKeyPrefix(), $this->entityId);
     }
 }

@@ -24,6 +24,8 @@ use Symfony\Component\Validator\Constraints as Assert;
  */
 final class TagDto implements DependencyObjectInterface, InternalIdentifiableInterface, PrefixableObjectKeyInterface, DtoEntityIdentifierResolvableInterface
 {
+    use DtoInternalIdentifiableTrait;
+
     public ?int $entityId = null;
 
     #[Assert\NotBlank]
@@ -64,19 +66,5 @@ final class TagDto implements DependencyObjectInterface, InternalIdentifiableInt
         // The key of Tag::getUniqueKey(), which the provider files tags under: "Concerts" finds
         // the tag "Concert", see TagName::key()
         return ObjectKey::data($this->getKeyPrefix(), TagName::key($this->name));
-    }
-
-    public function getInternalId(): ?string
-    {
-        if (null === $this->entityId) {
-            return null;
-        }
-
-        return ObjectKey::internal($this->getKeyPrefix(), $this->entityId);
-    }
-
-    public function setIdentifierFromEntity(object $entity): void
-    {
-        $this->entityId = $entity->getId();
     }
 }

@@ -46,6 +46,7 @@ final class EventDto implements ExternalIdentifiableInterface, DependencyRequira
 {
     use DtoExternalDateFilterableTrait;
     use DtoExternalIdentifiableTrait;
+    use DtoInternalIdentifiableTrait;
 
     public ?int $entityId = null;
 
@@ -214,19 +215,5 @@ final class EventDto implements ExternalIdentifiableInterface, DependencyRequira
         }
 
         return ObjectKey::external($this->getKeyPrefix(), $this->externalOrigin, $this->externalId);
-    }
-
-    public function setIdentifierFromEntity(object $entity): void
-    {
-        $this->entityId = $entity->getId();
-    }
-
-    public function getInternalId(): ?string
-    {
-        if (null === $this->entityId) {
-            return null;
-        }
-
-        return ObjectKey::internal($this->getKeyPrefix(), $this->entityId);
     }
 }

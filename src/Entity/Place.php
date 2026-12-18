@@ -17,7 +17,6 @@ use App\Contracts\InternalIdentifiableInterface;
 use App\Contracts\PrefixableObjectKeyInterface;
 use App\Reject\Reject;
 use App\Repository\PlaceRepository;
-use App\Utils\ObjectKey;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
@@ -37,6 +36,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 final class Place implements Stringable, ExternalIdentifiablesInterface, InternalIdentifiableInterface, PrefixableObjectKeyInterface
 {
     use EntityTimestampableTrait;
+    use InternalIdentifiableTrait;
 
     /** The prefix of this entity's keys and of its DTO's, see ObjectKey */
     public const string KEY_PREFIX = 'place';
@@ -130,20 +130,6 @@ final class Place implements Stringable, ExternalIdentifiablesInterface, Interna
     {
         $this->metadatas = new ArrayCollection();
         $this->nameSlugs = new ArrayCollection();
-    }
-
-    public function getKeyPrefix(): string
-    {
-        return self::KEY_PREFIX;
-    }
-
-    public function getInternalId(): ?string
-    {
-        if (null === $this->getId()) {
-            return null;
-        }
-
-        return ObjectKey::internal(self::KEY_PREFIX, $this->getId());
     }
 
     /**

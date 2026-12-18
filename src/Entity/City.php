@@ -14,7 +14,6 @@ use App\Contracts\InternalIdentifiableInterface;
 use App\Contracts\PrefixableObjectKeyInterface;
 use App\Picture\ImageFormats;
 use App\Repository\CityRepository;
-use App\Utils\ObjectKey;
 use DateTimeImmutable;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -38,6 +37,8 @@ use Vich\UploaderBundle\Mapping\Attribute as Vich;
 #[ORM\Entity(repositoryClass: CityRepository::class)]
 final class City extends AdminZone implements InternalIdentifiableInterface, PrefixableObjectKeyInterface
 {
+    use InternalIdentifiableTrait;
+
     /** The prefix of this entity's keys and of its DTO's, see ObjectKey */
     public const string KEY_PREFIX = 'city';
 
@@ -121,20 +122,6 @@ final class City extends AdminZone implements InternalIdentifiableInterface, Pre
     public function __toString(): string
     {
         return $this->getFullName();
-    }
-
-    public function getKeyPrefix(): string
-    {
-        return self::KEY_PREFIX;
-    }
-
-    public function getInternalId(): ?string
-    {
-        if (null === $this->getId()) {
-            return null;
-        }
-
-        return ObjectKey::internal(self::KEY_PREFIX, $this->getId());
     }
 
     public function getFullName(): string

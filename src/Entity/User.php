@@ -17,7 +17,6 @@ use App\Doctrine\EntityListener\UserEmailEntityListener;
 use App\Picture\ImageFormats;
 use App\Repository\UserRepository;
 use App\Security\TwoFactor\TwoFactorProviders;
-use App\Utils\ObjectKey;
 use App\Utils\UnitOfWorkOptimizer;
 use DateTimeImmutable;
 use Doctrine\Common\Collections\ArrayCollection;
@@ -61,6 +60,7 @@ use Webauthn\PublicKeyCredentialUserEntity;
 final class User implements UserInterface, PasswordAuthenticatedUserInterface, Serializable, Stringable, InternalIdentifiableInterface, PrefixableObjectKeyInterface, ConditionalUpdate, GoogleTwoFactorInterface, WebauthnTwoFactorInterface, PreferredProviderInterface
 {
     use EntityTimestampableTrait;
+    use InternalIdentifiableTrait;
     use NoLegacyU2FKeys;
 
     /** The prefix of this entity's keys and of its DTO's, see ObjectKey */
@@ -266,20 +266,6 @@ final class User implements UserInterface, PasswordAuthenticatedUserInterface, S
     public function shouldBeUpdated(): bool
     {
         return $this->sendToElasticsearch;
-    }
-
-    public function getInternalId(): ?string
-    {
-        if (null === $this->getId()) {
-            return null;
-        }
-
-        return ObjectKey::internal(self::KEY_PREFIX, $this->getId());
-    }
-
-    public function getKeyPrefix(): string
-    {
-        return self::KEY_PREFIX;
     }
 
     public function hasImage(): bool

@@ -14,7 +14,6 @@ use App\Contracts\InternalIdentifiableInterface;
 use App\Contracts\PrefixableObjectKeyInterface;
 use App\Picture\ImageFormats;
 use App\Repository\CountryRepository;
-use App\Utils\ObjectKey;
 use DateTimeImmutable;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
@@ -37,6 +36,8 @@ use Vich\UploaderBundle\Mapping\Attribute as Vich;
 #[ORM\ChangeTrackingPolicy('DEFERRED_EXPLICIT')]
 final class Country implements Stringable, InternalIdentifiableInterface, PrefixableObjectKeyInterface
 {
+    use InternalIdentifiableTrait;
+
     /** The prefix of this entity's keys and of its DTO's, see ObjectKey */
     public const string KEY_PREFIX = 'country';
 
@@ -143,20 +144,6 @@ final class Country implements Stringable, InternalIdentifiableInterface, Prefix
     public function __toString(): string
     {
         return $this->name ?? '';
-    }
-
-    public function getKeyPrefix(): string
-    {
-        return self::KEY_PREFIX;
-    }
-
-    public function getInternalId(): ?string
-    {
-        if (null === $this->getId()) {
-            return null;
-        }
-
-        return ObjectKey::internal(self::KEY_PREFIX, $this->getId());
     }
 
     public function getId(): ?string

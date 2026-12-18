@@ -26,6 +26,8 @@ use App\Utils\ObjectKey;
  */
 final class CityDto implements DependencyRequirableInterface, DependencyObjectInterface, DtoEntityIdentifierResolvableInterface, InternalIdentifiableInterface, PrefixableObjectKeyInterface
 {
+    use DtoInternalIdentifiableTrait;
+
     public ?int $entityId = null;
 
     public ?string $name = null;
@@ -71,19 +73,5 @@ final class CityDto implements DependencyRequirableInterface, DependencyObjectIn
             $this->postalCode ?? '',
             $this->country?->getUniqueKey() ?? '',
         );
-    }
-
-    public function setIdentifierFromEntity(object $entity): void
-    {
-        $this->entityId = $entity->getId();
-    }
-
-    public function getInternalId(): ?string
-    {
-        if (null === $this->entityId) {
-            return null;
-        }
-
-        return ObjectKey::internal($this->getKeyPrefix(), $this->entityId);
     }
 }

@@ -22,6 +22,8 @@ use App\Utils\ObjectKey;
  */
 final class CountryDto implements DependencyObjectInterface, DtoEntityIdentifierResolvableInterface, InternalIdentifiableInterface, PrefixableObjectKeyInterface
 {
+    use DtoInternalIdentifiableTrait;
+
     public ?string $entityId = null;
 
     public ?string $code = null;
@@ -65,19 +67,5 @@ final class CountryDto implements DependencyObjectInterface, DtoEntityIdentifier
         }
 
         return ObjectKey::transient($this->getKeyPrefix(), $this);
-    }
-
-    public function setIdentifierFromEntity(object $entity): void
-    {
-        $this->entityId = $entity->getId();
-    }
-
-    public function getInternalId(): ?string
-    {
-        if (null === $this->entityId) {
-            return null;
-        }
-
-        return ObjectKey::internal($this->getKeyPrefix(), $this->entityId);
     }
 }

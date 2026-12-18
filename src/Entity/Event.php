@@ -20,7 +20,6 @@ use App\Parser\AffiliateParsers;
 use App\Picture\ImageFormats;
 use App\Reject\Reject;
 use App\Repository\EventRepository;
-use App\Utils\ObjectKey;
 use App\Utils\StartingPrice;
 use App\Utils\UnitOfWorkOptimizer;
 use DateTimeImmutable;
@@ -74,6 +73,7 @@ use Vich\UploaderBundle\Mapping\Attribute as Vich;
 final class Event implements Stringable, ExternalIdentifiableInterface, InternalIdentifiableInterface, PrefixableObjectKeyInterface, ConditionalUpdate
 {
     use EntityTimestampableTrait;
+    use InternalIdentifiableTrait;
 
     /** The prefix of this entity's keys and of its DTO's, see ObjectKey */
     public const string KEY_PREFIX = 'event';
@@ -509,20 +509,6 @@ final class Event implements Stringable, ExternalIdentifiableInterface, Internal
     public function shouldBeUpdated(): bool
     {
         return !$this->batchUpdate;
-    }
-
-    public function getKeyPrefix(): string
-    {
-        return self::KEY_PREFIX;
-    }
-
-    public function getInternalId(): ?string
-    {
-        if (null === $this->getId()) {
-            return null;
-        }
-
-        return ObjectKey::internal(self::KEY_PREFIX, $this->getId());
     }
 
     public function hasImage(): bool
