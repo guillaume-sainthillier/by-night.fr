@@ -10,8 +10,12 @@
 
 namespace App\App;
 
+use App\Entity\Event;
+use App\Entity\EventExport;
+use App\Entity\EventImport;
 use App\Entity\Publisher;
 use LogicException;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Contracts\Service\ResetInterface;
 
 /**
@@ -35,6 +39,18 @@ final class PublisherContext implements ResetInterface
     public function get(): Publisher
     {
         return $this->publisher ?? throw new LogicException('This page is not one of a publisher.');
+    }
+
+    /**
+     * An event or a job is reached on the pages of its publisher only: another one's URL does not lead to it.
+     *
+     * @throws NotFoundHttpException
+     */
+    public function denyUnlessOwns(Event|EventImport|EventExport $subject): void
+    {
+        if ($subject->getPublisher()?->getId() !== $this->get()->getId()) {
+            throw new NotFoundHttpException(\sprintf('This %s is not one of this publisher.', $subject instanceof Event ? 'event' : 'job'));
+        }
     }
 
     public function reset(): void

@@ -105,7 +105,7 @@ final class ExportController extends AbstractTransferController
     #[IsGranted(ExportVoter::VIEW, subject: 'export')]
     public function show(EventExport $export): Response
     {
-        $this->denyUnlessInContext($export);
+        $this->publisherContext->denyUnlessOwns($export);
 
         return $this->render('personal-space/transfers/export/_row.html.twig', [
             'export' => $export,
@@ -116,7 +116,7 @@ final class ExportController extends AbstractTransferController
     #[IsGranted(ExportVoter::VIEW, subject: 'export')]
     public function downloadFile(EventExport $export, TransferFiles $files): Response
     {
-        $this->denyUnlessInContext($export);
+        $this->publisherContext->denyUnlessOwns($export);
 
         return $this->download($files, $export->getFilePath(), $export->getFormat(), $export->getDownloadName());
     }

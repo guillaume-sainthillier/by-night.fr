@@ -12,7 +12,6 @@ namespace App\Controller\Comment;
 
 use App\Controller\AbstractController as BaseController;
 use App\Entity\Event;
-use App\Form\Type\CommentType;
 use App\Manager\CommentManager;
 use App\Repository\CommentRepository;
 use App\Security\Voter\EventVoter;
@@ -29,18 +28,14 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted(EventVoter::VIEW, subject: 'event', statusCode: 404)]
 final class CommentController extends BaseController
 {
+    use EventCommentsTrait;
+
     public const int COMMENTS_PER_PAGE = 10;
 
     #[Route(path: '/{id<%patterns.id%>}/{page<%patterns.page%>}', name: 'app_comment_list', options: ['expose' => true], methods: ['GET'])]
     public function list(Event $event, CommentRepository $commentRepository, int $page = 1): Response
     {
-        $comments = $this->createMultipleEagerLoadingPaginator(
-            $commentRepository->findAllByEventQueryBuilder($event),
-            $commentRepository,
-            $page,
-            self::COMMENTS_PER_PAGE,
-            nbResults: $event->getCommentCount(),
-        );
+        $comments = $this->paginateComments($commentRepository, $event, $page);
 
         return $this->render('comment/list.html.twig', [
             'comments' => $comments,
@@ -55,21 +50,13 @@ final class CommentController extends BaseController
     public function new(Request $request, Event $event, CommentRepository $commentRepository, CommentManager $commentManager): Response
     {
         $comment = $commentManager->create($this->getAppUser(), $event);
-        $form = $this->createForm(CommentType::class, $comment, [
-            'action' => $this->generateUrl('app_comment_new', ['id' => $event->getId()]),
-        ]);
+        $form = $this->createCommentForm($event, $comment);
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
             $commentManager->publish($comment);
             $this->getEntityManager()->flush();
 
-            $comments = $this->createMultipleEagerLoadingPaginator(
-                $commentRepository->findAllByEventQueryBuilder($event),
-                $commentRepository,
-                1,
-                self::COMMENTS_PER_PAGE,
-                nbResults: $event->getCommentCount(),
-            );
+            $comments = $this->paginateComments($commentRepository, $event, 1);
 
             return new JsonResponse([
                 'success' => true,

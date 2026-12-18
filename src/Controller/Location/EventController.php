@@ -13,10 +13,9 @@ namespace App\Controller\Location;
 use App\App\AppContext;
 use App\Cdn\EventPageCache;
 use App\Controller\AbstractController as BaseController;
-use App\Controller\Comment\CommentController;
+use App\Controller\Comment\EventCommentsTrait;
 use App\Entity\Comment;
 use App\Entity\User;
-use App\Form\Type\CommentType;
 use App\Manager\EventRedirectManager;
 use App\Manager\WidgetsManager;
 use App\Partner\PartnerOfferProvider;
@@ -32,6 +31,8 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 final class EventController extends BaseController
 {
+    use EventCommentsTrait;
+
     // Shared by the CDN for visitors only (SharedCacheListener); never by a browser, which would keep it after a login.
     // EventPageCache sets the lifetime of an event page (a day, a week once ended) and the tags that purge it;
     // Cloudflare serves the cached page while it asks again, or while the origin is down (a deploy)
@@ -67,21 +68,8 @@ final class EventController extends BaseController
         $similarEventsData = $widgetsManager->getSimilarEventsData($event, $location);
 
         // Comments widget data (first page)
-        $comments = $this->createMultipleEagerLoadingPaginator(
-            $commentRepository->findAllByEventQueryBuilder($event),
-            $commentRepository,
-            1,
-            CommentController::COMMENTS_PER_PAGE,
-            nbResults: $event->getCommentCount(),
-        );
-
-        $commentForm = null;
-        if ($this->isGranted('ROLE_USER')) {
-            $comment = new Comment();
-            $commentForm = $this->createForm(CommentType::class, $comment, [
-                'action' => $this->generateUrl('app_comment_new', ['id' => $event->getId()]),
-            ]);
-        }
+        $comments = $this->paginateComments($commentRepository, $event, 1);
+        $commentForm = $this->isGranted('ROLE_USER') ? $this->createCommentForm($event, new Comment()) : null;
 
         $ticketOffers = $eventTicketOffers->forEvent($event);
         $partnerPages = array_values(array_filter(array_map(static fn (TicketOffer $offer): ?string => $offer->partnerPage, $ticketOffers)));

@@ -163,7 +163,7 @@ final class EventController extends BaseController
     #[IsGranted(EventVoter::CREATE)]
     public function newFrom(Request $request, Event $event, MemberEventPublisher $memberEventPublisher): Response
     {
-        $this->denyUnlessInContext($event);
+        $this->publisherContext->denyUnlessOwns($event);
 
         return $this->createEvent($request, $memberEventPublisher, $memberEventPublisher->createCopyDto($event, $this->getAppUser()), [
             'original' => $event,
@@ -189,7 +189,7 @@ final class EventController extends BaseController
     #[IsGranted(EventVoter::EDIT, subject: 'event')]
     public function editDuplicates(Request $request, Event $event, EventDtoFactory $eventDtoFactory, DuplicateEventFinder $duplicateEventFinder): Response
     {
-        $this->denyUnlessInContext($event);
+        $this->publisherContext->denyUnlessOwns($event);
 
         return $this->renderDuplicates($request, $eventDtoFactory->create($event), $duplicateEventFinder);
     }
@@ -198,7 +198,7 @@ final class EventController extends BaseController
     #[IsGranted(EventVoter::EDIT, subject: 'event')]
     public function edit(Request $request, Event $event, EventDtoFactory $eventDtoFactory, MemberEventPublisher $memberEventPublisher): Response
     {
-        $this->denyUnlessInContext($event);
+        $this->publisherContext->denyUnlessOwns($event);
         $dto = $eventDtoFactory->create($event);
         $form = $this->createForm(EventType::class, $dto);
         $form->handleRequest($request);
@@ -224,7 +224,7 @@ final class EventController extends BaseController
     #[IsGranted(EventVoter::EDIT, subject: 'event')]
     public function stats(Request $request, Event $event, EventAudienceReport $audienceReport): Response
     {
-        $this->denyUnlessInContext($event);
+        $this->publisherContext->denyUnlessOwns($event);
 
         // A shortcut ("?period=") or dates picked ("?dateRange[from]="), the last 30 days without either
         $query = new AudienceQuery();
@@ -248,7 +248,7 @@ final class EventController extends BaseController
     #[IsCsrfTokenValid(new Expression('"delete-event-" ~ args["event"].getId()'), tokenKey: '_token')]
     public function delete(Event $event): Response
     {
-        $this->denyUnlessInContext($event);
+        $this->publisherContext->denyUnlessOwns($event);
 
         $em = $this->getEntityManager();
         $em->remove($event);
@@ -259,16 +259,6 @@ final class EventController extends BaseController
         );
 
         return $this->redirectToRoute('app_event_list');
-    }
-
-    /**
-     * An event is edited on the pages of its publisher: another one's URL does not reach it.
-     */
-    private function denyUnlessInContext(Event $event): void
-    {
-        if ($event->getPublisher()?->getId() !== $this->publisherContext->get()->getId()) {
-            throw $this->createNotFoundException('The event is not one of this publisher.');
-        }
     }
 
     /**

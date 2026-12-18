@@ -15,6 +15,7 @@ use App\Utils\PaginateTrait;
 use Doctrine\ORM\EntityManagerInterface;
 use RuntimeException;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController as BaseController;
+use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\Response;
 
 abstract class AbstractController extends BaseController
@@ -42,6 +43,19 @@ abstract class AbstractController extends BaseController
         $response->headers->set('X-Robots-Tag', 'noindex');
 
         return $response;
+    }
+
+    /**
+     * The messages of a form's errors and of its fields', in one line.
+     */
+    protected function formErrors(FormInterface $form): string
+    {
+        $messages = [];
+        foreach ($form->getErrors(true) as $error) {
+            $messages[] = $error->getMessage();
+        }
+
+        return implode(' ', $messages);
     }
 
     public function getAppUser(): User

@@ -11,10 +11,13 @@
 namespace App\Controller\User;
 
 use App\Controller\AbstractController as BaseController;
+use App\Entity\Event;
+use App\Entity\User;
 use App\Manager\UserRedirectManager;
 use App\Repository\EventRepository;
 use App\Repository\PublisherRepository;
 use App\Stats\MemberProfileProvider;
+use Pagerfanta\PagerfantaInterface;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
@@ -31,30 +34,13 @@ final class UserController extends BaseController
     {
         $user = $userRedirectManager->getUser($id, $slug, $username, 'app_user_index');
 
-        // Create paginators for next and previous events (first page)
-        $nextEvents = $this->createMultipleEagerLoadingPaginator(
-            $eventRepository->findAllNextEvents($user, true),
-            $eventRepository,
-            1,
-            self::EVENTS_PER_PAGE,
-            ['view' => 'events:user:list'],
-        );
-
-        $previousEvents = $this->createMultipleEagerLoadingPaginator(
-            $eventRepository->findAllNextEvents($user, false),
-            $eventRepository,
-            1,
-            self::EVENTS_PER_PAGE,
-            ['view' => 'events:user:list'],
-        );
-
         $profile = $memberProfileProvider->get($user);
 
         return $this->render('user/index.html.twig', [
             'user' => $user,
             'publishers' => $publisherRepository->findByOwner($user),
-            'nextEvents' => $nextEvents,
-            'previousEvents' => $previousEvents,
+            'nextEvents' => $this->paginateEvents($eventRepository, $user, true, 1),
+            'previousEvents' => $this->paginateEvents($eventRepository, $user, false, 1),
             'favoriteEventsCount' => $profile->favoriteEvents,
             'publishedEventsCount' => $profile->stats->publishedEvents,
             'activity' => $profile->stats->activity,
@@ -71,43 +57,30 @@ final class UserController extends BaseController
         ]);
     }
 
-    #[Route(path: '/{slug<%patterns.slug%>}--{id<%patterns.id%>}/next/{page<%patterns.page%>}', name: 'app_user_events_next', methods: ['GET'])]
-    public function nextEventsList(UserRedirectManager $userRedirectManager, EventRepository $eventRepository, int $page, ?int $id = null, ?string $slug = null): Response
+    #[Route(path: '/{slug<%patterns.slug%>}--{id<%patterns.id%>}/next/{page<%patterns.page%>}', name: 'app_user_events_next', defaults: ['upcoming' => true], methods: ['GET'])]
+    #[Route(path: '/{slug<%patterns.slug%>}--{id<%patterns.id%>}/previous/{page<%patterns.page%>}', name: 'app_user_events_previous', defaults: ['upcoming' => false], methods: ['GET'])]
+    public function eventsList(UserRedirectManager $userRedirectManager, EventRepository $eventRepository, bool $upcoming, int $page, ?int $id = null, ?string $slug = null): Response
     {
-        $user = $userRedirectManager->getUser($id, $slug, null, 'app_user_events_next');
-
-        $nextEvents = $this->createMultipleEagerLoadingPaginator(
-            $eventRepository->findAllNextEvents($user, true),
-            $eventRepository,
-            $page,
-            self::EVENTS_PER_PAGE,
-            ['view' => 'events:user:list'],
-        );
+        $user = $userRedirectManager->getUser($id, $slug, null, $upcoming ? 'app_user_events_next' : 'app_user_events_previous');
 
         return $this->render('user/events_list.html.twig', [
-            'events' => $nextEvents,
+            'events' => $this->paginateEvents($eventRepository, $user, $upcoming, $page),
             'user' => $user,
-            'isNext' => true,
+            'isNext' => $upcoming,
         ]);
     }
 
-    #[Route(path: '/{slug<%patterns.slug%>}--{id<%patterns.id%>}/previous/{page<%patterns.page%>}', name: 'app_user_events_previous', methods: ['GET'])]
-    public function previousEventsList(UserRedirectManager $userRedirectManager, EventRepository $eventRepository, int $page, ?int $id = null, ?string $slug = null): Response
+    /**
+     * @return PagerfantaInterface<Event>
+     */
+    private function paginateEvents(EventRepository $eventRepository, User $user, bool $upcoming, int $page): PagerfantaInterface
     {
-        $user = $userRedirectManager->getUser($id, $slug, null, 'app_user_events_previous');
-
-        $previousEvents = $this->createMultipleEagerLoadingPaginator(
-            $eventRepository->findAllNextEvents($user, false),
+        return $this->createMultipleEagerLoadingPaginator(
+            $eventRepository->findAllNextEvents($user, $upcoming),
             $eventRepository,
             $page,
             self::EVENTS_PER_PAGE,
             ['view' => 'events:user:list'],
         );
-
-        return $this->render('user/events_list.html.twig', [
-            'events' => $previousEvents,
-            'user' => $user,
-            'isNext' => false,
-        ]);
     }
 }

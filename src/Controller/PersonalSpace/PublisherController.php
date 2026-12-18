@@ -90,11 +90,7 @@ final class PublisherController extends BaseController
 
         $form = $this->createDeleteForm($publisher, $heirs, $events)->handleRequest($request);
         if (!$form->isSubmitted() || !$form->isValid()) {
-            $messages = [];
-            foreach ($form->getErrors(true) as $error) {
-                $messages[] = $error->getMessage();
-            }
-            $this->addFlash('error', implode(' ', $messages) ?: 'La page n’a pas pu être supprimée.');
+            $this->addFlash('error', $this->formErrors($form) ?: 'La page n’a pas pu être supprimée.');
 
             return $this->redirectToRoute('app_publisher_edit', ['_fragment' => 'supprimer']);
         }
