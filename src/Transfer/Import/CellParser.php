@@ -101,7 +101,7 @@ final class CellParser
      */
     public static function category(string $value, EventColumn $column): Category
     {
-        return Category::fromName($value) ?? throw new InvalidCellException($column, \sprintf('« %s » n’est pas une catégorie : choisissez parmi %s.', $value, implode(', ', array_map(static fn (Category $category): string => $category->getName(), Category::cases()))));
+        return Category::fromName($value) ?? throw new InvalidCellException($column, \sprintf('« %s » n’est pas une catégorie : choisissez parmi %s.', $value, implode(', ', Category::names())));
     }
 
     /**

@@ -29,6 +29,13 @@ final class CategoryTest extends TestCase
         self::assertFileExists(\sprintf('%s/assets/icons/%s/%s.svg', \dirname(__DIR__, 2), $set, $name));
     }
 
+    public function testTheChoicesNameEveryCategoryInItsOrder(): void
+    {
+        self::assertSame(Category::cases(), array_values(Category::choicesByName()));
+        self::assertSame(Category::names(), array_keys(Category::choicesByName()));
+        self::assertSame(Category::Concert, Category::choicesByName()['Concert']);
+    }
+
     #[DataProvider('categories')]
     public function testEveryCategoryIsNamedAndTyped(Category $category): void
     {

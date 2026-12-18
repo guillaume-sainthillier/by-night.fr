@@ -16,6 +16,7 @@ use App\Enum\EventExportStatus;
 use App\Enum\TransferFormat;
 use App\Repository\EventExportRepository;
 use App\Repository\EventRepository;
+use App\Transfer\Sheet\EventColumn;
 use App\Transfer\Sheet\SheetWriter;
 use App\Transfer\TransferFiles;
 use App\Transfer\TransferNotifier;
@@ -67,7 +68,7 @@ final readonly class EventExporter
             if (TransferFormat::Ics === $format) {
                 $this->calendarWriter->write($local, $events);
             } else {
-                $this->sheetWriter->write($local, $format, EventRowFormatter::headers(), $this->rows($events));
+                $this->sheetWriter->write($local, $format, EventColumn::labels(), $this->rows($events));
             }
 
             $path = \sprintf('exports/%s/evenements.%s', bin2hex(random_bytes(8)), $format->value);

@@ -32,30 +32,11 @@ final readonly class EventSheetTemplate
         $this->writer->write(
             $path,
             $format,
-            array_map(static fn (EventColumn $column): string => $column->getLabel(), EventColumn::cases()),
-            array_map($this->row(...), $this->examples()),
-            TransferFormat::Xlsx === $format ? [EventColumn::Category->value => $this->categories()] : [],
+            EventColumn::labels(),
+            array_map(EventColumn::row(...), $this->examples()),
+            // The categories' names, in their order: about 210 characters, under the 255 an Excel list holds
+            TransferFormat::Xlsx === $format ? [EventColumn::Category->value => Category::names()] : [],
         );
-    }
-
-    /**
-     * The categories' names, in their order: about 210 characters, under the 255 an Excel list holds.
-     *
-     * @return list<string>
-     */
-    private function categories(): array
-    {
-        return array_map(static fn (Category $category): string => $category->getName(), Category::cases());
-    }
-
-    /**
-     * @param array<string, string> $values
-     *
-     * @return list<string>
-     */
-    private function row(array $values): array
-    {
-        return array_map(static fn (EventColumn $column): string => $values[$column->value] ?? '', EventColumn::cases());
     }
 
     /**

@@ -69,6 +69,26 @@ enum Category: string
     }
 
     /**
+     * The names of the categories, in their order.
+     *
+     * @return list<string>
+     */
+    public static function names(): array
+    {
+        return array_map(static fn (self $category): string => $category->getName(), self::cases());
+    }
+
+    /**
+     * The categories by their name, in their order: the choices of a list.
+     *
+     * @return array<string, self>
+     */
+    public static function choicesByName(): array
+    {
+        return array_combine(self::names(), self::cases());
+    }
+
+    /**
      * The name of one event of the category: "Concert".
      */
     public function getName(): string

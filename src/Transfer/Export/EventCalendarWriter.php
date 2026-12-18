@@ -120,7 +120,7 @@ final readonly class EventCalendarWriter
                     default => CalendarEventStatus::CONFIRMED(),
                 });
 
-            $place = implode(', ', array_filter([$event->getPlaceName(), $event->getPlaceStreet(), trim($event->getPlacePostalCode() . ' ' . $event->getPlaceCity())]));
+            $place = $event->getPlaceAddress();
             if ('' !== $place) {
                 $location = new Location($place, $event->getPlaceName());
                 if (null !== $event->getLatitude() && null !== $event->getLongitude()) {

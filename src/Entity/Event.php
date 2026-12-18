@@ -1254,6 +1254,18 @@ final class Event implements Stringable, ExternalIdentifiableInterface, Internal
         return $this;
     }
 
+    /**
+     * The venue in one line, "Halle aux Toiles, 19 place de la Basse Vieille Tour, 76000 Rouen", what a map or a
+     * calendar finds best; empty without any of them.
+     */
+    public function getPlaceAddress(): string
+    {
+        return implode(', ', array_filter(
+            [$this->placeName, $this->placeStreet, trim(\sprintf('%s %s', $this->placePostalCode, $this->placeCity))],
+            static fn (?string $part): bool => null !== $part && '' !== $part,
+        ));
+    }
+
     public function getPlaceStreet(): ?string
     {
         return $this->placeStreet;

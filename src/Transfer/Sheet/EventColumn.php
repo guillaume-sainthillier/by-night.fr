@@ -51,6 +51,28 @@ enum EventColumn: string
     /** The values that hold several items ("Jazz, Blues"): split on commas, semicolons and line breaks */
     public const string LIST_SEPARATOR_PATTERN = '/[,;\r\n]+/';
 
+    /**
+     * The header row: the columns' labels, in their order.
+     *
+     * @return list<string>
+     */
+    public static function labels(): array
+    {
+        return array_map(static fn (self $column): string => $column->getLabel(), self::cases());
+    }
+
+    /**
+     * A row of the sheet: the values by column, empty where one has none.
+     *
+     * @param array<string, string> $values by the columns' values
+     *
+     * @return list<string>
+     */
+    public static function row(array $values): array
+    {
+        return array_map(static fn (self $column): string => $values[$column->value] ?? '', self::cases());
+    }
+
     public function getLabel(): string
     {
         return match ($this) {

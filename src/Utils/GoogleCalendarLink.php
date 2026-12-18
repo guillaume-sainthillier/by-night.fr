@@ -35,7 +35,7 @@ final class GoogleCalendarLink
             'text' => $event->getName(),
             'dates' => $dates,
             'details' => \sprintf('Tous les détails sur By Night : %s', $eventUrl),
-            'location' => self::location($event),
+            'location' => $event->getPlaceAddress(),
         ], '', '&', \PHP_QUERY_RFC3986);
     }
 
@@ -55,18 +55,5 @@ final class GoogleCalendarLink
         $lastDay = max($firstDay, $event->getEndDate() ?? $firstDay);
 
         return \sprintf('%s/%s', $firstDay->format('Ymd'), $lastDay->modify('+1 day')->format('Ymd'));
-    }
-
-    /**
-     * "Halle aux Toiles, 19 place de la Basse Vieille Tour, 76000 Rouen": what Google Maps finds best.
-     */
-    private static function location(Event $event): string
-    {
-        $city = trim(\sprintf('%s %s', $event->getPlacePostalCode(), $event->getPlaceCity()));
-
-        return implode(', ', array_filter(
-            [$event->getPlaceName(), $event->getPlaceStreet(), $city],
-            static fn (?string $part): bool => null !== $part && '' !== $part,
-        ));
     }
 }

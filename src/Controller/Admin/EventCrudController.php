@@ -149,7 +149,7 @@ final class EventCrudController extends AbstractCrudController
         $statusMessage = TextField::new('statusMessage');
         $type = TextField::new('type');
         $category = ChoiceField::new('category', 'Catégorie')
-            ->setChoices(array_combine(array_map(static fn (Category $category): string => $category->getName(), Category::cases()), Category::cases()))
+            ->setChoices(Category::choicesByName())
             // The form posts the category's value ("theatre"), not its position in the list
             ->setFormType(EnumType::class)
             ->setFormTypeOptions(['class' => Category::class, 'choice_label' => static fn (Category $category): string => $category->getName()])

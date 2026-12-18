@@ -28,14 +28,6 @@ final readonly class EventRowFormatter
     }
 
     /**
-     * @return list<string>
-     */
-    public static function headers(): array
-    {
-        return array_map(static fn (EventColumn $column): string => $column->getLabel(), EventColumn::cases());
-    }
-
-    /**
      * @return list<list<string>>
      */
     public function rows(Event $event): array
@@ -60,7 +52,7 @@ final readonly class EventRowFormatter
                 EventColumn::Hours->value => (string) $session->getHours(),
             ], $sessions, array_keys($sessions));
 
-        return array_map(static fn (array $values): array => array_map(static fn (EventColumn $column): string => $values[$column->value] ?? '', EventColumn::cases()), $rows);
+        return array_map(EventColumn::row(...), $rows);
     }
 
     /**

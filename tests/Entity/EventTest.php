@@ -17,6 +17,19 @@ use PHPUnit\Framework\TestCase;
 
 class EventTest extends TestCase
 {
+    public function testTheAddressOfTheVenueIsOneLine(): void
+    {
+        $event = new Event()
+            ->setPlaceName('Halle aux Toiles')
+            ->setPlaceStreet('19 place de la Basse Vieille Tour')
+            ->setPlacePostalCode('76000')
+            ->setPlaceCity('Rouen');
+
+        self::assertSame('Halle aux Toiles, 19 place de la Basse Vieille Tour, 76000 Rouen', $event->getPlaceAddress());
+        self::assertSame('Rouen', new Event()->setPlaceStreet('')->setPlaceCity('Rouen')->getPlaceAddress(), 'Without the parts it lacks');
+        self::assertSame('', new Event()->getPlaceAddress());
+    }
+
     public function testSessionsAreTheTimesheetsInChronologicalOrder(): void
     {
         $event = new Event();
