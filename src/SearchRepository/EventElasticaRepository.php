@@ -44,11 +44,12 @@ use FOS\ElasticaBundle\HybridResult;
 use FOS\ElasticaBundle\Paginator\FantaPaginatorAdapter;
 use FOS\ElasticaBundle\Repository;
 use Pagerfanta\Adapter\AdapterInterface;
-use Pagerfanta\Pagerfanta;
 use Pagerfanta\PagerfantaInterface;
 
 final class EventElasticaRepository extends Repository
 {
+    use HighlightedSearchTrait;
+
     /**
      * How far from a member's place an event may be the same one, measured from the centre of its city: the twins of
      * the events members published came up to 11 km off, a venue some source places at the centre of its city or
@@ -643,24 +644,6 @@ final class EventElasticaRepository extends Repository
         // Loaded from the database by their _id; the highlights come without the document
         $finalQuery->setSource(false);
 
-        // Add highlighting
-        $finalQuery->setHighlight([
-            'fields' => [
-                'name' => [
-                    'pre_tags' => ['__aa-highlight__'],
-                    'post_tags' => ['__/aa-highlight__'],
-                    'number_of_fragments' => 0,
-                ],
-                'place.name' => [
-                    'pre_tags' => ['__aa-highlight__'],
-                    'post_tags' => ['__/aa-highlight__'],
-                    'number_of_fragments' => 0,
-                ],
-            ],
-        ]);
-
-        $adapter = $this->createHybridPaginatorAdapter($finalQuery);
-
-        return new Pagerfanta(new FantaPaginatorAdapter($adapter));
+        return $this->paginateHighlighted($finalQuery, ['name', 'place.name']);
     }
 }

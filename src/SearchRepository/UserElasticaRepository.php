@@ -11,13 +11,13 @@
 namespace App\SearchRepository;
 
 use Elastica\Query;
+use Elastica\Query\AbstractQuery;
 use Elastica\Query\BoolQuery;
 use Elastica\Query\MultiMatch;
 use FOS\ElasticaBundle\HybridResult;
 use FOS\ElasticaBundle\Paginator\FantaPaginatorAdapter;
 use FOS\ElasticaBundle\Repository;
 use Pagerfanta\Adapter\AdapterInterface;
-use Pagerfanta\Pagerfanta;
 use Pagerfanta\PagerfantaInterface;
 
 /**
@@ -25,27 +25,12 @@ use Pagerfanta\PagerfantaInterface;
  */
 final class UserElasticaRepository extends Repository
 {
+    use HighlightedSearchTrait;
+
     public function findWithSearch(?string $q): AdapterInterface
     {
-        $query = new BoolQuery();
-
-        $match = new MultiMatch();
-        $match
-            ->setFields(['username'])
-            ->setQuery($q ?? '')
-            ->setFuzziness(Fuzzy::FUZZINESS)
-            ->setPrefixLength(Fuzzy::PREFIX_LENGTH)
-            ->setOperator('AND')
-        ;
-
         // Scored: the best matching usernames first, not the index order a filter leaves them in
-        $query->addMust($match);
-
-        $finalQuery = Query::create($query);
-        // The hits are loaded from the database by their _id (FOSElastica's transformer): none of the document is read
-        $finalQuery->setSource(false);
-
-        return new FantaPaginatorAdapter($this->createPaginatorAdapter($finalQuery));
+        return new FantaPaginatorAdapter($this->createPaginatorAdapter($this->createQuery(new BoolQuery()->addMust($this->createMatch($q ?? '')))));
     }
 
     /**
@@ -55,31 +40,22 @@ final class UserElasticaRepository extends Repository
      */
     public function findWithHighlightsPaginated(string $query): PagerfantaInterface
     {
-        $multiMatch = new MultiMatch();
-        $multiMatch
+        return $this->paginateHighlighted($this->createQuery($this->createMatch($query)), ['username']);
+    }
+
+    private function createMatch(string $q): MultiMatch
+    {
+        return new MultiMatch()
             ->setFields(['username'])
-            ->setQuery($query)
+            ->setQuery($q)
             ->setFuzziness(Fuzzy::FUZZINESS)
             ->setPrefixLength(Fuzzy::PREFIX_LENGTH)
             ->setOperator('AND');
+    }
 
-        $finalQuery = Query::create($multiMatch);
-        // Loaded from the database by their _id; the highlights come without the document
-        $finalQuery->setSource(false);
-
-        // Add highlighting
-        $finalQuery->setHighlight([
-            'fields' => [
-                'username' => [
-                    'pre_tags' => ['__aa-highlight__'],
-                    'post_tags' => ['__/aa-highlight__'],
-                    'number_of_fragments' => 0,
-                ],
-            ],
-        ]);
-
-        $adapter = $this->createHybridPaginatorAdapter($finalQuery);
-
-        return new Pagerfanta(new FantaPaginatorAdapter($adapter));
+    private function createQuery(AbstractQuery $query): Query
+    {
+        // The hits are loaded from the database by their _id (FOSElastica's transformer): none of the document is read
+        return Query::create($query)->setSource(false);
     }
 }

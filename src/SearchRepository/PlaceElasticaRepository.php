@@ -24,7 +24,6 @@ use FOS\ElasticaBundle\HybridResult;
 use FOS\ElasticaBundle\Paginator\FantaPaginatorAdapter;
 use FOS\ElasticaBundle\Repository;
 use Pagerfanta\Adapter\AdapterInterface;
-use Pagerfanta\Pagerfanta;
 use Pagerfanta\PagerfantaInterface;
 
 /**
@@ -35,6 +34,8 @@ use Pagerfanta\PagerfantaInterface;
  */
 final class PlaceElasticaRepository extends Repository
 {
+    use HighlightedSearchTrait;
+
     /**
      * What a venue named exactly as typed gains, after its events to come are counted: more than the words of any other
      * venue weigh (a rare word scores about 150, ×2.5 for a venue with hundreds of events to come), so "Double 6" finds
@@ -54,23 +55,7 @@ final class PlaceElasticaRepository extends Repository
      */
     public function findWithHighlightsPaginated(string $q, ?City $near = null): PagerfantaInterface
     {
-        $query = $this->createSearchQuery($q, $near, asTyped: true);
-        $query->setHighlight([
-            'fields' => [
-                'name' => [
-                    'pre_tags' => ['__aa-highlight__'],
-                    'post_tags' => ['__/aa-highlight__'],
-                    'number_of_fragments' => 0,
-                ],
-                'cityName' => [
-                    'pre_tags' => ['__aa-highlight__'],
-                    'post_tags' => ['__/aa-highlight__'],
-                    'number_of_fragments' => 0,
-                ],
-            ],
-        ]);
-
-        return new Pagerfanta(new FantaPaginatorAdapter($this->createHybridPaginatorAdapter($query)));
+        return $this->paginateHighlighted($this->createSearchQuery($q, $near, asTyped: true), ['name', 'cityName']);
     }
 
     private function createSearchQuery(string $q, ?City $near, bool $asTyped): Query
