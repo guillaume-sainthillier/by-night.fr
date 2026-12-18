@@ -17,7 +17,6 @@ use App\Enum\EmailList;
 use App\Manager\MailerManager;
 use App\Repository\EventRepository;
 use App\Repository\FollowRepository;
-use App\Security\UnsubscribeUrl;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 
@@ -35,7 +34,6 @@ final readonly class FollowAlertSender
         private FollowRepository $followRepository,
         private EventRepository $eventRepository,
         private MailerManager $mailerManager,
-        private UnsubscribeUrl $unsubscribeUrl,
         private EntityManagerInterface $entityManager,
     ) {
     }
@@ -48,7 +46,7 @@ final readonly class FollowAlertSender
      */
     public function send(User $user, DateTimeImmutable $until): bool
     {
-        if (!$user->isEnabled() || !$user->isFollowAlerts() || !$user->hasDeliverableEmail()) {
+        if (!EmailList::FollowAlerts->canSendTo($user)) {
             return false;
         }
 
@@ -65,7 +63,7 @@ final readonly class FollowAlertSender
             return false;
         }
 
-        $this->mailerManager->sendFollowAlertEmail($user, \array_slice($events, 0, self::MAX_EVENTS), \count($events), $this->unsubscribeUrl->generate($user, EmailList::FollowAlerts));
+        $this->mailerManager->sendFollowAlertEmail($user, \array_slice($events, 0, self::MAX_EVENTS), \count($events));
         $this->entityManager->flush();
 
         return true;

@@ -12,6 +12,7 @@ namespace App\Outing;
 
 use App\Entity\User;
 use App\Entity\UserEvent;
+use App\Enum\EmailList;
 use App\Manager\MailerManager;
 use App\Repository\EventRepository;
 use App\Repository\UserEventRepository;
@@ -95,7 +96,7 @@ final readonly class OutingChangeNotifier
             $state = OutingState::fromEvent($event);
             $known = $outing->getKnownState();
             $changes = null === $known ? [] : OutingChanges::between($known, $state, $today);
-            if (null === $known || [] === $changes || !$this->wantsAlerts($user)) {
+            if (null === $known || [] === $changes || !EmailList::OutingAlerts->canSendTo($user)) {
                 $outing->setKnownState($state);
 
                 continue;
@@ -138,10 +139,5 @@ final readonly class OutingChangeNotifier
     {
         // An instant against the instant the day of the app starts at
         return null !== $outing->getAlertedAt() && $outing->getAlertedAt() >= $this->calendar->startOfDay($today);
-    }
-
-    private function wantsAlerts(User $user): bool
-    {
-        return $user->isOutingAlerts() && $user->isEnabled() && $user->hasDeliverableEmail();
     }
 }

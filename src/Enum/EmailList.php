@@ -79,6 +79,28 @@ enum EmailList: string
         };
     }
 
+    /**
+     * The source of the UTM parameters of its e-mails' links (App\Utils\Utm::email()).
+     */
+    public function getUtmSource(): string
+    {
+        return match ($this) {
+            self::WeekendDigest => 'weekend-digest',
+            self::FollowAlerts => 'follow-alert',
+            self::OutingAlerts => 'outing-alert',
+            self::PublisherNews => 'publisher-news',
+        };
+    }
+
+    /**
+     * Whether the member gets these e-mails: their account is enabled, they did not turn them off, and their address
+     * would reach them (User::hasDeliverableEmail()).
+     */
+    public function canSendTo(User $user): bool
+    {
+        return $user->isEnabled() && $this->isSubscribed($user) && $user->hasDeliverableEmail();
+    }
+
     public function isSubscribed(User $user): bool
     {
         return match ($this) {

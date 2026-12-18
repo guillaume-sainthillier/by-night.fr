@@ -136,7 +136,6 @@ final class WeekendDigestSenderTest extends AppKernelTestCase
         return new WeekendDigestSender(
             $this->weekendSelector($found),
             $container->get(MailerManager::class),
-            $container->get(UnsubscribeUrl::class),
             $container->get(EntityManagerInterface::class),
         );
     }

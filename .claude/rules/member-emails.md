@@ -34,7 +34,7 @@ The members going to an event or keeping it as a favourite (`UserEvent`) are e-m
 
 ## Unsubscribe links
 
-Each list of e-mails a member gets until they ask to stop is a case of `App\Enum\EmailList` (weekend selection, follow alerts, outing alerts, publishers' news: its wording, its switch on `User`). Its e-mails carry `List-Unsubscribe` + `List-Unsubscribe-Post` (RFC 8058) to a link `App\Security\UnsubscribeUrl` signs for a year, which needs no login; `App\Controller\UnsubscribeController` answers all four (each list keeps the path of its links already sent): a GET only asks (mail scanners open every link), a POST unsubscribes, and the mailbox's one-click POST gets an empty 200
+Each list of e-mails a member gets until they ask to stop is a case of `App\Enum\EmailList` (weekend selection, follow alerts, outing alerts, publishers' news: its wording, its switch on `User`, its UTM source); `EmailList::canSendTo()` says whether a member gets it (enabled, subscribed, an address that reaches them). Its e-mails, sent through `MailerManager::sendListEmail()`, carry `List-Unsubscribe` + `List-Unsubscribe-Post` (RFC 8058) to a link `App\Security\UnsubscribeUrl` signs for a year, which needs no login; `App\Controller\UnsubscribeController` answers all four (each list keeps the path of its links already sent): a GET only asks (mail scanners open every link), a POST unsubscribes, and the mailbox's one-click POST gets an empty 200
 
 ## Follows
 

@@ -12,13 +12,11 @@ namespace App\Newsletter;
 
 use App\Entity\PublisherNewsDelivery;
 use App\Entity\User;
-use App\Enum\EmailList;
 use App\Enum\PublisherNewsAudience;
 use App\Enum\PublisherNewsEdition;
 use App\Manager\MailerManager;
 use App\Repository\PublisherRepository;
 use App\Repository\UserRepository;
-use App\Security\UnsubscribeUrl;
 use Doctrine\ORM\EntityManagerInterface;
 use Generator;
 use Psr\Clock\ClockInterface;
@@ -37,7 +35,6 @@ final readonly class PublisherNewsSender
         private PublisherRepository $publisherRepository,
         private MailerManager $mailerManager,
         private EntityManagerInterface $entityManager,
-        private UnsubscribeUrl $unsubscribeUrl,
         private ClockInterface $clock,
     ) {
     }
@@ -92,7 +89,6 @@ final readonly class PublisherNewsSender
             $user,
             $this->publisherRepository->findOneByOwner($user),
             $edition,
-            $this->unsubscribeUrl->generate($user, EmailList::PublisherNews),
             $to,
         );
     }

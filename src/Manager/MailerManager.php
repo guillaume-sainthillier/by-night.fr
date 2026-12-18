@@ -81,7 +81,7 @@ final readonly class MailerManager
      *
      * @param list<Event> $events
      */
-    public function sendWeekendDigestEmail(User $user, Location $location, DateRange $weekend, array $events, string $unsubscribeUrl): void
+    public function sendWeekendDigestEmail(User $user, Location $location, DateRange $weekend, array $events): void
     {
         $email = $this->createEmail('email/weekend-digest')
             ->to($user->getEmail())
@@ -95,15 +95,9 @@ final readonly class MailerManager
                 'location' => $location,
                 'weekend' => $weekend,
                 'events' => $events,
-                'unsubscribeUrl' => $unsubscribeUrl,
-                'utm' => Utm::email('weekend-digest', WeekendDigestSender::weekOf($weekend)),
             ]);
 
-        $email->getHeaders()
-            ->addTextHeader('List-Unsubscribe', '<' . $unsubscribeUrl . '>')
-            ->addTextHeader('List-Unsubscribe-Post', 'List-Unsubscribe=One-Click');
-
-        $this->sendMail($email);
+        $this->sendListEmail(EmailList::WeekendDigest, $user, $email, WeekendDigestSender::weekOf($weekend));
     }
 
     /**
@@ -113,7 +107,7 @@ final readonly class MailerManager
      * @param list<Event> $events the first ones
      * @param int         $count  how many there are in all
      */
-    public function sendFollowAlertEmail(User $user, array $events, int $count, string $unsubscribeUrl): void
+    public function sendFollowAlertEmail(User $user, array $events, int $count): void
     {
         $email = $this->createEmail('email/follow-alert')
             ->to($user->getEmail())
@@ -126,15 +120,9 @@ final readonly class MailerManager
                 'user' => $user,
                 'events' => $events,
                 'count' => $count,
-                'unsubscribeUrl' => $unsubscribeUrl,
-                'utm' => Utm::email('follow-alert', $user->getFollowAlertsSentAt()?->format('Y-m-d') ?? 'first'),
             ]);
 
-        $email->getHeaders()
-            ->addTextHeader('List-Unsubscribe', '<' . $unsubscribeUrl . '>')
-            ->addTextHeader('List-Unsubscribe-Post', 'List-Unsubscribe=One-Click');
-
-        $this->sendMail($email);
+        $this->sendListEmail(EmailList::FollowAlerts, $user, $email, $user->getFollowAlertsSentAt()?->format('Y-m-d') ?? 'first');
     }
 
     /**
@@ -149,7 +137,6 @@ final readonly class MailerManager
         $user = $outing->getUser() ?? throw new LogicException('The outing has no member.');
         $event = $outing->getEvent() ?? throw new LogicException('The outing has no event.');
         $now = OutingState::fromEvent($event);
-        $unsubscribeUrl = $this->unsubscribeUrl->generate($user, EmailList::OutingAlerts);
 
         $email = $this->createEmail('email/outing-changed')
             ->to((string) $user->getEmail())
@@ -159,15 +146,9 @@ final readonly class MailerManager
                 'eventUrl' => $this->generateUrl('app_event_details', ['slug' => $event->getSlug(), 'id' => $event->getId(), 'location' => $event->getLocationSlug()]),
                 'headline' => $changes[0]->getSubject(),
                 'sentences' => array_map(static fn (OutingChange $change): string => OutingChangeWording::sentence($change, $known, $now), $changes),
-                'unsubscribeUrl' => $unsubscribeUrl,
-                'utm' => Utm::email('outing-alert', $changes[0]->value),
             ]);
 
-        $email->getHeaders()
-            ->addTextHeader('List-Unsubscribe', '<' . $unsubscribeUrl . '>')
-            ->addTextHeader('List-Unsubscribe-Post', 'List-Unsubscribe=One-Click');
-
-        $this->sendMail($email);
+        $this->sendListEmail(EmailList::OutingAlerts, $user, $email, $changes[0]->value);
     }
 
     /**
@@ -266,11 +247,11 @@ final readonly class MailerManager
 
     /**
      * An edition of the publishers' news. It carries the one-click unsubscribe headers (RFC 8058) the large mailbox
-     * providers ask of a bulk sender: their "Unsubscribe" button posts to $unsubscribeUrl.
+     * providers ask of a bulk sender: their "Unsubscribe" button posts to the member's unsubscribe link.
      *
      * @param string|null $to another address than the member's, to preview the edition
      */
-    public function sendPublisherNews(User $user, ?Publisher $publisher, PublisherNewsEdition $edition, string $unsubscribeUrl, ?string $to = null): void
+    public function sendPublisherNews(User $user, ?Publisher $publisher, PublisherNewsEdition $edition, ?string $to = null): void
     {
         $email = $this->createEmail($edition->getTemplate())
             ->to($to ?? $user->getEmail())
@@ -278,9 +259,26 @@ final readonly class MailerManager
             ->context([
                 'user' => $user,
                 'publisher' => $publisher,
-                'unsubscribeUrl' => $unsubscribeUrl,
-                'utm' => Utm::email('publisher-news', $edition->value),
             ]);
+
+        $this->sendListEmail(EmailList::PublisherNews, $user, $email, $edition->value);
+    }
+
+    /**
+     * Sends an e-mail of a list with the member's unsubscribe link ("unsubscribeUrl"), in the template and as the
+     * one-click headers of RFC 8058, and the UTM parameters of its links ("utm").
+     *
+     * @param string $utmCampaign what tells its e-mails apart: the week, the change, the edition
+     */
+    private function sendListEmail(EmailList $list, User $user, TemplatedEmail $email, string $utmCampaign): void
+    {
+        $unsubscribeUrl = $this->unsubscribeUrl->generate($user, $list);
+
+        $email->context([
+            ...$email->getContext(),
+            'unsubscribeUrl' => $unsubscribeUrl,
+            'utm' => Utm::email($list->getUtmSource(), $utmCampaign),
+        ]);
 
         $email->getHeaders()
             ->addTextHeader('List-Unsubscribe', '<' . $unsubscribeUrl . '>')
