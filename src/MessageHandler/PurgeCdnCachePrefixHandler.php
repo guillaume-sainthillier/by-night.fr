@@ -10,63 +10,35 @@
 
 namespace App\MessageHandler;
 
-use App\Cdn\CdnPurgeQuotaExceededException;
-use App\Cdn\CloudflareCdnPurger;
 use App\Message\PurgeCdnCachePrefix;
-use Psr\Log\LoggerInterface;
-use Psr\Log\LogLevel;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 use Symfony\Component\Messenger\Handler\Acknowledger;
-use Symfony\Component\Messenger\Handler\BatchHandlerInterface;
-use Symfony\Component\Messenger\Handler\BatchHandlerTrait;
-use Throwable;
 
+/**
+ * Purges every cached URL under the prefixes from the CDN, in requests of up to 100 prefixes.
+ *
+ * @extends AbstractCdnPurgeHandler<PurgeCdnCachePrefix>
+ */
 #[AsMessageHandler]
-final class PurgeCdnCachePrefixHandler implements BatchHandlerInterface
+final class PurgeCdnCachePrefixHandler extends AbstractCdnPurgeHandler
 {
-    use BatchHandlerTrait;
-
-    public function __construct(
-        private readonly CloudflareCdnPurger $cdnPurger,
-        private readonly LoggerInterface $logger,
-    ) {
-    }
-
     public function __invoke(PurgeCdnCachePrefix $message, ?Acknowledger $ack = null): mixed
     {
-        return $this->handle($message, $ack);
+        return $this->purgeInBatch($message, $ack);
     }
 
-    /** @phpstan-ignore method.unused (called by BatchHandlerTrait) */
-    private function process(array $jobs): void
+    protected function keysOf(object $message): array
     {
-        $prefixes = array_map(static fn (array $job): string => $job[0]->prefix, $jobs);
-
-        try {
-            $this->cdnPurger->purgePrefixes($prefixes);
-
-            foreach ($jobs as [$message, $ack]) {
-                $ack->ack();
-            }
-        } catch (Throwable $e) {
-            // A refusal for quota is retried once Cloudflare's quota has refilled
-            $this->logger->log($e instanceof CdnPurgeQuotaExceededException ? LogLevel::WARNING : LogLevel::ERROR, $e->getMessage(), [
-                'exception' => $e,
-                'extra' => [
-                    'prefixes' => $prefixes,
-                ],
-            ]);
-
-            foreach ($jobs as [$message, $ack]) {
-                $ack->nack($e);
-            }
-        }
+        return [$message->prefix];
     }
 
-    /** @phpstan-ignore method.unused (called by BatchHandlerTrait) */
-    private function getBatchSize(): int
+    protected function purge(array $keys): void
     {
-        // One batch is one Cloudflare request, so fill it up to the "max operations per request".
-        return CloudflareCdnPurger::MAX_FILES_PER_REQUEST;
+        $this->cdnPurger->purgePrefixes($keys);
+    }
+
+    protected function getKeysName(): string
+    {
+        return 'prefixes';
     }
 }

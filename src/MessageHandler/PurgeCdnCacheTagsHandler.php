@@ -10,92 +10,35 @@
 
 namespace App\MessageHandler;
 
-use App\Cdn\CdnPurgeQuotaExceededException;
-use App\Cdn\CloudflareCdnPurger;
 use App\Message\PurgeCdnCacheTags;
-use Psr\Log\LoggerInterface;
-use Psr\Log\LogLevel;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 use Symfony\Component\Messenger\Handler\Acknowledger;
-use Symfony\Component\Messenger\Handler\BatchHandlerInterface;
-use Symfony\Component\Messenger\Handler\BatchHandlerTrait;
-use Throwable;
 
 /**
- * Packs the tags of consecutive messages into Cloudflare requests of at most MAX_FILES_PER_REQUEST distinct tags.
- * Every request costs a token of the "cloudflare_purge" bucket whatever it carries, and a tag queued again by a
- * later flush (an event re-imported, a venue shared by the batch's events) costs nothing in the same request.
+ * Purges the responses carrying the tags from the CDN, in requests of up to 100 distinct tags.
+ *
+ * @extends AbstractCdnPurgeHandler<PurgeCdnCacheTags>
  */
 #[AsMessageHandler]
-final class PurgeCdnCacheTagsHandler implements BatchHandlerInterface
+final class PurgeCdnCacheTagsHandler extends AbstractCdnPurgeHandler
 {
-    use BatchHandlerTrait;
-
-    public function __construct(
-        private readonly CloudflareCdnPurger $cdnPurger,
-        private readonly LoggerInterface $logger,
-    ) {
-    }
-
     public function __invoke(PurgeCdnCacheTags $message, ?Acknowledger $ack = null): mixed
     {
-        // A message is acked as a whole, so its tags never straddle two requests: send the pending ones first
-        if (null !== $ack && \count($this->distinctTags([...$this->jobs, [$message, $ack]])) > CloudflareCdnPurger::MAX_FILES_PER_REQUEST) {
-            $this->flush(true);
-        }
-
-        return $this->handle($message, $ack);
+        return $this->purgeInBatch($message, $ack);
     }
 
-    /** @phpstan-ignore method.unused (called by BatchHandlerTrait) */
-    private function process(array $jobs): void
+    protected function keysOf(object $message): array
     {
-        $tags = $this->distinctTags($jobs);
-
-        try {
-            $this->cdnPurger->purgeTags($tags);
-
-            foreach ($jobs as [$message, $ack]) {
-                $ack->ack();
-            }
-        } catch (Throwable $e) {
-            // A refusal for quota is retried once Cloudflare's quota has refilled
-            $this->logger->log($e instanceof CdnPurgeQuotaExceededException ? LogLevel::WARNING : LogLevel::ERROR, $e->getMessage(), [
-                'exception' => $e,
-                'extra' => [
-                    'tags' => $tags,
-                ],
-            ]);
-
-            foreach ($jobs as [$message, $ack]) {
-                $ack->nack($e);
-            }
-        }
+        return $message->tags;
     }
 
-    /**
-     * @param array<array{0: object, 1: Acknowledger}> $jobs
-     *
-     * @return list<string>
-     */
-    private function distinctTags(array $jobs): array
+    protected function purge(array $keys): void
     {
-        $tags = [];
-        foreach ($jobs as [$message]) {
-            if ($message instanceof PurgeCdnCacheTags) {
-                foreach ($message->tags as $tag) {
-                    $tags[$tag] = true;
-                }
-            }
-        }
-
-        return array_map(strval(...), array_keys($tags));
+        $this->cdnPurger->purgeTags($keys);
     }
 
-    /** @phpstan-ignore method.unused (called by BatchHandlerTrait) */
-    private function getBatchSize(): int
+    protected function getKeysName(): string
     {
-        // A message carries at least one tag: 100 of them always fill a request
-        return CloudflareCdnPurger::MAX_FILES_PER_REQUEST;
+        return 'tags';
     }
 }

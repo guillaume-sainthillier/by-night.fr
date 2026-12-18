@@ -10,63 +10,35 @@
 
 namespace App\MessageHandler;
 
-use App\Cdn\CdnPurgeQuotaExceededException;
-use App\Cdn\CloudflareCdnPurger;
 use App\Message\PurgeCdnCacheUrl;
-use Psr\Log\LoggerInterface;
-use Psr\Log\LogLevel;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 use Symfony\Component\Messenger\Handler\Acknowledger;
-use Symfony\Component\Messenger\Handler\BatchHandlerInterface;
-use Symfony\Component\Messenger\Handler\BatchHandlerTrait;
-use Throwable;
 
+/**
+ * Purges the files of the bucket from the CDN, in requests of up to 100 paths.
+ *
+ * @extends AbstractCdnPurgeHandler<PurgeCdnCacheUrl>
+ */
 #[AsMessageHandler]
-final class PurgeCdnCacheUrlHandler implements BatchHandlerInterface
+final class PurgeCdnCacheUrlHandler extends AbstractCdnPurgeHandler
 {
-    use BatchHandlerTrait;
-
-    public function __construct(
-        private readonly CloudflareCdnPurger $cdnPurger,
-        private readonly LoggerInterface $logger,
-    ) {
-    }
-
     public function __invoke(PurgeCdnCacheUrl $message, ?Acknowledger $ack = null): mixed
     {
-        return $this->handle($message, $ack);
+        return $this->purgeInBatch($message, $ack);
     }
 
-    /** @phpstan-ignore method.unused (called by BatchHandlerTrait) */
-    private function process(array $jobs): void
+    protected function keysOf(object $message): array
     {
-        $paths = array_map(static fn (array $job): string => $job[0]->path, $jobs);
-
-        try {
-            $this->cdnPurger->purge($paths);
-
-            foreach ($jobs as [$message, $ack]) {
-                $ack->ack();
-            }
-        } catch (Throwable $e) {
-            // A refusal for quota is retried once Cloudflare's quota has refilled
-            $this->logger->log($e instanceof CdnPurgeQuotaExceededException ? LogLevel::WARNING : LogLevel::ERROR, $e->getMessage(), [
-                'exception' => $e,
-                'extra' => [
-                    'paths' => $paths,
-                ],
-            ]);
-
-            foreach ($jobs as [$message, $ack]) {
-                $ack->nack($e);
-            }
-        }
+        return [$message->path];
     }
 
-    /** @phpstan-ignore method.unused (called by BatchHandlerTrait) */
-    private function getBatchSize(): int
+    protected function purge(array $keys): void
     {
-        // One batch is one Cloudflare request, so fill it up to the "max operations per request".
-        return CloudflareCdnPurger::MAX_FILES_PER_REQUEST;
+        $this->cdnPurger->purge($keys);
+    }
+
+    protected function getKeysName(): string
+    {
+        return 'paths';
     }
 }
