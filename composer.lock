@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "f2345f20d1f5738c75e065e9b7ea8a63",
+    "content-hash": "df467e0beb738004468b434595af432e",
     "packages": [
         {
             "name": "api-platform/core",
@@ -2339,12 +2339,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/FriendsOfSymfony/FOSElasticaBundle.git",
-                "reference": "89d2c45d668fc22a76b0c607941c3aec913d66e6"
+                "reference": "0fd9b96caa9e3fb7388bef4debd396169ac03a9c"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/FriendsOfSymfony/FOSElasticaBundle/zipball/89d2c45d668fc22a76b0c607941c3aec913d66e6",
-                "reference": "89d2c45d668fc22a76b0c607941c3aec913d66e6",
+                "url": "https://api.github.com/repos/FriendsOfSymfony/FOSElasticaBundle/zipball/0fd9b96caa9e3fb7388bef4debd396169ac03a9c",
+                "reference": "0fd9b96caa9e3fb7388bef4debd396169ac03a9c",
                 "shasum": ""
             },
             "require": {
@@ -2438,8 +2438,8 @@
                 "issues": "https://github.com/FriendsOfSymfony/FOSElasticaBundle/issues",
                 "source": "https://github.com/FriendsOfSymfony/FOSElasticaBundle/tree/master"
             },
-            "time": "2026-12-16T20:05:34+00:00",
-            "published-time": "2026-12-16T20:05:39+00:00"
+            "time": "2026-12-18T12:38:55+00:00",
+            "published-time": "2026-12-18T12:39:00+00:00"
         },
         {
             "name": "gedmo/doctrine-extensions",
@@ -19332,16 +19332,16 @@
         },
         {
             "name": "rector/rector",
-            "version": "2.9.5",
+            "version": "2.9.6",
             "source": {
                 "type": "git",
                 "url": "https://github.com/rectorphp/rector.git",
-                "reference": "ae2faa542579ec7945a22272b4c6d17104bcb3da"
+                "reference": "5e5402839363b6deee8d0ced59f6d6f84ac524f5"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/rectorphp/rector/zipball/ae2faa542579ec7945a22272b4c6d17104bcb3da",
-                "reference": "ae2faa542579ec7945a22272b4c6d17104bcb3da",
+                "url": "https://api.github.com/repos/rectorphp/rector/zipball/5e5402839363b6deee8d0ced59f6d6f84ac524f5",
+                "reference": "5e5402839363b6deee8d0ced59f6d6f84ac524f5",
                 "shasum": ""
             },
             "require": {
@@ -19379,7 +19379,7 @@
             ],
             "support": {
                 "issues": "https://github.com/rectorphp/rector/issues",
-                "source": "https://github.com/rectorphp/rector/tree/2.9.5"
+                "source": "https://github.com/rectorphp/rector/tree/2.9.6"
             },
             "funding": [
                 {
@@ -19387,8 +19387,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-13T21:12:58+00:00",
-            "published-time": "2026-12-13T21:13:04+00:00"
+            "time": "2026-12-15T12:04:34+00:00",
+            "published-time": "2026-12-15T12:04:41+00:00"
         },
         {
             "name": "rector/swiss-knife",
