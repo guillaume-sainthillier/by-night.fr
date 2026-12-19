@@ -770,6 +770,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *                 clear_object_manager?: scalar|Param|null, // Default: true
  *                 debug_logging?: bool|Param, // Default: true
  *                 query_builder_method?: scalar|Param|null, // Default: "createQueryBuilder"
+ *                 pagination_mode?: "offset"|"id_range"|Param, // "id_range" pages by blocks of identifiers instead of offsets (ORM, single integer identifier)
  *                 locale?: scalar|Param|null,
  *                 service?: scalar|Param|null,
  *             },
@@ -780,6 +781,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *                 delete?: scalar|Param|null, // Default: true
  *                 flush?: scalar|Param|null, // Default: true
  *                 defer?: bool|Param, // Default: false
+ *                 async?: bool|Param, // Index the changes from a Messenger worker (requires "fos_elastica.messenger") // Default: false
  *                 logger?: scalar|Param|null, // Default: false
  *                 service?: scalar|Param|null,
  *             },
@@ -821,6 +823,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *                     clear_object_manager?: scalar|Param|null, // Default: true
  *                     debug_logging?: bool|Param, // Default: true
  *                     query_builder_method?: scalar|Param|null, // Default: "createQueryBuilder"
+ *                     pagination_mode?: "offset"|"id_range"|Param, // "id_range" pages by blocks of identifiers instead of offsets (ORM, single integer identifier)
  *                     locale?: scalar|Param|null,
  *                     service?: scalar|Param|null,
  *                 },
@@ -831,6 +834,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *                     delete?: scalar|Param|null, // Default: true
  *                     flush?: scalar|Param|null, // Default: true
  *                     defer?: bool|Param, // Default: false
+ *                     async?: bool|Param, // Index the changes from a Messenger worker (requires "fos_elastica.messenger") // Default: false
  *                     logger?: scalar|Param|null, // Default: false
  *                     service?: scalar|Param|null,
  *                 },
@@ -895,6 +899,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     index_templates?: array<null|array{ // Default: []
  *         template_name?: scalar|Param|null, // Defaults to the name of the index template, but can be modified if the index name is different in ElasticSearch
  *         index_patterns?: list<scalar|Param|null>,
+ *         priority?: int|Param, // Default: 0
  *         client?: scalar|Param|null,
  *         settings?: mixed, // Default: []
  *         date_detection?: bool|Param,

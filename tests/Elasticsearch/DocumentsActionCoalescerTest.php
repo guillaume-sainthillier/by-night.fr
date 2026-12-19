@@ -11,11 +11,9 @@
 namespace App\Tests\Elasticsearch;
 
 use App\Elasticsearch\DocumentsActionCoalescer;
-use App\Elasticsearch\Message\DeleteManyDocumentsByIdentifiers;
-use App\Elasticsearch\Message\InsertManyDocuments;
-use App\Elasticsearch\Message\ReplaceManyDocuments;
-use App\Entity\Event;
-use App\Entity\User;
+use FOS\ElasticaBundle\Message\AsyncDeleteObjects;
+use FOS\ElasticaBundle\Message\AsyncInsertObjects;
+use FOS\ElasticaBundle\Message\AsyncReplaceObjects;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
@@ -24,46 +22,46 @@ final class DocumentsActionCoalescerTest extends TestCase
     public function testTheFlushesOfABatchMakeOneMessagePerAction(): void
     {
         $messages = DocumentsActionCoalescer::coalesce([
-            new InsertManyDocuments('event', Event::class, [1, 2]),
-            new ReplaceManyDocuments('event', Event::class, [10, 11]),
-            new InsertManyDocuments('event', Event::class, [3]),
-            new ReplaceManyDocuments('event', Event::class, [11, 12]),
-            new DeleteManyDocumentsByIdentifiers('event', [20], false),
-            new DeleteManyDocumentsByIdentifiers('event', [21], false),
+            new AsyncInsertObjects('event', ['1', '2']),
+            new AsyncReplaceObjects('event', ['10', '11']),
+            new AsyncInsertObjects('event', ['3']),
+            new AsyncReplaceObjects('event', ['11', '12']),
+            new AsyncDeleteObjects('event', ['20']),
+            new AsyncDeleteObjects('event', ['21']),
         ]);
 
         self::assertEquals([
-            new InsertManyDocuments('event', Event::class, [1, 2, 3]),
-            new ReplaceManyDocuments('event', Event::class, [10, 11, 12]),
-            new DeleteManyDocumentsByIdentifiers('event', [20, 21], false),
+            new AsyncInsertObjects('event', ['1', '2', '3']),
+            new AsyncReplaceObjects('event', ['10', '11', '12']),
+            new AsyncDeleteObjects('event', ['20', '21']),
         ], $messages);
     }
 
     public function testTheLastActionOnADocumentWins(): void
     {
         $messages = DocumentsActionCoalescer::coalesce([
-            new ReplaceManyDocuments('event', Event::class, [1, 2]),
+            new AsyncReplaceObjects('event', ['1', '2']),
             // 1 became a draft, then was published again; 2 became a draft
-            new DeleteManyDocumentsByIdentifiers('event', [1, 2], false),
-            new ReplaceManyDocuments('event', Event::class, [1]),
+            new AsyncDeleteObjects('event', ['1', '2']),
+            new AsyncReplaceObjects('event', ['1']),
         ]);
 
         self::assertEquals([
-            new ReplaceManyDocuments('event', Event::class, [1]),
-            new DeleteManyDocumentsByIdentifiers('event', [2], false),
+            new AsyncReplaceObjects('event', ['1']),
+            new AsyncDeleteObjects('event', ['2']),
         ], $messages);
     }
 
     public function testAnInsertedDocumentReplacedNextIsInserted(): void
     {
         $messages = DocumentsActionCoalescer::coalesce([
-            new InsertManyDocuments('event', Event::class, [1]),
-            new ReplaceManyDocuments('event', Event::class, [1, 2]),
+            new AsyncInsertObjects('event', ['1']),
+            new AsyncReplaceObjects('event', ['1', '2']),
         ]);
 
         self::assertEquals([
-            new InsertManyDocuments('event', Event::class, [1]),
-            new ReplaceManyDocuments('event', Event::class, [2]),
+            new AsyncInsertObjects('event', ['1']),
+            new AsyncReplaceObjects('event', ['2']),
         ], $messages);
     }
 
@@ -74,16 +72,16 @@ final class DocumentsActionCoalescerTest extends TestCase
 
         $messages = DocumentsActionCoalescer::coalesce([
             $first,
-            new ReplaceManyDocuments('event', Event::class, [1]),
-            new ReplaceManyDocuments('user', User::class, [5]),
+            new AsyncReplaceObjects('event', ['1']),
+            new AsyncReplaceObjects('user', ['5']),
             $last,
-            new ReplaceManyDocuments('event', Event::class, [2]),
+            new AsyncReplaceObjects('event', ['2']),
         ]);
 
         self::assertEquals([
             $first,
-            new ReplaceManyDocuments('event', Event::class, [1, 2]),
-            new ReplaceManyDocuments('user', User::class, [5]),
+            new AsyncReplaceObjects('event', ['1', '2']),
+            new AsyncReplaceObjects('user', ['5']),
             $last,
         ], $messages);
         self::assertSame($first, $messages[0]);

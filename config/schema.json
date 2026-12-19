@@ -3990,6 +3990,20 @@
                                                     "$ref": "#/$defs/types/scalar",
                                                     "default": "createQueryBuilder"
                                                 },
+                                                "pagination_mode": {
+                                                    "anyOf": [
+                                                        {
+                                                            "enum": [
+                                                                "offset",
+                                                                "id_range"
+                                                            ]
+                                                        },
+                                                        {
+                                                            "$ref": "#/$defs/types/param"
+                                                        }
+                                                    ],
+                                                    "description": "\"id_range\" pages by blocks of identifiers instead of offsets (ORM, single integer identifier)"
+                                                },
                                                 "locale": {
                                                     "$ref": "#/$defs/types/scalar"
                                                 },
@@ -4034,6 +4048,11 @@
                                                             "$ref": "#/$defs/types/boolean",
                                                             "default": false
                                                         },
+                                                        "async": {
+                                                            "$ref": "#/$defs/types/boolean",
+                                                            "default": false,
+                                                            "description": "Index the changes from a Messenger worker (requires \"fos_elastica.messenger\")"
+                                                        },
                                                         "logger": {
                                                             "$ref": "#/$defs/types/scalar",
                                                             "default": false
@@ -4057,6 +4076,7 @@
                                                 "delete": true,
                                                 "flush": true,
                                                 "defer": false,
+                                                "async": false,
                                                 "logger": false
                                             }
                                         },
@@ -4242,6 +4262,20 @@
                                                             "$ref": "#/$defs/types/scalar",
                                                             "default": "createQueryBuilder"
                                                         },
+                                                        "pagination_mode": {
+                                                            "anyOf": [
+                                                                {
+                                                                    "enum": [
+                                                                        "offset",
+                                                                        "id_range"
+                                                                    ]
+                                                                },
+                                                                {
+                                                                    "$ref": "#/$defs/types/param"
+                                                                }
+                                                            ],
+                                                            "description": "\"id_range\" pages by blocks of identifiers instead of offsets (ORM, single integer identifier)"
+                                                        },
                                                         "locale": {
                                                             "$ref": "#/$defs/types/scalar"
                                                         },
@@ -4286,6 +4320,11 @@
                                                                     "$ref": "#/$defs/types/boolean",
                                                                     "default": false
                                                                 },
+                                                                "async": {
+                                                                    "$ref": "#/$defs/types/boolean",
+                                                                    "default": false,
+                                                                    "description": "Index the changes from a Messenger worker (requires \"fos_elastica.messenger\")"
+                                                                },
                                                                 "logger": {
                                                                     "$ref": "#/$defs/types/scalar",
                                                                     "default": false
@@ -4309,6 +4348,7 @@
                                                         "delete": true,
                                                         "flush": true,
                                                         "defer": false,
+                                                        "async": false,
                                                         "logger": false
                                                     }
                                                 },

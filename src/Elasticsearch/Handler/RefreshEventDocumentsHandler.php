@@ -11,11 +11,10 @@
 namespace App\Elasticsearch\Handler;
 
 use App\Elasticsearch\Message\RefreshEventDocuments;
-use App\Elasticsearch\Message\ReplaceManyDocuments;
-use App\Entity\Event;
 use App\Repository\EventRepository;
 use Doctrine\ORM\QueryBuilder;
 use Elastica\Index;
+use FOS\ElasticaBundle\Message\AsyncReplaceObjects;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 use Symfony\Component\Messenger\MessageBusInterface;
@@ -45,7 +44,7 @@ final readonly class RefreshEventDocumentsHandler
         }
 
         foreach (array_chunk(array_keys($ids), self::CHUNK_SIZE) as $chunk) {
-            $this->messageBus->dispatch(new ReplaceManyDocuments($this->eventIndex->getName(), Event::class, $chunk));
+            $this->messageBus->dispatch(new AsyncReplaceObjects($this->eventIndex->getName(), array_map(strval(...), $chunk)));
         }
     }
 
