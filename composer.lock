@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "0f8e54436ee99dca777716f28ee33c3c",
+    "content-hash": "9ed652e8eb131b82cb79c11c9decbb30",
     "packages": [
         {
             "name": "api-platform/core",
@@ -16691,16 +16691,16 @@
     "packages-dev": [
         {
             "name": "ahmed-bhs/doctrine-doctor",
-            "version": "v2.21.0",
+            "version": "v2.22.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/ahmed-bhs/doctrine-doctor.git",
-                "reference": "5b923784d556e2cef2e5b4135c06d80f1c39f2a0"
+                "reference": "600143f874cdc811ec85b0c8f490e501dc0da8a8"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/ahmed-bhs/doctrine-doctor/zipball/5b923784d556e2cef2e5b4135c06d80f1c39f2a0",
-                "reference": "5b923784d556e2cef2e5b4135c06d80f1c39f2a0",
+                "url": "https://api.github.com/repos/ahmed-bhs/doctrine-doctor/zipball/600143f874cdc811ec85b0c8f490e501dc0da8a8",
+                "reference": "600143f874cdc811ec85b0c8f490e501dc0da8a8",
                 "shasum": ""
             },
             "require": {
@@ -16816,8 +16816,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-13T09:47:04+00:00",
-            "published-time": "2026-12-13T09:47:09+00:00"
+            "time": "2026-12-15T23:51:04+00:00",
+            "published-time": "2026-12-15T23:51:20+00:00"
         },
         {
             "name": "clue/ndjson-react",
