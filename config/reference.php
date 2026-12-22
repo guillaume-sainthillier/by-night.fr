@@ -252,11 +252,12 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         domains?: array<scalar|Param|null>,
  *         locales?: list<scalar|Param|null>,
  *     }>,
- *     globals?: array<Param|string|array{ // Default: []
+ *     globals?: array<Param|int|string|array{ // Default: []
  *         value?: mixed,
  *         message?: string|Param,
  *         parameters?: array<scalar|Param|null>,
  *         domain?: string|Param,
+ *         ...<string, mixed>
  *     }>,
  * }
  * @psalm-type WebLinkConfig = bool|array{ // Web links configuration
@@ -1928,6 +1929,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *             csrf_token_id?: scalar|Param|null, // Default: "two_factor"
  *             csrf_header?: scalar|Param|null, // Default: null
  *             csrf_token_manager?: scalar|Param|null, // Default: "scheb_two_factor.csrf_token_manager"
+ *             time_limit?: scalar|Param|null, // Default: 300
  *             provider?: scalar|Param|null, // Default: null
  *         },
  *     }>,
@@ -2172,6 +2174,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         profiles_sampler?: scalar|Param|null,
  *         profile_session_sample_rate?: float|Param, // The sampling factor to apply to continuous profiling sessions. A value of 0 disables continuous profiling, and a value of 1 profiles every session.
  *         profile_lifecycle?: "manual"|"trace"|Param, // Whether the continuous profiler is started and stopped manually ("manual") or runs while a sampled transaction is active ("trace").
+ *         profiler_factory?: scalar|Param|null,
  *         enable_logs?: bool|Param,
  *         log_flush_threshold?: mixed, // Default: null
  *         metric_flush_threshold?: mixed, // Default: null
@@ -2251,6 +2254,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         http_ssl_verify_peer?: bool|Param,
  *         http_ssl_native_ca?: bool|Param,
  *         http_compression?: bool|Param,
+ *         http_enable_curl_share_handle?: bool|Param,
  *         capture_silenced_errors?: bool|Param,
  *         max_request_body_size?: "none"|"never"|"small"|"medium"|"always"|Param,
  *         class_serializers?: array<scalar|Param|null>,
@@ -2260,6 +2264,10 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         capture_soft_fails?: bool|Param, // Default: true
  *         isolate_breadcrumbs_by_message?: bool|Param, // Default: false
  *         isolate_context_by_message?: bool|Param, // Default: false
+ *     },
+ *     scheduler?: bool|array{ // Sends cron check-ins for every recurring message of the Symfony Scheduler.
+ *         enabled?: bool|Param, // Resolved at compile time // Default: false
+ *         excluded_messages?: list<scalar|Param|null>,
  *     },
  *     tracing?: bool|array{
  *         enabled?: bool|Param, // Default: true
@@ -2425,6 +2433,9 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  * }
  * @psalm-type TwigExtraConfig = array{
  *     cache?: bool|array{
+ *         enabled?: bool|Param, // Resolved at compile time // Default: false
+ *     },
+ *     clock?: bool|array{
  *         enabled?: bool|Param, // Resolved at compile time // Default: false
  *     },
  *     html?: bool|array{
@@ -3234,6 +3245,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  * }
  * @psalm-type DoctrineDoctorConfig = array{
  *     enabled?: bool|Param, // Enable or disable Doctrine Doctor // Default: true
+ *     activation_cookie?: scalar|Param|null, // Only record and analyze requests that carry this cookie, e.g. DOCTRINE_DOCTOR (set by the browser extension). Null: every request. // Default: null
  *     locale?: scalar|Param|null, // Language of titles, descriptions and suggestions: en or fr. Missing translations fall back to English. // Default: "en"
  *     analysis?: array{
  *         exclude_third_party_entities?: bool|Param, // Exclude entities from vendor/ directory during analysis (recommended for cleaner reports) // Default: true
@@ -3535,6 +3547,12 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         embeddable_constructor_validation?: array{
  *             enabled?: bool|Param, // Default: true
  *         },
+ *         count_instead_of_exists?: array{
+ *             enabled?: bool|Param, // Enable detection of counts compared with zero to know whether a row exists // Default: true
+ *         },
+ *         having_without_aggregate?: array{
+ *             enabled?: bool|Param, // Enable detection of HAVING conditions on grouped columns that belong in WHERE // Default: true
+ *         },
  *         order_by_random?: array{
  *             enabled?: bool|Param, // Enable detection of ORDER BY RAND() and ORDER BY RANDOM() // Default: true
  *         },
@@ -3545,6 +3563,15 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         },
  *         write_without_where?: array{
  *             enabled?: bool|Param, // Enable detection of UPDATE and DELETE statements without a WHERE clause // Default: true
+ *         },
+ *         query_builder_condition_replaced?: array{
+ *             enabled?: bool|Param, // Enable detection of a QueryBuilder where() or having() that drops a condition set before it // Default: true
+ *         },
+ *         flush_in_loop_code?: array{
+ *             enabled?: bool|Param, // Enable detection, in the source, of flush() in a loop of a method that never clears the EntityManager // Default: true
+ *         },
+ *         counter_updated_in_php?: array{
+ *             enabled?: bool|Param, // Enable detection of a numeric entity field read, changed in PHP and written back without a lock // Default: true
  *         },
  *         redundant_index?: array{
  *             enabled?: bool|Param, // Enable detection of declared indexes that another index of the same table already provides // Default: true
