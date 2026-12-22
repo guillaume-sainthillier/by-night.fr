@@ -137,7 +137,7 @@
         "web-auth/webauthn-symfony-bundle": "^5.3.19"
     },
     "require-dev": {
-        "ahmed-bhs/doctrine-doctor": "^2.22.3",
+        "ahmed-bhs/doctrine-doctor": "^2.27.1",
         "api-platform/test": "5.0.15",
         "dama/doctrine-test-bundle": "^8.8.0",
         "doctrine/doctrine-fixtures-bundle": "^4.3.1",
