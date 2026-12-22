@@ -147,6 +147,13 @@
             "type": "soft_delete_without_filter",
             "title": "Soft Delete Without Filter: DeletedPage::$deletedAt",
             "file": "src/Entity/DeletedPage.php"
+        },
+        {
+            "id": "030eb681d2",
+            "severity": "warning",
+            "type": "flush_in_loop_code",
+            "title": "flush() in a Loop Without clear(): TransfersCleanupCommand::__invoke()",
+            "file": "src/Command/TransfersCleanupCommand.php"
         }
     ]
 }
