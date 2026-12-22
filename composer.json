@@ -54,7 +54,7 @@
         "intervention/image-driver-vips": "^4.2.0",
         "jbtronics/2fa-webauthn": "^3.4",
         "jean85/pretty-package-versions": "^2.1.1",
-        "knpuniversity/oauth2-client-bundle": "^2.20.2",
+        "knpuniversity/oauth2-client-bundle": "^2.20.4",
         "league/flysystem-aws-s3-v3": "^3.35.3",
         "league/flysystem-bundle": "^3.7.1",
         "league/flysystem-memory": "^3.31",
