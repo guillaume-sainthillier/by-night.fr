@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "e16773ca50ffdf5e741582934c2e24cf",
+    "content-hash": "388685a053b350b360294f1c375f6f2a",
     "packages": [
         {
             "name": "api-platform/core",
@@ -2339,12 +2339,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/FriendsOfSymfony/FOSElasticaBundle.git",
-                "reference": "0fd9b96caa9e3fb7388bef4debd396169ac03a9c"
+                "reference": "d38534219678d3fa0fc21d2db7bdfaca1908fd17"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/FriendsOfSymfony/FOSElasticaBundle/zipball/0fd9b96caa9e3fb7388bef4debd396169ac03a9c",
-                "reference": "0fd9b96caa9e3fb7388bef4debd396169ac03a9c",
+                "url": "https://api.github.com/repos/FriendsOfSymfony/FOSElasticaBundle/zipball/d38534219678d3fa0fc21d2db7bdfaca1908fd17",
+                "reference": "d38534219678d3fa0fc21d2db7bdfaca1908fd17",
                 "shasum": ""
             },
             "require": {
@@ -2375,9 +2375,9 @@
                 "nyholm/psr7": "^1.8",
                 "php-cs-fixer/shim": "3.60.0",
                 "phpstan/extension-installer": "^1.1",
-                "phpstan/phpstan": "^1.12",
-                "phpstan/phpstan-phpunit": "^1.4",
-                "phpstan/phpstan-symfony": "^1.4",
+                "phpstan/phpstan": "^2.2",
+                "phpstan/phpstan-phpunit": "^2.0",
+                "phpstan/phpstan-symfony": "^2.0",
                 "phpunit/phpunit": "^9.5",
                 "symfony/expression-language": "^6.4 || ^7.4 || ^8.0",
                 "symfony/http-client": "^6.4 || ^7.4 || ^8.0",
@@ -2438,8 +2438,8 @@
                 "issues": "https://github.com/FriendsOfSymfony/FOSElasticaBundle/issues",
                 "source": "https://github.com/FriendsOfSymfony/FOSElasticaBundle/tree/master"
             },
-            "time": "2026-12-18T12:38:55+00:00",
-            "published-time": "2026-12-18T12:39:00+00:00"
+            "time": "2026-12-21T15:54:24+00:00",
+            "published-time": "2026-12-21T15:54:30+00:00"
         },
         {
             "name": "gedmo/doctrine-extensions",
@@ -19270,16 +19270,16 @@
         },
         {
             "name": "rector/rector",
-            "version": "2.9.6",
+            "version": "2.9.7",
             "source": {
                 "type": "git",
                 "url": "https://github.com/rectorphp/rector.git",
-                "reference": "5e5402839363b6deee8d0ced59f6d6f84ac524f5"
+                "reference": "f6376070f17ac83465b97651d9645b9860dbac0c"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/rectorphp/rector/zipball/5e5402839363b6deee8d0ced59f6d6f84ac524f5",
-                "reference": "5e5402839363b6deee8d0ced59f6d6f84ac524f5",
+                "url": "https://api.github.com/repos/rectorphp/rector/zipball/f6376070f17ac83465b97651d9645b9860dbac0c",
+                "reference": "f6376070f17ac83465b97651d9645b9860dbac0c",
                 "shasum": ""
             },
             "require": {
@@ -19317,7 +19317,7 @@
             ],
             "support": {
                 "issues": "https://github.com/rectorphp/rector/issues",
-                "source": "https://github.com/rectorphp/rector/tree/2.9.6"
+                "source": "https://github.com/rectorphp/rector/tree/2.9.7"
             },
             "funding": [
                 {
@@ -19325,8 +19325,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-15T12:04:34+00:00",
-            "published-time": "2026-12-15T12:04:41+00:00"
+            "time": "2026-12-18T15:21:15+00:00",
+            "published-time": "2026-12-18T15:21:22+00:00"
         },
         {
             "name": "rector/swiss-knife",
