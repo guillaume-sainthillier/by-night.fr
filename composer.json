@@ -150,7 +150,7 @@
         "phpunit/phpunit": "^13.5.4",
         "rector/rector": "^2.9.7",
         "rector/swiss-knife": "^2.7.0",
-        "shipmonk/dead-code-detector": "^1.6.0",
+        "shipmonk/dead-code-detector": "^1.6.1",
         "symfony/browser-kit": "~8.2.1",
         "symfony/debug-bundle": "~8.2.0",
         "symfony/maker-bundle": "^1.68.0",
