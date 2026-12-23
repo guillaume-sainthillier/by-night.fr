@@ -130,8 +130,8 @@
         "symfony/yaml": "~8.2.1",
         "symfonycasts/reset-password-bundle": "^1.26.1",
         "symfonycasts/verify-email-bundle": "^1.19.0",
-        "twig/extra-bundle": "^3.31.0",
-        "twig/intl-extra": "^3.31.0",
+        "twig/extra-bundle": "^3.32.0",
+        "twig/intl-extra": "^3.32.0",
         "twig/string-extra": "^3.24",
         "vich/uploader-bundle": "^3.0.0",
         "web-auth/webauthn-symfony-bundle": "^5.3.19"
