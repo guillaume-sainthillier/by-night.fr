@@ -51,7 +51,7 @@
         "erusev/parsedown": "^1.8.0",
         "friendsofsymfony/elastica-bundle": "^7.2",
         "huluti/breadcrumbs-bundle": "^1.7.1",
-        "intervention/image-driver-vips": "^4.2.0",
+        "intervention/image-driver-vips": "^4.2.1",
         "jbtronics/2fa-webauthn": "^3.4",
         "jean85/pretty-package-versions": "^2.1.1",
         "knpuniversity/oauth2-client-bundle": "^2.20.4",
