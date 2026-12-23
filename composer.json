@@ -155,7 +155,7 @@
         "symfony/debug-bundle": "~8.2.0",
         "symfony/maker-bundle": "^1.68.0",
         "symfony/web-profiler-bundle": "~8.2.1",
-        "vincentlanglet/twig-cs-fixer": "^4.2.0",
+        "vincentlanglet/twig-cs-fixer": "^4.2.1",
         "zenstruck/foundry": "^2.17.1"
     },
     "replace": {
