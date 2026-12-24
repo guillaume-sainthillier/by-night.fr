@@ -11,7 +11,9 @@
 namespace App\Messenger;
 
 use App\Elasticsearch\DocumentsActionCoalescer;
+use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\MessageBusInterface;
+use Symfony\Component\Messenger\Stamp\StampInterface;
 use Symfony\Contracts\Service\ResetInterface;
 
 /**
@@ -24,12 +26,13 @@ use Symfony\Contracts\Service\ResetInterface;
  * dispatched by the FOS Elastica postFlush listener. Sent immediately, such a message
  * can reach its worker before the commit, and the worker then finds nothing to load.
  *
- * The Elasticsearch messages held are released as one per index and action
- * ({@see DocumentsActionCoalescer}): a batch flushes several times.
+ * It is FOSElastica's bus too (fos_elastica.yaml, messenger.bus), so the messages of its
+ * async listener wait for the commit as well. They are released as one per index and
+ * action ({@see DocumentsActionCoalescer}): a batch flushes several times.
  *
  * Outside a transaction this is a plain pass-through to the bus.
  */
-final class TransactionalMessageDispatcher implements ResetInterface
+final class TransactionalMessageDispatcher implements MessageBusInterface, ResetInterface
 {
     private bool $inTransaction = false;
 
@@ -47,16 +50,19 @@ final class TransactionalMessageDispatcher implements ResetInterface
 
     /**
      * Dispatch now, or hold the message until commit() when a transaction is open.
+     *
+     * @param StampInterface[] $stamps
      */
-    public function dispatch(object $message): void
+    public function dispatch(object $message, array $stamps = []): Envelope
     {
-        if ($this->inTransaction) {
-            $this->pending[] = $message;
-
-            return;
+        if (!$this->inTransaction) {
+            return $this->messageBus->dispatch($message, $stamps);
         }
 
-        $this->messageBus->dispatch($message);
+        // Held as an envelope only when it carries stamps: the coalescer reads the bare messages
+        $this->pending[] = [] === $stamps ? $message : Envelope::wrap($message, $stamps);
+
+        return Envelope::wrap($message, $stamps);
     }
 
     /**

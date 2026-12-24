@@ -10,11 +10,10 @@
 
 namespace App\Elasticsearch;
 
-use App\Elasticsearch\Message\DeleteManyDocumentsByIdentifiers;
-use App\Elasticsearch\Message\ReplaceManyDocuments;
-use App\Entity\Place;
 use App\Repository\PlaceRepository;
 use Elastica\Index;
+use FOS\ElasticaBundle\Message\AsyncDeleteObjects;
+use FOS\ElasticaBundle\Message\AsyncReplaceObjects;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Messenger\MessageBusInterface;
 
@@ -45,7 +44,7 @@ final readonly class PlaceDocuments
         foreach (array_chunk($placeIds, self::CHUNK_SIZE) as $chunk) {
             $searchable = $this->placeRepository->onlySearchable($chunk);
             if ([] !== $searchable) {
-                $this->messageBus->dispatch(new ReplaceManyDocuments($this->placeIndex->getName(), Place::class, $searchable));
+                $this->messageBus->dispatch(new AsyncReplaceObjects($this->placeIndex->getName(), array_map(strval(...), $searchable)));
             }
         }
     }
@@ -58,7 +57,7 @@ final readonly class PlaceDocuments
     public function remove(array $placeIds): void
     {
         foreach (array_chunk($placeIds, self::CHUNK_SIZE) as $chunk) {
-            $this->messageBus->dispatch(new DeleteManyDocumentsByIdentifiers($this->placeIndex->getName(), $chunk, false));
+            $this->messageBus->dispatch(new AsyncDeleteObjects($this->placeIndex->getName(), array_map(strval(...), $chunk)));
         }
     }
 }
