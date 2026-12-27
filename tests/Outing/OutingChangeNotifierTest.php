@@ -384,9 +384,15 @@ final class OutingChangeNotifierTest extends AppKernelTestCase
         self::mockTime(false);
     }
 
+    /**
+     * At a time in PHP's zone, as the clock gives it to the command: the flags are stored in it, and a time in another
+     * zone is not converted before it is compared to them.
+     */
     private function runAlerts(string $at = 'now'): OutingAlertRun
     {
-        return self::getContainer()->get(OutingChangeNotifier::class)->sendFlagged(new DateTimeImmutable($at));
+        $now = new DateTimeImmutable($at)->setTimezone(new DateTimeImmutable()->getTimezone());
+
+        return self::getContainer()->get(OutingChangeNotifier::class)->sendFlagged($now);
     }
 
     private function flag(Event $event): ?DateTimeImmutable
