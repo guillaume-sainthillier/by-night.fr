@@ -24,9 +24,9 @@ use App\Factory\PlaceFactory;
 use App\Factory\TagFactory;
 use App\Tests\AppKernelTestCase;
 use App\Tests\Stats\CountsUpcomingEvents;
-use DateTimeImmutable;
 use Doctrine\Bundle\DoctrineBundle\Middleware\BacktraceDebugDataHolder;
 use IntlDateFormatter;
+use Silarhi\TimeBundle\Calendar\AppCalendar;
 
 /**
  * GET /api/search/suggestions fills the search panel before a word is typed: around the city of the page when it
@@ -112,7 +112,7 @@ final class SearchSuggestionsProviderTest extends AppKernelTestCase
         $toulouse = CityFactory::toulouse()->create();
         $place = PlaceFactory::createOne(['city' => $toulouse, 'country' => $toulouse->getCountry()]);
         foreach (range(1, 5) as $i) {
-            EventTimesheetFactory::new()->on('today')->create(['event' => $this->event('Soirée ' . $i, $place, TagFactory::createOne(), 'today', 'today')]);
+            EventTimesheetFactory::new()->on(AppCalendar::get()->today()->format('Y-m-d'))->create(['event' => $this->event('Soirée ' . $i, $place, TagFactory::createOne(), 'today', 'today')]);
         }
         self::counter()->refresh();
         // A fresh kernel, so nothing comes from the identity map
@@ -130,17 +130,19 @@ final class SearchSuggestionsProviderTest extends AppKernelTestCase
     }
 
     /**
-     * Today as the suggestions write it
+     * Today as the suggestions write it: the day of the app, not the one of the suite's zone
      */
     private function day(string $pattern): string
     {
-        return (string) new IntlDateFormatter('fr_FR', IntlDateFormatter::NONE, IntlDateFormatter::NONE, null, null, $pattern)->format(new DateTimeImmutable('today'));
+        return (string) new IntlDateFormatter('fr_FR', IntlDateFormatter::NONE, IntlDateFormatter::NONE, null, null, $pattern)->format(AppCalendar::get()->today());
     }
 
     private function event(string $name, Place $place, Tag $category, string $start, string $end): Event
     {
+        $today = AppCalendar::get()->today();
+
         return EventFactory::new()
-            ->withDates(new DateTimeImmutable($start), new DateTimeImmutable($end))
+            ->withDates($today->modify($start), $today->modify($end))
             ->create(['name' => $name, 'place' => $place, 'sourceCategory' => $category]);
     }
 
