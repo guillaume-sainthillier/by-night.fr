@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "7d200b8f4c53729156305d9de483b426",
+    "content-hash": "d4242521abae1fa781bb938f93f7c978",
     "packages": [
         {
             "name": "api-platform/core",
@@ -21205,16 +21205,16 @@
         },
         {
             "name": "zenstruck/foundry",
-            "version": "v2.17.1",
+            "version": "v2.18.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/zenstruck/foundry.git",
-                "reference": "47fb82606cffb570f8b4fdb201cb307f238b9bbf"
+                "reference": "c8a3dd53c43b004434502e9274548f1d27dec33b"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/zenstruck/foundry/zipball/47fb82606cffb570f8b4fdb201cb307f238b9bbf",
-                "reference": "47fb82606cffb570f8b4fdb201cb307f238b9bbf",
+                "url": "https://api.github.com/repos/zenstruck/foundry/zipball/c8a3dd53c43b004434502e9274548f1d27dec33b",
+                "reference": "c8a3dd53c43b004434502e9274548f1d27dec33b",
                 "shasum": ""
             },
             "require": {
@@ -21317,7 +21317,7 @@
             ],
             "support": {
                 "issues": "https://github.com/zenstruck/foundry/issues",
-                "source": "https://github.com/zenstruck/foundry/tree/v2.17.1"
+                "source": "https://github.com/zenstruck/foundry/tree/v2.18.0"
             },
             "funding": [
                 {
@@ -21329,8 +21329,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-01T10:51:29+00:00",
-            "published-time": "2026-12-01T10:51:36+00:00"
+            "time": "2026-12-23T09:10:27+00:00",
+            "published-time": "2026-12-23T09:10:32+00:00"
         }
     ],
     "aliases": [],
