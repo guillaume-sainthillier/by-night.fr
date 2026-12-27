@@ -19,6 +19,7 @@ use App\Tests\Stats\CountsUpcomingEvents;
 use DateTimeImmutable;
 use IntlDateFormatter;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Silarhi\TimeBundle\Calendar\AppCalendar;
 use Symfony\Component\HttpFoundation\Response;
 
 use function Zenstruck\Foundry\Persistence\refresh;
@@ -69,10 +70,10 @@ final class DatePageTest extends AppWebTestCase
 
         $client->request('GET', '/toulouse/ce-week-end');
 
-        $friday = new DateTimeImmutable('friday this week');
-        $from = max($friday, new DateTimeImmutable('today'));
+        $today = AppCalendar::get()->today();
+        $from = max($today->modify('friday this week'), $today);
         // On Sunday the weekend left is that day alone: "dimanche 25 octobre", without "du … au"
-        $days = $from == new DateTimeImmutable('sunday this week') ? '' : 'du ';
+        $days = $from == $today->modify('sunday this week') ? '' : 'du ';
         self::assertSelectorTextContains('.agenda-header-card p', '3 sorties à Toulouse ' . $days . strtolower(new IntlDateFormatter('fr', pattern: 'EEEE d')->format($from)));
     }
 
