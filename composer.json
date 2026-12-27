@@ -113,7 +113,7 @@
         "symfony/polyfill-apcu": "^1.44.1",
         "symfony/process": "~8.2.2",
         "symfony/rate-limiter": "~8.2.1",
-        "symfony/reprise": "^1.5.1",
+        "symfony/reprise": "^1.6.0",
         "symfony/routing": "~8.2.2",
         "symfony/runtime": "~8.2.1",
         "symfony/security-bundle": "~8.2.2",
