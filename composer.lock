@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "b90f4b6eafe3206ae54feca99a1189d1",
+    "content-hash": "85fcce6a96781efd07805c1f2cbe50c3",
     "packages": [
         {
             "name": "api-platform/core",
@@ -5109,16 +5109,16 @@
         },
         {
             "name": "openspout/openspout",
-            "version": "v5.18.0",
+            "version": "v5.18.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/openspout/openspout.git",
-                "reference": "3db432ceb258928c6ec2f1b0e0fa285462811971"
+                "reference": "d087bf673da3ecf916287b6d0823ad6758958354"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/openspout/openspout/zipball/3db432ceb258928c6ec2f1b0e0fa285462811971",
-                "reference": "3db432ceb258928c6ec2f1b0e0fa285462811971",
+                "url": "https://api.github.com/repos/openspout/openspout/zipball/d087bf673da3ecf916287b6d0823ad6758958354",
+                "reference": "d087bf673da3ecf916287b6d0823ad6758958354",
                 "shasum": ""
             },
             "require": {
@@ -5189,7 +5189,7 @@
             ],
             "support": {
                 "issues": "https://github.com/openspout/openspout/issues",
-                "source": "https://github.com/openspout/openspout/tree/v5.18.0"
+                "source": "https://github.com/openspout/openspout/tree/v5.18.1"
             },
             "funding": [
                 {
@@ -5201,8 +5201,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-25T07:19:12+00:00",
-            "published-time": "2026-12-25T07:24:37+00:00"
+            "time": "2026-12-25T17:25:02+00:00",
+            "published-time": "2026-12-25T17:30:20+00:00"
         },
         {
             "name": "opis/json-schema",
