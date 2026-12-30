@@ -11,7 +11,7 @@
         "@algolia/autocomplete-js": "^1.19.15",
         "@algolia/autocomplete-plugin-recent-searches": "^1.19.15",
         "@algolia/autocomplete-theme-classic": "^1.19.15",
-        "@fontsource-variable/epilogue": "^5.3.1",
+        "@fontsource-variable/epilogue": "^6.0.0",
         "@googlemaps/js-api-loader": "^2.1.3",
         "@maskito/core": "^5.7.0",
         "@maskito/kit": "^5.7.0",
