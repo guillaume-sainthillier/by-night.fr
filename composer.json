@@ -72,7 +72,7 @@
         "scheb/2fa-backup-code": "^8.11.0",
         "scheb/2fa-bundle": "^8.11.0",
         "scheb/2fa-google-authenticator": "^8.11.0",
-        "sentry/sentry-symfony": "^5.18.0",
+        "sentry/sentry-symfony": "^6.0.0",
         "silarhi/app-js-bundle": "^1.1",
         "silarhi/cap-bundle": "^1.0",
         "silarhi/cursor-pagination": "^2.4.0",
