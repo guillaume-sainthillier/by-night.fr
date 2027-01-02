@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "093f793e124ced4d8bc7fe8fe1216738",
+    "content-hash": "ade9691b8ad7bc4cd403bcfaaf2bc7b6",
     "packages": [
         {
             "name": "api-platform/core",
@@ -15721,16 +15721,16 @@
         },
         {
             "name": "symfonycasts/reset-password-bundle",
-            "version": "v1.27.0",
+            "version": "v1.28.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/SymfonyCasts/reset-password-bundle.git",
-                "reference": "89d6bd0eebeb21da6349292171882d2cbeaf3530"
+                "reference": "933e4d7412b53212984ebaf371465471cb5971ca"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/SymfonyCasts/reset-password-bundle/zipball/89d6bd0eebeb21da6349292171882d2cbeaf3530",
-                "reference": "89d6bd0eebeb21da6349292171882d2cbeaf3530",
+                "url": "https://api.github.com/repos/SymfonyCasts/reset-password-bundle/zipball/933e4d7412b53212984ebaf371465471cb5971ca",
+                "reference": "933e4d7412b53212984ebaf371465471cb5971ca",
                 "shasum": ""
             },
             "require": {
@@ -15764,7 +15764,7 @@
             "description": "Symfony bundle that adds password reset functionality.",
             "support": {
                 "issues": "https://github.com/SymfonyCasts/reset-password-bundle/issues",
-                "source": "https://github.com/SymfonyCasts/reset-password-bundle/tree/v1.27.0"
+                "source": "https://github.com/SymfonyCasts/reset-password-bundle/tree/v1.28.0"
             },
             "funding": [
                 {
@@ -15772,8 +15772,8 @@
                     "type": "custom"
                 }
             ],
-            "time": "2026-12-23T18:46:17+00:00",
-            "published-time": "2026-12-23T18:48:50+00:00"
+            "time": "2026-12-29T15:31:32+00:00",
+            "published-time": "2026-12-29T15:34:29+00:00"
         },
         {
             "name": "symfonycasts/verify-email-bundle",
