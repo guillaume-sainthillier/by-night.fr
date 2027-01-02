@@ -128,7 +128,7 @@
         "symfony/validator": "~8.2.3",
         "symfony/web-link": "~8.2.3",
         "symfony/yaml": "~8.2.3",
-        "symfonycasts/reset-password-bundle": "^1.27.0",
+        "symfonycasts/reset-password-bundle": "^1.28.0",
         "symfonycasts/verify-email-bundle": "^1.19.0",
         "twig/extra-bundle": "^3.32.0",
         "twig/intl-extra": "^3.32.0",
