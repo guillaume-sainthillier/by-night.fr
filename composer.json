@@ -134,7 +134,7 @@
         "twig/intl-extra": "^3.32.0",
         "twig/string-extra": "^3.24",
         "vich/uploader-bundle": "^3.0.0",
-        "web-auth/webauthn-symfony-bundle": "^5.4.2"
+        "web-auth/webauthn-symfony-bundle": "^5.4.4"
     },
     "require-dev": {
         "ahmed-bhs/doctrine-doctor": "^2.27.2",

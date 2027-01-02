@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "3d4368ab0a25f81e138f3b0a79812cbb",
+    "content-hash": "dc4a8b1b01cd448bcc31240e0770601a",
     "packages": [
         {
             "name": "api-platform/core",
@@ -8346,16 +8346,16 @@
         },
         {
             "name": "spomky-labs/cbor-php",
-            "version": "3.5.1",
+            "version": "3.5.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Spomky-Labs/cbor-php.git",
-                "reference": "0fe47ba58ebba10c7748cdcca0ec69650dc669db"
+                "reference": "803cc0592deae69340e0f1834fc60a5b1252ddc0"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Spomky-Labs/cbor-php/zipball/0fe47ba58ebba10c7748cdcca0ec69650dc669db",
-                "reference": "0fe47ba58ebba10c7748cdcca0ec69650dc669db",
+                "url": "https://api.github.com/repos/Spomky-Labs/cbor-php/zipball/803cc0592deae69340e0f1834fc60a5b1252ddc0",
+                "reference": "803cc0592deae69340e0f1834fc60a5b1252ddc0",
                 "shasum": ""
             },
             "require": {
@@ -8401,7 +8401,7 @@
             ],
             "support": {
                 "issues": "https://github.com/Spomky-Labs/cbor-php/issues",
-                "source": "https://github.com/Spomky-Labs/cbor-php/tree/3.5.1"
+                "source": "https://github.com/Spomky-Labs/cbor-php/tree/3.5.2"
             },
             "funding": [
                 {
@@ -8413,8 +8413,8 @@
                     "type": "patreon"
                 }
             ],
-            "time": "2026-12-23T15:14:15+00:00",
-            "published-time": "2026-12-24T22:22:43+00:00"
+            "time": "2026-12-31T16:23:27+00:00",
+            "published-time": "2026-12-31T16:27:47+00:00"
         },
         {
             "name": "spomky-labs/otphp",
@@ -16398,7 +16398,7 @@
         },
         {
             "name": "web-auth/webauthn-lib",
-            "version": "5.4.2",
+            "version": "5.4.4",
             "source": {
                 "type": "git",
                 "url": "https://github.com/web-auth/webauthn-lib.git",
@@ -16467,7 +16467,7 @@
                 "webauthn"
             ],
             "support": {
-                "source": "https://github.com/web-auth/webauthn-lib/tree/5.4.2"
+                "source": "https://github.com/web-auth/webauthn-lib/tree/5.4.4"
             },
             "funding": [
                 {
@@ -16480,20 +16480,20 @@
                 }
             ],
             "time": "2026-12-25T14:25:48+00:00",
-            "published-time": "2026-12-27T18:12:37+00:00"
+            "published-time": "2026-12-29T21:50:35+00:00"
         },
         {
             "name": "web-auth/webauthn-symfony-bundle",
-            "version": "5.4.2",
+            "version": "5.4.4",
             "source": {
                 "type": "git",
                 "url": "https://github.com/web-auth/webauthn-symfony-bundle.git",
-                "reference": "b0564570af8c57efe01d4eac7ac2af71e3479efb"
+                "reference": "9467846414694374af9c69e55d2ac3979b870002"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/web-auth/webauthn-symfony-bundle/zipball/b0564570af8c57efe01d4eac7ac2af71e3479efb",
-                "reference": "b0564570af8c57efe01d4eac7ac2af71e3479efb",
+                "url": "https://api.github.com/repos/web-auth/webauthn-symfony-bundle/zipball/9467846414694374af9c69e55d2ac3979b870002",
+                "reference": "9467846414694374af9c69e55d2ac3979b870002",
                 "shasum": ""
             },
             "require": {
@@ -16551,7 +16551,7 @@
                 "webauthn"
             ],
             "support": {
-                "source": "https://github.com/web-auth/webauthn-symfony-bundle/tree/5.4.2"
+                "source": "https://github.com/web-auth/webauthn-symfony-bundle/tree/5.4.4"
             },
             "funding": [
                 {
@@ -16563,8 +16563,8 @@
                     "type": "patreon"
                 }
             ],
-            "time": "2026-12-27T18:06:15+00:00",
-            "published-time": "2026-12-27T18:12:37+00:00"
+            "time": "2026-12-29T21:40:53+00:00",
+            "published-time": "2026-12-29T21:50:36+00:00"
         },
         {
             "name": "webmozart/assert",
