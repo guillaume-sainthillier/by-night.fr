@@ -250,7 +250,7 @@ importers:
         version: 11.3.0
       sweetalert2:
         specifier: ^11.26.28
-        version: 11.26.31
+        version: 11.27.1
       tom-select:
         specifier: ^2.7.0
         version: 2.7.0
@@ -2356,8 +2356,8 @@ packages:
     resolution: {integrity: sha512-1tB5mhVo7U+ETBKNf92xT4hrQa3pm0MZ0PQvuDnWgAAGHDsfp4lPSpiS6psrSiet87wyGPh9ft6wmhOMQ0hDiw==}
     engines: {node: '>=14.16'}
 
-  sweetalert2@11.26.31:
-    resolution: {integrity: sha512-e35nrDe+bSFb/9FXz3CDCY4l2oxrjRY0CaWgi6ccKHKpOU3upTLzKnixbseWE7J+nTKv3D6dthnl6/bsjU1rQQ==}
+  sweetalert2@11.27.1:
+    resolution: {integrity: sha512-mVJJeQgZYAl939tIu6fdx08+OHHRBmqiq3Rqx//CdzC8B8qkANUBI20vOtDpD7DQhImbfuT6geQkHwH2B8rwfA==}
 
   tagged-tag@1.0.0:
     resolution: {integrity: sha512-yEFYrVhod+hdNyx7g5Bnkkb0G6si8HJurOoOEgC8B/O0uXLHlaey/65KRv6cuWBNhBgHKAROVpc7QyYqE5gFng==}
@@ -4332,7 +4332,7 @@ snapshots:
 
   strip-json-comments@5.0.3: {}
 
-  sweetalert2@11.26.31: {}
+  sweetalert2@11.27.1: {}
 
   tagged-tag@1.0.0: {}
 
