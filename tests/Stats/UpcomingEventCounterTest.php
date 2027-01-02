@@ -10,8 +10,6 @@
 
 namespace App\Tests\Stats;
 
-use App\Elasticsearch\Message\ReplaceManyDocuments;
-use App\Entity\Place;
 use App\Factory\CityFactory;
 use App\Factory\EventFactory;
 use App\Factory\PlaceFactory;
@@ -21,6 +19,7 @@ use App\Stats\UpcomingEventCounter;
 use App\Tests\AppKernelTestCase;
 use DateTimeImmutable;
 use Elastica\Index;
+use FOS\ElasticaBundle\Message\AsyncReplaceObjects;
 use Symfony\Component\Messenger\Transport\InMemory\InMemoryTransport;
 
 use function Zenstruck\Foundry\Persistence\refresh;
@@ -173,12 +172,11 @@ final class UpcomingEventCounterTest extends AppKernelTestCase
         self::assertInstanceOf(Index::class, $index);
         $replaced = array_values(array_filter(
             array_map(static fn ($envelope): object => $envelope->getMessage(), $transport->getSent()),
-            static fn (object $message): bool => $message instanceof ReplaceManyDocuments && $index->getName() === $message->getIndexName(),
+            static fn (object $message): bool => $message instanceof AsyncReplaceObjects && $index->getName() === $message->getIndexName(),
         ));
         self::assertCount(1, $replaced);
-        self::assertInstanceOf(ReplaceManyDocuments::class, $replaced[0]);
-        self::assertSame(Place::class, $replaced[0]->getEntityClass());
-        self::assertSame([$opening->getId()], $replaced[0]->getEntityIds());
+        self::assertInstanceOf(AsyncReplaceObjects::class, $replaced[0]);
+        self::assertSame([(string) $opening->getId()], $replaced[0]->getIdentifiers());
     }
 
     /**

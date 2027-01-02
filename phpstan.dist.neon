@@ -68,7 +68,7 @@ parameters:
         # the inputs of the API and the MCP tools, built by the serializer (App\Api\Input\QueryInputMapper)
         - '#^Unused App\\Api\\Model\\\w+Input::__construct#'
         # referenced by string in config/packages/fos_elastica.yaml (query_builder_method)
-        - '#^Unused App\\Repository\\EventRepository::createIsActiveQueryBuilder#'
+        - '#^Unused App\\Repository\\(EventRepository::createIsActiveQueryBuilder|PlaceRepository::createSearchIndexQueryBuilder)#'
         - identifier: shipmonk.deadProperty.neverRead
           paths:
               - src/Api

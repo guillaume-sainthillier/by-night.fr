@@ -12,11 +12,11 @@ namespace App\Tests\Elasticsearch;
 
 use App\Elasticsearch\Handler\RefreshEventDocumentsHandler;
 use App\Elasticsearch\Message\RefreshEventDocuments;
-use App\Elasticsearch\Message\ReplaceManyDocuments;
 use App\Factory\EventFactory;
 use App\Factory\PlaceFactory;
 use App\Factory\TagFactory;
 use App\Tests\AppKernelTestCase;
+use FOS\ElasticaBundle\Message\AsyncReplaceObjects;
 use Symfony\Component\Messenger\Transport\InMemory\InMemoryTransport;
 
 final class RefreshEventDocumentsHandlerTest extends AppKernelTestCase
@@ -67,8 +67,8 @@ final class RefreshEventDocumentsHandlerTest extends AppKernelTestCase
         $ids = [];
         foreach ($transport->getSent() as $envelope) {
             $sent = $envelope->getMessage();
-            self::assertInstanceOf(ReplaceManyDocuments::class, $sent);
-            array_push($ids, ...$sent->getEntityIds());
+            self::assertInstanceOf(AsyncReplaceObjects::class, $sent);
+            array_push($ids, ...array_map(intval(...), $sent->getIdentifiers()));
         }
 
         return $ids;

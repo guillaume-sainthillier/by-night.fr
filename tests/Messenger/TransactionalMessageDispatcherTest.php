@@ -10,9 +10,8 @@
 
 namespace App\Tests\Messenger;
 
-use App\Elasticsearch\Message\ReplaceManyDocuments;
-use App\Entity\Event;
 use App\Messenger\TransactionalMessageDispatcher;
+use FOS\ElasticaBundle\Message\AsyncReplaceObjects;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 use Symfony\Component\Messenger\Envelope;
@@ -73,11 +72,11 @@ final class TransactionalMessageDispatcherTest extends TestCase
     public function testTheElasticsearchMessagesOfATransactionLeaveAsOne(): void
     {
         $this->dispatcher->begin();
-        $this->dispatcher->dispatch(new ReplaceManyDocuments('event', Event::class, [1]));
-        $this->dispatcher->dispatch(new ReplaceManyDocuments('event', Event::class, [2]));
+        $this->dispatcher->dispatch(new AsyncReplaceObjects('event', ['1']));
+        $this->dispatcher->dispatch(new AsyncReplaceObjects('event', ['2']));
         $this->dispatcher->commit();
 
-        $this->assertEquals([new ReplaceManyDocuments('event', Event::class, [1, 2])], $this->sent);
+        $this->assertEquals([new AsyncReplaceObjects('event', ['1', '2'])], $this->sent);
     }
 
     public function testRollBackDropsHeldMessages(): void

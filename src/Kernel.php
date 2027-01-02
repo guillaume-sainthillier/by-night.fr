@@ -10,8 +10,8 @@
 
 namespace App;
 
-use App\DependencyInjection\Compiler\AsyncElasticaPersisterPass;
 use App\DependencyInjection\Compiler\BatchResetCompilerPass;
+use App\DependencyInjection\Compiler\EagerLoadingPersisterPass;
 use App\DependencyInjection\Compiler\TwoFactorAccessListenerPass;
 use App\Doctrine\EncryptedTextType;
 use Locale;
@@ -38,7 +38,7 @@ final class Kernel extends BaseKernel
 
     protected function build(ContainerBuilder $container): void
     {
-        $container->addCompilerPass(new AsyncElasticaPersisterPass());
+        $container->addCompilerPass(new EagerLoadingPersisterPass());
         $container->addCompilerPass(new BatchResetCompilerPass());
         $container->addCompilerPass(new TwoFactorAccessListenerPass());
     }

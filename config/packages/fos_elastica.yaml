@@ -12,7 +12,9 @@ fos_elastica:
             # sends the whole current state of its entity.
             retry_on_conflict: 3
 
-    messenger: ~
+    # The async listeners' messages wait for the end of an import batch's transaction there
+    messenger:
+        bus: App\Messenger\TransactionalMessageDispatcher
     serializer:
         serializer: serializer
 
@@ -103,13 +105,13 @@ fos_elastica:
             persistence:
                 model: App\Entity\Event
                 repository: App\SearchRepository\EventElasticaRepository
+                # Every index sends its Doctrine changes to the async transport, a worker indexes them
                 listener:
-                    insert: true
-                    update: true
-                    delete: true
-                # Pages by blocks of ids, newest first (App\Elasticsearch\Pager\IdRangePager)
+                    async: true
+                # Pages by blocks of ids: an OFFSET page cost ~17 s of SQL on the 2.15M events
                 provider:
-                    service: App\Elasticsearch\Pager\EventPagerProvider
+                    query_builder_method: createIsActiveQueryBuilder
+                    pagination_mode: id_range
             serializer:
                 groups:
                     - 'elasticsearch:event:details'
@@ -333,6 +335,8 @@ fos_elastica:
                 driver: orm
                 model: App\Entity\City
                 repository: App\SearchRepository\CityElasticaRepository
+                listener:
+                    async: true
                 provider:
                     batch_size: 5000
         # The venues, for the search (/recherche, the header): every venue with a page, those without events to come
@@ -445,9 +449,12 @@ fos_elastica:
                 driver: orm
                 model: App\Entity\Place
                 repository: App\SearchRepository\PlaceElasticaRepository
-                # Pages by blocks of ids, newest first (App\Elasticsearch\Pager\PlacePagerProvider)
+                listener:
+                    async: true
+                # Pages by blocks of ids, as the event index
                 provider:
-                    service: App\Elasticsearch\Pager\PlacePagerProvider
+                    query_builder_method: createSearchIndexQueryBuilder
+                    pagination_mode: id_range
                 elastica_to_model_transformer:
                     # A venue deleted by SQL may still be in the index for a moment: left out of the hits, not an error
                     ignore_missing: true
@@ -477,6 +484,8 @@ fos_elastica:
             persistence:
                 model: App\Entity\User
                 repository: App\SearchRepository\UserElasticaRepository
+                listener:
+                    async: true
                 provider:
                     batch_size: 1000
         tag:
@@ -509,6 +518,8 @@ fos_elastica:
             persistence:
                 model: App\Entity\Tag
                 repository: App\SearchRepository\TagElasticaRepository
+                listener:
+                    async: true
                 provider:
                     batch_size: 1000
 

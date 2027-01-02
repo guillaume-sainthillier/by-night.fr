@@ -70,9 +70,9 @@ messenger:
         App\Message\SendFollowAlert: async
         FOS\ElasticaBundle\Message\AsyncPersistPage: elastica
         App\Elasticsearch\Message\RefreshElasticaIndex: elastica
-        App\Elasticsearch\Message\InsertManyDocuments: async
-        App\Elasticsearch\Message\ReplaceManyDocuments: async
-        App\Elasticsearch\Message\DeleteManyDocumentsByIdentifiers: async
+        FOS\ElasticaBundle\Message\AsyncInsertObjects: async
+        FOS\ElasticaBundle\Message\AsyncReplaceObjects: async
+        FOS\ElasticaBundle\Message\AsyncDeleteObjects: async
         App\Elasticsearch\Message\RefreshEventDocuments: async
 
 when@test:

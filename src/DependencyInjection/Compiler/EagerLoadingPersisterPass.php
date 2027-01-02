@@ -10,32 +10,27 @@
 
 namespace App\DependencyInjection\Compiler;
 
-use App\Elasticsearch\AsyncObjectPersister;
+use App\Elasticsearch\EagerLoadingObjectPersister;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Reference;
 
-final class AsyncElasticaPersisterPass implements CompilerPassInterface
+/**
+ * Decorates the object persister of every index with {@see EagerLoadingObjectPersister}.
+ */
+final class EagerLoadingPersisterPass implements CompilerPassInterface
 {
     public function process(ContainerBuilder $container): void
     {
         foreach (array_keys($container->findTaggedServiceIds('fos_elastica.persister')) as $id) {
-            $service = $container->getDefinition($id);
-            $newServiceId = str_replace('fos_elastica.', 'app.', $id);
-            $decorator = new Definition($newServiceId);
-            $decorator
-                ->setClass(AsyncObjectPersister::class)
+            $decoratorId = str_replace('fos_elastica.', 'app.eager_loading_', $id);
+            $container->setDefinition($decoratorId, (new Definition(EagerLoadingObjectPersister::class))
                 ->setDecoratedService($id)
-                ->setArgument(0, new Reference(\sprintf('%s.inner', $newServiceId)))
-                // index
-                ->setArgument(1, $service->getArgument(0))
-                // entity class
-                ->setArgument(2, $service->getArgument(2))
-                ->setAutowired(true)
-            ;
-
-            $container->setDefinition($newServiceId, $decorator);
+                ->setArgument('$decorated', new Reference($decoratorId . '.inner'))
+                // The index's model
+                ->setArgument('$entityClass', $container->getDefinition($id)->getArgument(2))
+                ->setAutowired(true));
         }
     }
 }

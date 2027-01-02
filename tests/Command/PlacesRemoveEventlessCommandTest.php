@@ -10,7 +10,6 @@
 
 namespace App\Tests\Command;
 
-use App\Elasticsearch\Message\DeleteManyDocumentsByIdentifiers;
 use App\Factory\CityFactory;
 use App\Factory\CountryFactory;
 use App\Factory\EventFactory;
@@ -21,6 +20,7 @@ use App\Factory\PlaceNameSlugFactory;
 use App\Tests\AppKernelTestCase;
 use DateTimeImmutable;
 use Elastica\Index;
+use FOS\ElasticaBundle\Message\AsyncDeleteObjects;
 use Override;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Component\Console\Command\Command;
@@ -103,11 +103,11 @@ final class PlacesRemoveEventlessCommandTest extends AppKernelTestCase
         self::assertInstanceOf(Index::class, $index);
         $removals = array_values(array_filter(
             array_map(static fn ($envelope): object => $envelope->getMessage(), $transport->getSent()),
-            static fn (object $message): bool => $message instanceof DeleteManyDocumentsByIdentifiers && $index->getName() === $message->getIndexName(),
+            static fn (object $message): bool => $message instanceof AsyncDeleteObjects && $index->getName() === $message->getIndexName(),
         ));
         self::assertCount(1, $removals);
-        self::assertInstanceOf(DeleteManyDocumentsByIdentifiers::class, $removals[0]);
-        self::assertEqualsCanonicalizing($deleted, $removals[0]->getDocumentIds());
+        self::assertInstanceOf(AsyncDeleteObjects::class, $removals[0]);
+        self::assertEqualsCanonicalizing($deleted, $removals[0]->getIdentifiers());
     }
 
     public function testThePreviewDeletesNoSearchDocument(): void
@@ -120,7 +120,7 @@ final class PlacesRemoveEventlessCommandTest extends AppKernelTestCase
 
         self::assertSame([], array_filter(
             array_map(static fn ($envelope): object => $envelope->getMessage(), $transport->getSent()),
-            static fn (object $message): bool => $message instanceof DeleteManyDocumentsByIdentifiers,
+            static fn (object $message): bool => $message instanceof AsyncDeleteObjects,
         ));
     }
 
